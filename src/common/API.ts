@@ -6,6 +6,7 @@ import type { AxiosRequestConfig, AxiosResponse } from "axios";
 ========================================= */
 export const BASE_URL = "http://localhost:5000/api";
 // export const BASE_URL = "http://localhost:5001/api";
+// export const FILE_BASE_URL = "http://localhost:5001";
 
 /* =========================================
    🔥 AXIOS INSTANCE
@@ -14,7 +15,7 @@ const apiClient = axios.create({
   baseURL: BASE_URL,
   headers: {
     Accept: "application/json",
-    "Content-Type": "application/json",
+    // "Content-Type": "application/json",
   },
 });
 
