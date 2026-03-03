@@ -1046,7 +1046,7 @@ useEffect(() => {
                 <div className="flex justify-end gap-3 mt-4">
                   <button
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 rounded-lg border"
+                    className="px-4 py-2 rounded-3xl border"
                     style={{
                       borderColor: colors.border,
                       color: colors.textSecondary,
@@ -1114,7 +1114,7 @@ useEffect(() => {
              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6">
                 <button
                   onClick={() => setIsCategoryModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border"
+                  className="px-4 py-2 rounded-3xl border"
                   style={{
                     borderColor: colors.border,
                     color: colors.textSecondary,
@@ -1125,7 +1125,7 @@ useEffect(() => {
 
                 <button
                   onClick={handleAddCategory}
-                  className="px-4 py-2 text-white rounded-lg"
+                  className="px-4 py-2 text-white rounded-3xl"
                   style={{ backgroundColor: colors.primary }}
                 >
                   Save Category
