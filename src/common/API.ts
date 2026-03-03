@@ -64,7 +64,7 @@ DeleteDish: (id: string) => `/menu/dish/${id}`,
   PayOrder: (id: string) => `/orders/${id}/pay`,
   GetOrders: "/orders",
 GetOrderById: (id: string) => `/orders/${id}`,
-
+UpdateActiveOrderCustomer: (tableId: string) => `/orders/active/${tableId}/customer`,
 
 
 

@@ -143,16 +143,27 @@ export default function OrderManagement() {
                   </div>
                 </div>
 
-                <button
-                  onClick={() => nav(`/admin/dashboard?tableId=${o.tableId}`)}
-                  className="h-10 px-4 rounded-xl text-sm font-extrabold"
-                  style={{
-                    backgroundColor: colors.primary,
-                    color: colors.white,
-                  }}
-                >
-                  View
-                </button>
+<div className="flex items-center gap-2">
+  <button
+    onClick={() => nav(`/admin/dashboard?tableId=${o.tableId}&mode=edit`)}
+    className="h-10 px-4 rounded-xl text-sm font-extrabold border"
+    style={{
+      borderColor: colors.border,
+      backgroundColor: colors.white,
+      color: colors.textPrimary,
+    }}
+  >
+    Edit
+  </button>
+
+  <button
+    onClick={() => nav(`/admin/dashboard?tableId=${o.tableId}&mode=checkout`)}
+    className="h-10 px-4 rounded-xl text-sm font-extrabold"
+    style={{ backgroundColor: colors.primary, color: colors.white }}
+  >
+    Checkout
+  </button>
+</div>
               </div>
             ))}
           </div>
