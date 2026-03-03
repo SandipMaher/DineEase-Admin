@@ -42,6 +42,8 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 export default function Dashboard() {
   // ---------------- Mock categories + items (later API) ----------------
 
+  console.log("ADMIN_TOKEN", localStorage.getItem("Admin_Token"));
+
   const categories: Category[] = useMemo(
     () => [
       { id: "c1", name: "Beverages" },
