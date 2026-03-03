@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { colors } from "../common/Colors";
-import { FiSearch } from "react-icons/fi";
+import { FiSearch, FiUserPlus } from "react-icons/fi";
 import API, { URL_PATH } from "../common/API";
 
 // ---------------- Types ----------------
@@ -56,6 +57,18 @@ export default function Dashboard() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
 
+  const [isCustomerSaved, setIsCustomerSaved] = useState(false);
+
+  const [searchParams] = useSearchParams();
+  const mode = searchParams.get("mode") || "edit"; // "edit" | "checkout"
+
+  const [activeOrderId, setActiveOrderId] = useState<string>("");
+
+  // only used in checkout modal
+  const [paymentMode, setPaymentMode] = useState<"cash" | "upi" | "card">(
+    "cash",
+  );
+
   const [search, setSearch] = useState("");
   // const [cart, setCart] = useState<CartItem[]>([]);
   const [cartByTable, setCartByTable] = useState<Record<string, CartItem[]>>(
@@ -79,6 +92,13 @@ export default function Dashboard() {
       }));
 
       setTables(mapped);
+
+      const urlTableId = searchParams.get("tableId");
+
+      if (urlTableId && mapped.some((t) => t.id === urlTableId)) {
+        setActiveTableId(urlTableId);
+        return;
+      }
 
       if (!activeTableId && mapped.length > 0) {
         setActiveTableId(mapped[0].id);
@@ -137,33 +157,55 @@ export default function Dashboard() {
     }
   };
 
+  // ---------------- Payment ----------------
+
+  const payBill = async () => {
+    if (!activeOrderId) return alert("No active order found");
+
+    try {
+      await API("PATCH", URL_PATH.PayOrder(activeOrderId), { paymentMode });
+
+      alert("Payment done ✅");
+      setIsCustomerModalOpen(false);
+
+      await fetchTables();
+      await loadActiveOrder(activeTableId); // refresh cart
+    } catch (err: any) {
+      alert(err?.response?.data?.message || "Failed to pay");
+    }
+  };
+
   // ---------------- Load active order for selected table ----------------
-const loadActiveOrder = async (tableId: string) => {
-  try {
-    const res = await API("GET", URL_PATH.ActiveOrder(tableId));
+  const loadActiveOrder = async (tableId: string) => {
+    try {
+      const res = await API("GET", URL_PATH.ActiveOrder(tableId));
 
-    // handle both patterns:
-    const payload = res?.data ? res : { data: res };
-    const order = payload.data?.data; // { success, data }
+      // ✅ API() returns { success, data }
+      const order = res?.data; // <-- this is the order object (or null);
+      setActiveOrderId(order?._id || "");
+      setCustomerName(order?.customerName || "");
+      setCustomerPhone(order?.customerPhone || "");
 
-    const loadedCart: CartItem[] = (order?.items || []).map((i: any) => ({
-      item: {
-        id: i.dishId,
-        name: i.name,
-        price: i.price ?? 0,
-        categoryId: "", // not needed for cart
-      },
-      qty: i.qty ?? 1,
-    }));
+      setIsCustomerSaved(!!(order?.customerName && order?.customerPhone));
 
-    setCartByTable((prev) => ({
-      ...prev,
-      [tableId]: loadedCart,
-    }));
-  } catch (err: any) {
-    alert(err?.response?.data?.message || "Failed to load active order");
-  }
-};
+      const loadedCart: CartItem[] = (order?.items || []).map((i: any) => ({
+        item: {
+          id: i.dishId,
+          name: i.name,
+          price: i.price ?? 0,
+          categoryId: "", // not needed for cart
+        },
+        qty: i.qty ?? 1,
+      }));
+
+      setCartByTable((prev) => ({
+        ...prev,
+        [tableId]: loadedCart,
+      }));
+    } catch (err: any) {
+      alert(err?.response?.data?.message || "Failed to load active order");
+    }
+  };
 
   // ✅ load tables once on page mount
   // ✅ when table changes -> load its active order
@@ -233,35 +275,34 @@ const loadActiveOrder = async (tableId: string) => {
   // ---------------- Place Order ----------------
   const placeOrder = async () => {
     if (!activeTableId) return alert("Select a table first");
-    if (!customerName || !customerPhone) return alert("Enter customer details");
+    if (cart.length === 0) return alert("Cart is empty");
 
     try {
-      const res = await API("POST", URL_PATH.PlaceOrder, {
+      await API("POST", URL_PATH.PlaceOrder, {
         tableId: activeTableId,
-        customerName,
-        customerPhone,
+        customerName: customerName?.trim() || "",
+        customerPhone: customerPhone?.trim() || "",
         items: cart.map((c) => ({
           dishId: c.item.id,
           qty: c.qty,
+          name: c.item.name,
+          price: c.item.price,
         })),
       });
 
       alert("Order placed ✅");
 
       setIsCustomerModalOpen(false);
+
+      // optional reset
       setCustomerName("");
       setCustomerPhone("");
 
-      // optional: refresh tables
       await fetchTables();
-
-      // optional: navigate to order details
-      // navigate(`/orders/${res.data._id}`);
     } catch (err: any) {
       alert(err?.response?.data?.message || "Failed to place order");
     }
   };
-
   // ✅ load tables once on page mount
   useEffect(() => {
     fetchTables();
@@ -427,15 +468,30 @@ const loadActiveOrder = async (tableId: string) => {
           >
             Cart
           </div>
+          <div className="mt-1 flex items-center justify-between">
+            <div
+              className="text-xs font-semibold"
+              style={{ color: colors.textMuted }}
+            >
+              Table:{" "}
+              <span style={{ color: colors.textPrimary }}>
+                {tables.find((t) => t.id === activeTableId)?.label ?? "-"}
+              </span>
+            </div>
 
-          <div
-            className="text-xs font-semibold mt-1"
-            style={{ color: colors.textMuted }}
-          >
-            Table:{" "}
-            <span style={{ color: colors.textPrimary }}>
-              {tables.find((t) => t.id === activeTableId)?.label ?? "-"}
-            </span>
+            <button
+              type="button"
+              onClick={() => setIsCustomerModalOpen(true)}
+              className="h-8 w-8 rounded-xl border flex items-center justify-center"
+              style={{
+                borderColor: colors.border,
+                backgroundColor: colors.cardSoft,
+                color: colors.textPrimary,
+              }}
+              title="Add customer details"
+            >
+              <FiUserPlus size={16} />
+            </button>
           </div>
 
           <div className="mt-3 space-y-2">
@@ -514,58 +570,118 @@ const loadActiveOrder = async (tableId: string) => {
           </div>
 
           <button
-            onClick={() => setIsCustomerModalOpen(true)}
+            onClick={() => {
+              if (mode === "checkout") setIsCustomerModalOpen(true);
+              else placeOrder(); // edit mode = save cart
+            }}
             className="mt-4 w-full h-11 rounded-2xl text-sm font-extrabold"
             style={{ backgroundColor: colors.primary, color: colors.white }}
           >
-            Place Order
+            {mode === "checkout" ? "Checkout" : "Save"}
           </button>
         </div>
       </div>
-    {isCustomerModalOpen && (
-  <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
-    <div
-      className="w-full max-w-md rounded-xl p-6"
-      style={{ backgroundColor: colors.white }}
-    >
-      <h2 className="text-lg font-extrabold mb-4">
-        Customer Details
-      </h2>
+      {isCustomerModalOpen && (
+        <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
+          <div
+            className="w-full max-w-md rounded-xl p-6"
+            style={{ backgroundColor: colors.white }}
+          >
+            <h2 className="text-lg font-extrabold mb-4">Customer Details</h2>
 
-      <input
-        placeholder="Customer Name"
-        value={customerName}
-        onChange={(e) => setCustomerName(e.target.value)}
-        className="w-full mb-3 px-4 py-2 rounded-lg border"
-      />
+            <input
+              placeholder="Customer Name"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              className="w-full mb-3 px-4 py-2 rounded-lg border"
+            />
 
-      <input
-        placeholder="Phone Number"
-        value={customerPhone}
-        onChange={(e) => setCustomerPhone(e.target.value)}
-        className="w-full mb-4 px-4 py-2 rounded-lg border"
-      />
+            <input
+              placeholder="Phone Number"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
+              className="w-full mb-4 px-4 py-2 rounded-lg border"
+            />
 
-      <div className="flex justify-end gap-3">
-        <button
-          onClick={() => setIsCustomerModalOpen(false)}
-          className="px-4 py-2 rounded-lg border"
-        >
-          Cancel
-        </button>
+            <div className="mb-4">
+              <div
+                className="text-sm font-semibold mb-2"
+                style={{ color: colors.textPrimary }}
+              >
+                Payment Mode
+              </div>
 
-        <button
-          onClick={placeOrder}
-          className="px-4 py-2 rounded-lg text-white"
-          style={{ backgroundColor: colors.primary }}
-        >
-          Confirm Order
-        </button>
-      </div>
-    </div>
-  </div>
+              <div className="flex gap-4">
+                {["cash", "upi", "card"].map((modeOption) => (
+                  <label
+                    key={modeOption}
+                    className="flex items-center gap-2 text-sm font-semibold cursor-pointer"
+                    style={{ color: colors.textPrimary }}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMode"
+                      value={modeOption}
+                      checked={paymentMode === modeOption}
+                      onChange={() =>
+                        setPaymentMode(modeOption as "cash" | "upi" | "card")
+                      }
+                      style={{ accentColor: colors.primary }}
+                    />
+                    {modeOption.toUpperCase()}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setIsCustomerModalOpen(false)}
+                className="px-4 py-2 rounded-lg border"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={async () => {
+                  try {
+                    await API(
+                      "PATCH",
+                      URL_PATH.UpdateActiveOrderCustomer(activeTableId),
+                      {
+                        customerName: customerName?.trim() || "",
+                        customerPhone: customerPhone?.trim() || "",
+                      },
+                    );
+                   
+                    alert("Customer details saved ✅");
+                    setIsCustomerSaved(true);
+                  } catch (err: any) {
+                    alert(
+                      err?.response?.data?.message || "Failed to save details",
+                    );
+                  }
+                }}
+                className="px-4 py-2 rounded-lg text-white"
+                style={{ backgroundColor: colors.primary }}
+              >
+                Save
+              </button>
+
+{isCustomerSaved && (
+  <button
+    onClick={payBill}
+    className="px-4 py-2 rounded-lg text-white"
+    style={{ backgroundColor: colors.success ?? colors.primary }}
+  >
+    Pay Now
+  </button>
 )}
+
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
-
 }
