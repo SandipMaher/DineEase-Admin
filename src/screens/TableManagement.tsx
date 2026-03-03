@@ -484,7 +484,7 @@ function TableCard({
               level="H"
               includeMargin={true}
               bgColor={colors.white}
-              fgColor={colors.primary}
+              fgColor={colors.neutral[900]}
             />
           </div>
         ) : null}

@@ -47,7 +47,7 @@ DeleteTable: (id: string) => `/tables/${id}`,
   // getTables: "/",
 
 
-  /* ---------- MENU ---------- */
+  /* ---------- MENU and Categories---------- */
 Categories: "/menu/category",
 GetCategories: "/menu/category",
 DeleteCategory: (id: string) => `/menu/category/${id}`,
@@ -56,6 +56,15 @@ Dishes: "/menu/dish",
 GetDishes:"/menu/dish",
 UpdateDish: (id: string) => `/menu/dish/${id}`,
 DeleteDish: (id: string) => `/menu/dish/${id}`,
+
+  /* ---------- ORDERS ---------- */
+  ActiveOrder: (tableId: string) => `/orders/active/${tableId}`, // GET active order for a table
+  PlaceOrder: "/orders/place", // POST new order
+  PayOrder: (id: string) => `/orders/${id}/pay`,
+  GetOrders: "/orders",
+GetOrderById: (id: string) => `/orders/${id}`,
+
+
 
 
 } as const;

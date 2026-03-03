@@ -1,9 +1,9 @@
 "use client";
 
-import axios from "axios";
 import React, { useEffect, useMemo, useState } from "react";
 import { colors } from "../common/Colors";
 import { FiSearch } from "react-icons/fi";
+import API, { URL_PATH } from "../common/API";
 
 // ---------------- Types ----------------
 
@@ -36,13 +36,8 @@ type CartItem = {
   qty: number;
 };
 
-// ✅ Backend base URL (Vite env OR fallback)
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-
 export default function Dashboard() {
-
-console.log("ADMIN TOKEN:", localStorage.getItem("admin_token"));
-
+  console.log("ADMIN TOKEN:", localStorage.getItem("admin_token"));
 
   // ---------------- UI state ----------------
 
@@ -50,12 +45,16 @@ console.log("ADMIN TOKEN:", localStorage.getItem("admin_token"));
   const [tablesLoading, setTablesLoading] = useState(false);
 
   const [activeTableId, setActiveTableId] = useState<string>("");
- 
+
   const [categories, setCategories] = useState<Category[]>([]);
   const [activeCategoryId, setActiveCategoryId] = useState<string>("");
 
   const [items, setItems] = useState<MenuItem[]>([]);
   const [menuLoading, setMenuLoading] = useState(false);
+
+  const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
 
   const [search, setSearch] = useState("");
   // const [cart, setCart] = useState<CartItem[]>([]);
@@ -64,116 +63,95 @@ console.log("ADMIN TOKEN:", localStorage.getItem("admin_token"));
   );
   const cart = cartByTable[activeTableId] || [];
 
-  // ---------------- Axios instance (with token) ----------------
-  // ⚠️ IMPORTANT: your login stored token as "admin_token"
-  const axiosInstance = useMemo(() => {
-    const token = localStorage.getItem("admin_token"); // ✅ correct key
-    return axios.create({
-      baseURL: API_BASE,
-      withCredentials: true,
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    });
-  }, []);
-
   // ---------------- Fetch tables from backend ----------------
 
   const fetchTables = async () => {
     setTablesLoading(true);
     try {
-      const res = await axiosInstance.get("/api/tables");
-      const data: ApiTable[] = res.data?.data || [];
+      const res = await API("GET", URL_PATH.GetTables);
 
-      // ✅ map backend tables -> UI tables
+      const data: ApiTable[] = res?.data || [];
+
       const mapped: Table[] = data.map((t) => ({
         id: t._id,
         label: t.tableNumber,
-        occupied: !!t.occupied, // ✅ from backend
+        occupied: !!t.occupied,
       }));
 
       setTables(mapped);
 
-      // ✅ auto-select first table
       if (!activeTableId && mapped.length > 0) {
         setActiveTableId(mapped[0].id);
       }
     } catch (err: any) {
-      alert(
-        err?.response?.data?.message || err?.message || "Failed to load tables",
-      );
+      alert(err?.response?.data?.message || "Failed to load tables");
     } finally {
       setTablesLoading(false);
     }
   };
-  
 
-    // ---------------- Categories Dishes API ----------------
+  // ---------------- Categories Dishes API ----------------
 
-const fetchCategories = async () => {
-  try {
-    const res = await axiosInstance.get("/api/menu/category");
+  const fetchCategories = async () => {
+    try {
+      const res = await API("GET", URL_PATH.GetCategories);
 
-    const data = res.data?.data || [];
+      const data = res?.data || [];
 
-    const mapped: Category[] = data.map((c: any) => ({
-      id: c._id,
-      name: c.name,
-    }));
+      setCategories(
+        data.map((c: any) => ({
+          id: c._id,
+          name: c.name,
+        })),
+      );
 
-    setCategories(mapped);
-
-    // auto select first category
-    if (mapped.length > 0 && !activeCategoryId) {
-      setActiveCategoryId(mapped[0].id);
+      if (!activeCategoryId && data.length > 0) {
+        setActiveCategoryId(data[0]._id);
+      }
+    } catch (err: any) {
+      alert(err?.response?.data?.message || "Failed to load categories");
     }
-  } catch (err: any) {
-    alert(
-      err?.response?.data?.message ||
-        err?.message ||
-        "Failed to load categories",
-    );
-  }
-};
+  };
 
-const fetchDishes = async () => {
-  setMenuLoading(true);
-  try {
-    const res = await axiosInstance.get("/api/menu/dish");
+  const fetchDishes = async () => {
+    setMenuLoading(true);
+    try {
+      const res = await API("GET", URL_PATH.GetDishes);
 
-    const data = res.data?.data || [];
+      const data = res?.data || [];
 
-    const mapped: MenuItem[] = data
-      .filter((d: any) => d.isAvailable !== false)
-      .map((d: any) => ({
-        id: d._id,
-        name: d.name,
-        price: d.price,
-        categoryId: d.categoryId?._id || d.categoryId,
-      }));
-
-    setItems(mapped);
-  } catch (err: any) {
-    alert(
-      err?.response?.data?.message ||
-        err?.message ||
-        "Failed to load dishes",
-    );
-  } finally {
-    setMenuLoading(false);
-  }
-};
+      setItems(
+        data
+          .filter((d: any) => d.isAvailable !== false)
+          .map((d: any) => ({
+            id: d._id,
+            name: d.name,
+            price: d.price,
+            categoryId: d.categoryId?._id || d.categoryId,
+          })),
+      );
+    } catch (err: any) {
+      alert(err?.response?.data?.message || "Failed to load dishes");
+    } finally {
+      setMenuLoading(false);
+    }
+  };
 
   // ---------------- Load active order for selected table ----------------
 const loadActiveOrder = async (tableId: string) => {
   try {
-    const res = await axiosInstance.get(`/api/orders/active/${tableId}`);
-    const order = res.data?.data;
+    const res = await API("GET", URL_PATH.ActiveOrder(tableId));
+
+    // handle both patterns:
+    const payload = res?.data ? res : { data: res };
+    const order = payload.data?.data; // { success, data }
 
     const loadedCart: CartItem[] = (order?.items || []).map((i: any) => ({
       item: {
-        id: i.dish?._id,
-        name: i.dish?.name,
-        price: i.dish?.price ?? 0,
-        categoryId: i.dish?.categoryId?._id || i.dish?.categoryId,
+        id: i.dishId,
+        name: i.name,
+        price: i.price ?? 0,
+        categoryId: "", // not needed for cart
       },
       qty: i.qty ?? 1,
     }));
@@ -183,11 +161,7 @@ const loadActiveOrder = async (tableId: string) => {
       [tableId]: loadedCart,
     }));
   } catch (err: any) {
-    alert(
-      err?.response?.data?.message ||
-        err?.message ||
-        "Failed to load active order",
-    );
+    alert(err?.response?.data?.message || "Failed to load active order");
   }
 };
 
@@ -198,8 +172,6 @@ const loadActiveOrder = async (tableId: string) => {
     loadActiveOrder(activeTableId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTableId]);
-
-  
 
   // ---------------- Filter items by category + search ----------------
 
@@ -260,36 +232,42 @@ const loadActiveOrder = async (tableId: string) => {
 
   // ---------------- Place Order ----------------
   const placeOrder = async () => {
-    if (!activeTableId) {
-      return alert("Select a table first");
-    }
-    if (cart.length === 0) {
-      return alert("Cart is empty");
-    }
+    if (!activeTableId) return alert("Select a table first");
+    if (!customerName || !customerPhone) return alert("Enter customer details");
 
     try {
-      await axiosInstance.post("/api/orders/place", {
+      const res = await API("POST", URL_PATH.PlaceOrder, {
         tableId: activeTableId,
-        items: cart,
+        customerName,
+        customerPhone,
+        items: cart.map((c) => ({
+          dishId: c.item.id,
+          qty: c.qty,
+        })),
       });
 
-      // ✅ refresh tables to update occupied status
+      alert("Order placed ✅");
+
+      setIsCustomerModalOpen(false);
+      setCustomerName("");
+      setCustomerPhone("");
+
+      // optional: refresh tables
       await fetchTables();
 
-      alert("Order placed ✅");
+      // optional: navigate to order details
+      // navigate(`/orders/${res.data._id}`);
     } catch (err: any) {
-      alert(
-        err?.response?.data?.message || err?.message || "Failed to place order",
-      );
+      alert(err?.response?.data?.message || "Failed to place order");
     }
   };
 
   // ✅ load tables once on page mount
-useEffect(() => {
-  fetchTables();
-   fetchCategories();
-  fetchDishes();
-}, []);
+  useEffect(() => {
+    fetchTables();
+    fetchCategories();
+    fetchDishes();
+  }, []);
 
   // ---------------- UI ----------------
 
@@ -536,7 +514,7 @@ useEffect(() => {
           </div>
 
           <button
-            onClick={placeOrder} // ✅ add this
+            onClick={() => setIsCustomerModalOpen(true)}
             className="mt-4 w-full h-11 rounded-2xl text-sm font-extrabold"
             style={{ backgroundColor: colors.primary, color: colors.white }}
           >
@@ -544,6 +522,50 @@ useEffect(() => {
           </button>
         </div>
       </div>
+    {isCustomerModalOpen && (
+  <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
+    <div
+      className="w-full max-w-md rounded-xl p-6"
+      style={{ backgroundColor: colors.white }}
+    >
+      <h2 className="text-lg font-extrabold mb-4">
+        Customer Details
+      </h2>
+
+      <input
+        placeholder="Customer Name"
+        value={customerName}
+        onChange={(e) => setCustomerName(e.target.value)}
+        className="w-full mb-3 px-4 py-2 rounded-lg border"
+      />
+
+      <input
+        placeholder="Phone Number"
+        value={customerPhone}
+        onChange={(e) => setCustomerPhone(e.target.value)}
+        className="w-full mb-4 px-4 py-2 rounded-lg border"
+      />
+
+      <div className="flex justify-end gap-3">
+        <button
+          onClick={() => setIsCustomerModalOpen(false)}
+          className="px-4 py-2 rounded-lg border"
+        >
+          Cancel
+        </button>
+
+        <button
+          onClick={placeOrder}
+          className="px-4 py-2 rounded-lg text-white"
+          style={{ backgroundColor: colors.primary }}
+        >
+          Confirm Order
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </>
   );
+
 }
