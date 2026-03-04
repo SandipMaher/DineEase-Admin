@@ -5,6 +5,7 @@ import type { AxiosRequestConfig, AxiosResponse } from "axios";
    🌐 BASE URL
 ========================================= */
 export const BASE_URL = "http://localhost:5000/api";
+ export const FILE_BASE_URL = "http://localhost:5000";
 // export const BASE_URL = "http://localhost:5001/api";
 // export const FILE_BASE_URL = "http://localhost:5001";
 
@@ -57,6 +58,8 @@ Dishes: "/menu/dish",
 GetDishes:"/menu/dish",
 UpdateDish: (id: string) => `/menu/dish/${id}`,
 DeleteDish: (id: string) => `/menu/dish/${id}`,
+ToggleDish: (id: string) => `/menu/dish/${id}/toggle`,
+
 
   /* ---------- ORDERS ---------- */
   ActiveOrder: (tableId: string) => `/orders/active/${tableId}`, // GET active order for a table
@@ -66,6 +69,7 @@ DeleteDish: (id: string) => `/menu/dish/${id}`,
 GetOrderById: (id: string) => `/orders/${id}`,
 UpdateActiveOrderCustomer: (tableId: string) => `/orders/active/${tableId}/customer`,
 
+DeleteOrder: (id: string) => `/orders/${id}`,
 
 
 } as const;

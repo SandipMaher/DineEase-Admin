@@ -53,12 +53,14 @@ export default function TableManagement() {
 
   /* ==================== HELPERS ==================== */
 
-  const mapApiToUI = (t: ApiTable): TableItem => ({
-    id: t._id,
-    tableNo: t.tableNumber,
-    url: t.qrValue || `${window.location.origin}/menu?tableId=${t._id}`,
-  });
+const CUSTOMER_BASE_URL =
+  import.meta.env.VITE_CUSTOMER_BASE_URL || "http://localhost:5173";
 
+const mapApiToUI = (t: ApiTable): TableItem => ({
+  id: t._id,
+  tableNo: t.tableNumber,
+  url: t.qrValue || `${CUSTOMER_BASE_URL}/menu?tableId=${t._id}`,
+});
   /* ==================== FETCH ==================== */
 
   const fetchTables = useCallback(async () => {
@@ -79,6 +81,8 @@ export default function TableManagement() {
       setIsLoading(false);
     }
   }, []);
+
+    /* ==================== DELETE  ==================== */
 
 const deleteTable = useCallback(
   async (tableId: string) => {

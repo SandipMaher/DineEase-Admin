@@ -5,6 +5,8 @@ import { useSearchParams } from "react-router-dom";
 import { colors } from "../common/Colors";
 import { FiSearch, FiUserPlus } from "react-icons/fi";
 import API, { URL_PATH } from "../common/API";
+import { toast, ToastContainer } from "react-toastify";
+
 
 // ---------------- Types ----------------
 
@@ -104,7 +106,7 @@ export default function Dashboard() {
         setActiveTableId(mapped[0].id);
       }
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to load tables");
+      toast.error(err?.response?.data?.message || "Failed to load tables");
     } finally {
       setTablesLoading(false);
     }
@@ -129,7 +131,7 @@ export default function Dashboard() {
         setActiveCategoryId(data[0]._id);
       }
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to load categories");
+      toast.error(err?.response?.data?.message || "Failed to load categories");
     }
   };
 
@@ -151,7 +153,7 @@ export default function Dashboard() {
           })),
       );
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to load dishes");
+      toast.error(err?.response?.data?.message || "Failed to load dishes");
     } finally {
       setMenuLoading(false);
     }
@@ -160,18 +162,18 @@ export default function Dashboard() {
   // ---------------- Payment ----------------
 
   const payBill = async () => {
-    if (!activeOrderId) return alert("No active order found");
+    if (!activeOrderId) return toast.error("No active order found");
 
     try {
       await API("PATCH", URL_PATH.PayOrder(activeOrderId), { paymentMode });
 
-      alert("Payment done ✅");
+      toast.success("Payment done ✅");
       setIsCustomerModalOpen(false);
 
       await fetchTables();
       await loadActiveOrder(activeTableId); // refresh cart
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to pay");
+      toast.error(err?.response?.data?.message || "Failed to pay");
     }
   };
 
@@ -203,7 +205,7 @@ export default function Dashboard() {
         [tableId]: loadedCart,
       }));
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to load active order");
+      toast.error(err?.response?.data?.message || "Failed to load active order");
     }
   };
 
@@ -274,8 +276,8 @@ export default function Dashboard() {
 
   // ---------------- Place Order ----------------
   const placeOrder = async () => {
-    if (!activeTableId) return alert("Select a table first");
-    if (cart.length === 0) return alert("Cart is empty");
+    if (!activeTableId) return toast.warning("Select a table first");
+    if (cart.length === 0) return toast.error("Cart is empty");
 
     try {
       await API("POST", URL_PATH.PlaceOrder, {
@@ -290,7 +292,7 @@ export default function Dashboard() {
         })),
       });
 
-      alert("Order placed ✅");
+      toast.success("Order placed ✅");
 
       setIsCustomerModalOpen(false);
 
@@ -300,7 +302,7 @@ export default function Dashboard() {
 
       await fetchTables();
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to place order");
+      toast.error(err?.response?.data?.message || "Failed to place order");
     }
   };
   // ✅ load tables once on page mount
@@ -314,6 +316,7 @@ export default function Dashboard() {
 
   return (
     <>
+<ToastContainer position="top-right" autoClose={2500} />
       {/* Tables row */}
       <div
         className="rounded-2xl border p-3 flex flex-wrap gap-2"
@@ -654,10 +657,10 @@ export default function Dashboard() {
                       },
                     );
                    
-                    alert("Customer details saved ✅");
+                    toast.success("Customer details saved ✅");
                     setIsCustomerSaved(true);
                   } catch (err: any) {
-                    alert(
+                    toast.error(
                       err?.response?.data?.message || "Failed to save details",
                     );
                   }
