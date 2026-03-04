@@ -39,11 +39,15 @@ import MenuManagement from "./screens/MenuManagement";
 import TableManagement from "./screens/TableManagement";
 import OrderManagement from "./screens/OrderManagement";
 import Analytics from "./screens/Analytics";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 
 export default function App() {
   return (
     <BrowserRouter>
+          <ToastContainer position="top-center" autoClose={2500} />
+
       <Routes>
         {/* Auth Pages */}
         <Route path="/admin/login" element={<AdminLogin />} />
