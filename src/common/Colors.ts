@@ -1,6 +1,7 @@
 export const colors = {
   /* PRIMARY BRAND (Main Green) */
-  primary: "#1E8E5F",        // Main button green
+  primary: "#1E8E5F", 
+  // primary:"#ff661a",         // Main button green
   primaryDark: "#176B48",    // Hover darker green
   primaryLight: "#3BB77E",   // Lighter green
 

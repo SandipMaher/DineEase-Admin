@@ -65,7 +65,6 @@
 //     }
 //   };
 
-
 //       /* ==================== Delete Orders ==================== */
 
 // const deleteOrder = async (orderId: string) => {
@@ -79,7 +78,6 @@
 //     alert(err?.response?.data?.message || "Failed to delete order");
 //   }
 // };
-
 
 //   useEffect(() => {
 //     fetchTablesMap();
@@ -252,7 +250,6 @@
 //   );
 // }
 
-
 "use client";
 
 import React, { useEffect, useMemo, useState, useRef  } from "react";
@@ -260,6 +257,7 @@ import { useNavigate } from "react-router-dom";
 import API, { URL_PATH } from "../common/API";
 import { colors } from "../common/Colors";
 import { ToastContainer, toast } from "react-toastify";
+import { FiEdit, FiCreditCard, FiTrash2 } from "react-icons/fi";
 
 type ApiTable = {
   _id: string;
@@ -457,7 +455,10 @@ const rejectOrder = async (orderId: string) => {
           >
             Order Management
           </h2>
-          <p className="text-sm font-semibold mt-1" style={{ color: colors.textMuted }}>
+          <p
+            className="text-sm font-semibold mt-1"
+            style={{ color: colors.textMuted }}
+          >
             Manage active / pending / paid orders.
           </p>
         </div>
@@ -512,65 +513,78 @@ const rejectOrder = async (orderId: string) => {
             setStatusFilter("all");
           }}
           className="h-11 px-5 rounded-xl text-sm font-extrabold"
-          style={{ backgroundColor: colors.danger ?? "#EF4444", color: colors.white }}
+          style={{
+            backgroundColor: colors.danger ?? "#EF4444",
+            color: colors.white,
+          }}
         >
           Clear All
         </button>
       </div>
 
       {/* Table */}
+      {/* ORDER LIST TABLE */}
       <div
-        className="mt-5 rounded-2xl border overflow-hidden"
-        style={{ borderColor: colors.border, backgroundColor: colors.white }}
+        className="overflow-x-auto rounded-xl mt-6"
+        style={{ backgroundColor: colors.card }}
       >
-        {loading ? (
-          <div className="p-4 text-sm font-semibold" style={{ color: colors.textMuted }}>
-            Loading orders...
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="p-4 text-sm font-semibold" style={{ color: colors.textMuted }}>
-            No orders found.
-          </div>
-        ) : (
-          <div className="w-full">
-            {/* ✅ Table Headings (this was missing) */}
-            <div
-              className="grid grid-cols-12 gap-4 px-5 py-4 border-b text-sm font-extrabold"
-              style={{ borderColor: colors.border, color: colors.textPrimary }}
-            >
-              <div className="col-span-3">Table No</div>
-              <div className="col-span-2">Status</div>
-              <div className="col-span-4">Date & Time</div>
-              <div className="col-span-3 text-right">Actions</div>
-            </div>
+        <table className="w-full text-left">
+          <thead style={{ backgroundColor: colors.cardSoft }}>
+            <tr className="text-sm">
+              <th className="p-4">SR.NO.</th>
+              <th className="p-4">Table No</th>
+              <th className="p-4">Status</th>
+              <th className="p-4">Date & Time</th>
+              <th className="p-4 text-center">Actions</th>
+            </tr>
+          </thead>
 
-            {/* Rows */}
-            <div className="divide-y" style={{ borderColor: colors.border }}>
-              {rows.map((o) => (
-                <div
-                  key={o._id}
-                  className="grid grid-cols-12 gap-4 px-5 py-4 items-center"
+          <tbody>
+            {rows.map((o, index) => (
+              <tr
+                key={o._id}
+                className="border-t"
+                style={{ borderColor: colors.neutral[300] }}
+              >
+                {/* SR NO */}
+                <td
+                  className="p-4 font-medium"
+                  style={{ color: colors.textMuted }}
                 >
-                  <div
-                    className="col-span-3 text-sm font-extrabold"
-                    style={{ color: colors.textPrimary }}
-                  >
-                    Table {o.tableNumber}
-                  </div>
+                  {index + 1}
+                </td>
 
-                  <div
-                    className="col-span-2 text-sm font-extrabold"
-                    style={{ color: colors.textPrimary }}
+                {/* TABLE NUMBER */}
+                <td className="p-4 font-medium">Table {o.tableNumber}</td>
+
+                {/* STATUS */}
+                <td className="p-4">
+                  <span
+                    className="px-3 py-1 rounded-full text-xs font-semibold"
+                    style={{
+                      backgroundColor:
+                        o.status === "paid"
+                          ? colors.primaryLight
+                          : o.status === "active"
+                            ? colors.warning
+                            : colors.neutral[200],
+
+                      color:
+                        o.status === "paid"
+                          ? colors.white
+                          : o.status === "active"
+                            ? colors.neutral[700]
+                            : colors.textSecondary,
+                    }}
                   >
                     {o.status.toUpperCase()}
-                  </div>
+                  </span>
+                </td>
 
-                  <div
-                    className="col-span-4 text-xs sm:text-sm font-semibold"
-                    style={{ color: colors.textMuted }}
-                  >
-                    {o.dateTimeText}
-                  </div>
+                {/* DATE */}
+                <td className="p-4 text-sm" style={{ color: colors.textMuted }}>
+                  {o.dateTimeText}
+                </td>
 
 <div className="col-span-3 flex justify-end gap-2 flex-wrap">
   {/* View button */}
