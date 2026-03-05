@@ -4,6 +4,8 @@ import { FiTrash2 } from "react-icons/fi";
 import API, { URL_PATH } from "../common/API";
 import { toast, ToastContainer } from "react-toastify";
 import { BASE_URL, FILE_BASE_URL } from "../common/API";
+import "react-toastify/dist/ReactToastify.css";
+
 
 type Category = {
   _id: string;

@@ -7,6 +7,8 @@ import { FiPlus, FiDownload, FiTrash2 } from "react-icons/fi";
 import { Button } from "../ui/components/Button";
 import { QRCodeCanvas } from "qrcode.react";
 import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 
 /* ==================== TYPES ==================== */
 

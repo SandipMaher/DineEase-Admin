@@ -255,10 +255,11 @@
 
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef  } from "react";
 import { useNavigate } from "react-router-dom";
 import API, { URL_PATH } from "../common/API";
 import { colors } from "../common/Colors";
+import { ToastContainer, toast } from "react-toastify";
 
 type ApiTable = {
   _id: string;
@@ -275,12 +276,12 @@ type OrderItem = {
 type Order = {
   _id: string;
   tableId: string;
-  status: "active" | "pending" | "paid" | "cancelled";
+  status: "active" | "pending" | "paid" | "cancelled"| "rejected";
   items: OrderItem[];
   createdAt: string;
 };
 
-type StatusFilter = "all" | "active" | "pending" | "paid";
+type StatusFilter = "all" | "active" | "pending" | "paid"| "rejected";
 
 export default function OrderManagement() {
   const nav = useNavigate();
@@ -291,6 +292,9 @@ export default function OrderManagement() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+
+  const lastPendingCountRef = React.useRef<number | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   /* ==================== Fetch Tables Map ==================== */
 
@@ -339,11 +343,82 @@ export default function OrderManagement() {
     }
   };
 
+/* ==================== Approve Order ==================== */
+
+const approveOrder = async (orderId: string) => {
+  try {
+    await API("PATCH", URL_PATH.ApproveOrder(orderId));
+    toast.success("Order approved ✅");
+
+    fetchOrders();
+  } catch (err: any) {
+    alert(err?.response?.data?.message || "Failed to approve order");
+  }
+};
+
+/* ==================== Reject Order ==================== */
+
+const rejectOrder = async (orderId: string) => {
+  const reason = prompt("Reject reason?");
+
+  try {
+    await API("PATCH", URL_PATH.RejectOrder(orderId), { reason });
+
+    toast.error("Order rejected ❌");
+
+    fetchOrders();
+  } catch (err: any) {
+    alert(err?.response?.data?.message || "Failed to reject order");
+  }
+};
+
   useEffect(() => {
     fetchTablesMap();
     fetchOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+  let timer: any;
+
+  const pollPending = async () => {
+    try {
+      // 1) fetch latest orders
+      const res: any = await API<any>("GET", URL_PATH.GetOrders);
+      const list: Order[] = res?.data ?? res ?? [];
+
+      // 2) count pending only
+      const pendingCount = list.filter((o) => o.status === "pending").length;
+
+      // 3) first time: set baseline (no toast)
+      if (lastPendingCountRef.current === null) {
+        lastPendingCountRef.current = pendingCount;
+      } else {
+        // 4) show toast only if increased
+        if (pendingCount > lastPendingCountRef.current) {
+          toast.info("📥 New QR order received!", {
+            position: "top-center",
+            autoClose: 2500,
+          });
+        }
+        lastPendingCountRef.current = pendingCount;
+      }
+
+      // 5) update UI list so new order appears
+      setOrders(list);
+    } catch (e) {
+      console.log("Polling failed:", e);
+    } finally {
+      timer = setTimeout(pollPending, 3000); // every 3 sec
+    }
+  };
+
+  pollPending();
+
+  return () => {
+    if (timer) clearTimeout(timer);
+  };
+}, []);
 
   /* ==================== Rows (Search + Filter) ==================== */
 
@@ -370,6 +445,8 @@ export default function OrderManagement() {
   }, [orders, tablesMap, search, statusFilter]);
 
   return (
+    <>
+    <ToastContainer />
     <div className="p-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -421,11 +498,12 @@ export default function OrderManagement() {
             backgroundColor: colors.white,
             color: colors.textPrimary,
           }}
-        >
+        >+
           <option value="all">All Status</option>
           <option value="active">Active</option>
           <option value="pending">Pending</option>
           <option value="paid">Paid</option>
+          <option value="rejected">Rejected</option>
         </select>
 
         <button
@@ -494,46 +572,120 @@ export default function OrderManagement() {
                     {o.dateTimeText}
                   </div>
 
-                  <div className="col-span-3 flex justify-end gap-2">
-                    <button
-                      onClick={() => nav(`/admin/dashboard?tableId=${o.tableId}&mode=edit`)}
-                      className="h-10 px-4 rounded-xl text-sm font-extrabold border"
-                      style={{
-                        borderColor: colors.border,
-                        backgroundColor: colors.white,
-                        color: colors.textPrimary,
-                      }}
-                    >
-                      Edit
-                    </button>
+<div className="col-span-3 flex justify-end gap-2 flex-wrap">
+  {/* View button */}
+  <button
+    onClick={() => setSelectedOrder(o)}
+    className="h-10 px-4 rounded-xl text-sm font-extrabold border"
+    style={{
+      borderColor: colors.border,
+      backgroundColor: colors.white,
+      color: colors.textPrimary,
+    }}
+  >
+    View
+  </button>
 
-                    <button
-                      onClick={() =>
-                        nav(`/admin/dashboard?tableId=${o.tableId}&mode=checkout`)
-                      }
-                      className="h-10 px-4 rounded-xl text-sm font-extrabold"
-                      style={{ backgroundColor: colors.primary, color: colors.white }}
-                    >
-                      Checkout
-                    </button>
+  {/* Pending actions */}
+  {o.status === "pending" && (
+    <>
+      <button
+        onClick={() => approveOrder(o._id)}
+        className="h-10 px-4 rounded-xl text-sm font-extrabold"
+        style={{ backgroundColor: "#16A34A", color: "#fff" }}
+      >
+        Accept
+      </button>
 
-                    <button
-                      onClick={() => deleteOrder(o._id)}
-                      className="h-10 px-4 rounded-xl text-sm font-extrabold"
-                      style={{
-                        backgroundColor: colors.danger ?? "#EF4444",
-                        color: colors.white,
-                      }}
-                    >
-                      Delete
-                    </button>
-                  </div>
+      <button
+        onClick={() => rejectOrder(o._id)}
+        className="h-10 px-4 rounded-xl text-sm font-extrabold"
+        style={{ backgroundColor: colors.danger ?? "#EF4444", color: "#fff" }}
+      >
+        Reject
+      </button>
+    </>
+  )}
+
+  {/* Active order actions */}
+  {o.status === "active" && (
+    <>
+      <button
+        onClick={() => nav(`/admin/dashboard?tableId=${o.tableId}&mode=edit`)}
+        className="h-10 px-4 rounded-xl text-sm font-extrabold border"
+        style={{
+          borderColor: colors.border,
+          backgroundColor: colors.white,
+          color: colors.textPrimary,
+        }}
+      >
+        Edit
+      </button>
+
+      <button
+        onClick={() => nav(`/admin/dashboard?tableId=${o.tableId}&mode=checkout`)}
+        className="h-10 px-4 rounded-xl text-sm font-extrabold"
+        style={{ backgroundColor: colors.primary, color: colors.white }}
+      >
+        Checkout
+      </button>
+    </>
+  )}
+
+  {/* Paid / Rejected: only Delete + View (and pending also has delete below) */}
+  <button
+    onClick={() => deleteOrder(o._id)}
+    className="h-10 px-4 rounded-xl text-sm font-extrabold"
+    style={{
+      backgroundColor: colors.danger ?? "#EF4444",
+      color: colors.white,
+    }}
+  >
+    Delete
+  </button>
+</div>
                 </div>
               ))}
             </div>
           </div>
         )}
       </div>
+
+      {selectedOrder && (
+  <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+    <div
+      className="w-[400px] rounded-2xl p-5"
+      style={{ backgroundColor: colors.white }}
+    >
+      <h2 className="text-lg font-extrabold mb-3">
+        Order Items
+      </h2>
+
+      <div className="space-y-2">
+        {selectedOrder.items.map((i, index) => (
+          <div key={index} className="flex justify-between text-sm">
+            <span>{i.name}</span>
+            <span>
+              {i.qty} × ₹{i.price}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <button
+        onClick={() => setSelectedOrder(null)}
+        className="mt-4 w-full h-10 rounded-xl font-bold"
+        style={{
+          backgroundColor: colors.primary,
+          color: colors.white,
+        }}
+      >
+        Close
+      </button>
     </div>
+  </div>
+)}
+    </div>
+    </>
   );
 }

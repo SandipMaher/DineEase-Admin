@@ -6,6 +6,8 @@ import { colors } from "../common/Colors";
 import { FiSearch, FiUserPlus } from "react-icons/fi";
 import API, { URL_PATH } from "../common/API";
 import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 
 
 // ---------------- Types ----------------
@@ -40,7 +42,7 @@ type CartItem = {
 };
 
 export default function Dashboard() {
-  console.log("ADMIN TOKEN:", localStorage.getItem("admin_token"));
+  // console.log("ADMIN TOKEN:", localStorage.getItem("admin_token"));
 
   // ---------------- UI state ----------------
 
