@@ -1,6 +1,14 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
-  theme: { extend: {} },
+  theme: {
+    extend: {
+      fontFamily: {
+        // sans: ["Poppins", "sans-serif"],
+        // sans: ["Pacifico", "cursive"],
+        sans: ["Inter", "sans-serif"],
+      },
+    },
+  },
   plugins: [],
 };

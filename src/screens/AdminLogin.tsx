@@ -63,7 +63,7 @@ export default function AdminLogin() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-4 py-10"
+      className="min-h-screen flex items-center justify-center px-4 py-10 font-sans"
       style={{
         background: `radial-gradient(1100px 520px at 15% 15%, ${colors.primary}18 0%, transparent 60%),
                      radial-gradient(900px 520px at 90% 25%, ${colors.accent}18 0%, transparent 55%),

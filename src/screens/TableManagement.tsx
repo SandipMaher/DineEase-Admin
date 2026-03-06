@@ -497,12 +497,12 @@ function TableCard({
       </div>
 
       {/* url */}
-      <div
+      {/* <div
         className="mt-3 text-center text-xs font-semibold"
         style={{ color: colors.textMuted }}
       >
         {item.url}
-      </div>
+      </div> */}
 
       {/* actions */}
       <div className="mt-4 flex items-center gap-3">
