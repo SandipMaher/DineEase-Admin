@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import API, { URL_PATH } from "../common/API";
 import { colors } from "../common/Colors";
 import { ToastContainer, toast } from "react-toastify";
+import ConfirmDialog from "../ui/components/ConfirmDialog";
+import { FiEye, FiCheck, FiX, FiEdit, FiTrash2, FiCalendar, FiRefreshCw } from "react-icons/fi";
+import { MdPayment } from "react-icons/md";
 
 type ApiTable = {
   _id: string;
@@ -45,6 +48,13 @@ export default function OrderManagement() {
   const pendingCount = orders.filter((o) => o.status === "pending").length;
   const paidCount = orders.filter((o) => o.status === "paid").length;
 
+  const [deleteOrderId, setDeleteOrderId] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const [selectedDate, setSelectedDate] = useState<string | null>(
+  new Date().toISOString().split("T")[0]
+);
+
   /* ==================== Fetch Tables Map ==================== */
 
   const fetchTablesMap = async () => {
@@ -72,7 +82,7 @@ export default function OrderManagement() {
       const list: Order[] = res?.data ?? res ?? [];
       setOrders(list);
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to load orders");
+      toast.error(err?.response?.data?.message || "Failed to load orders");
     } finally {
       setLoading(false);
     }
@@ -80,15 +90,20 @@ export default function OrderManagement() {
 
   /* ==================== Delete Order ==================== */
 
-  const deleteOrder = async (orderId: string) => {
-    if (!confirm("Delete this order?")) return;
+  const deleteOrder = async () => {
+    if (!deleteOrderId) return;
 
     try {
-      await API("DELETE", URL_PATH.DeleteOrder(orderId));
-      await fetchOrders();
-      alert("Order deleted ✅");
+      await API("DELETE", URL_PATH.DeleteOrder(deleteOrderId));
+
+      toast.success("Order deleted successfully.");
+
+      fetchOrders();
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to delete order");
+      toast.error(err?.response?.data?.message || "Failed to delete order");
+    } finally {
+      setConfirmOpen(false);
+      setDeleteOrderId(null);
     }
   };
 
@@ -101,7 +116,7 @@ export default function OrderManagement() {
 
       fetchOrders();
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to approve order");
+      toast.error(err?.response?.data?.message || "Failed to approve order");
     }
   };
 
@@ -117,7 +132,7 @@ export default function OrderManagement() {
 
       fetchOrders();
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to reject order");
+      toast.error(err?.response?.data?.message || "Failed to reject order");
     }
   };
 
@@ -193,7 +208,7 @@ export default function OrderManagement() {
   //     });
   // }, [orders, tablesMap, search, statusFilter]);
 
-  const rows = useMemo(() => {
+const rows = useMemo(() => {
   const q = search.trim().toLowerCase();
 
   const statusPriority: Record<string, number> = {
@@ -205,37 +220,72 @@ export default function OrderManagement() {
   };
 
   return orders
+    // ⭐ FILTER BY SELECTED DATE
+    .filter((o) => {
+  if (!selectedDate) return true; 
+
+  const orderDate = new Date(o.createdAt)
+    .toISOString()
+    .split("T")[0];
+
+  return orderDate === selectedDate;
+})
+
+    // ⭐ STATUS FILTER
     .filter((o) => {
       if (statusFilter === "all") return true;
       return o.status === statusFilter;
     })
 
-    // ⭐ SORT BY STATUS PRIORITY
-   .sort((a, b) => {
-  const statusDiff = statusPriority[a.status] - statusPriority[b.status];
+    // ⭐ SORT
+    .sort((a, b) => {
+      const statusDiff =
+        statusPriority[a.status] - statusPriority[b.status];
 
-  if (statusDiff !== 0) return statusDiff;
+      if (statusDiff !== 0) return statusDiff;
 
-  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-})
+      return (
+        new Date(b.createdAt).getTime() -
+        new Date(a.createdAt).getTime()
+      );
+    })
+
+    // ⭐ FORMAT DATA
     .map((o) => {
-      const tableNumber = tablesMap[o.tableId] || String(o.tableId).slice(-6);
-      const dateTimeText = new Date(o.createdAt).toLocaleString();
+      const tableNumber =
+        tablesMap[o.tableId] || String(o.tableId).slice(-6);
+
+      const dateTimeText = new Date(o.createdAt).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
       return { ...o, tableNumber, dateTimeText };
     })
 
+    // ⭐ SEARCH FILTER
     .filter((o) => {
       if (!q) return true;
+
       return (
         o._id.toLowerCase().includes(q) ||
         String(o.tableNumber).toLowerCase().includes(q)
       );
     });
-}, [orders, tablesMap, search, statusFilter]);
+}, [orders, tablesMap, search, statusFilter, selectedDate]);
 
   return (
     <>
-      <ToastContainer />
+      <ToastContainer
+        position="top-center"
+        autoClose={2500}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        draggable
+        theme="colored"
+      />
       <div
         className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6"
         style={{ backgroundColor: colors.background }}
@@ -258,51 +308,107 @@ export default function OrderManagement() {
             </p>
           </div>
 
-          <button
-            onClick={fetchOrders}
-            className="h-10 px-4 rounded-xl text-sm font-extrabold border"
-            style={{
-              borderColor: colors.border,
-              backgroundColor: colors.white,
-              color: colors.textPrimary,
-            }}
-          >
-            Refresh
-          </button>
+         <div className="flex items-center gap-3">
+  
+  <div className="relative">
+    <input
+      type="date"
+      value={selectedDate || ""}
+      onChange={(e) => setSelectedDate(e.target.value)}
+      className="h-10 px-3 rounded-xl border text-sm"
+      style={{
+        borderColor: colors.border,
+        backgroundColor: colors.white,
+        color: colors.textPrimary,
+      }}
+    />
+    <button
+    onClick={() => setSelectedDate(null)}
+    className="h-10 px-4 rounded-xl text-sm font-semibold border"
+    style={{
+      borderColor: colors.border,
+      backgroundColor: colors.white,
+      color: colors.textPrimary,
+    }}
+  >
+    All Orders
+  </button>
+    
+  </div>
+
+  
+
+  <div className="relative group">
+  <button
+    onClick={fetchOrders}
+    className="h-10 w-10 flex items-center justify-center rounded-xl border hover:rotate-180 transition"
+    style={{
+      borderColor: colors.border,
+      backgroundColor: colors.white,
+      color: colors.textPrimary,
+    }}
+  >
+    <FiRefreshCw size={18} />
+  </button>
+
+  <span
+    className="absolute bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap
+    text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition"
+    style={{
+      backgroundColor: colors.textLabel,
+      color: colors.white,
+    }}
+  >
+    Refresh
+  </span>
+</div>
+
+</div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
           <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
-  <p className="text-xs uppercase tracking-wide"
-  style={{ color: colors.textLabel }}>
-    Active Orders
-  </p>
-  <p className="text-3xl font-bold mt-1"
-     style={{ color: colors.statActive }}
-     >
-    {activeCount}
-  </p>
-</div>
+            <p
+              className="text-xs uppercase tracking-wide"
+              style={{ color: colors.textLabel }}
+            >
+              Active Orders
+            </p>
+            <p
+              className="text-3xl font-bold mt-1"
+              style={{ color: colors.statActive }}
+            >
+              {activeCount}
+            </p>
+          </div>
 
-         <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
-  <p className="text-xs uppercase tracking-wide"
-  style={{ color: colors.textLabel }}>
-    Pending Orders
-  </p>
-  <p className="text-3xl font-bold mt-1"
-  style={{ color: colors.statPending }} >
-    {pendingCount}
-  </p>
-</div>
+          <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
+            <p
+              className="text-xs uppercase tracking-wide"
+              style={{ color: colors.textLabel }}
+            >
+              Pending Orders
+            </p>
+            <p
+              className="text-3xl font-bold mt-1"
+              style={{ color: colors.statPending }}
+            >
+              {pendingCount}
+            </p>
+          </div>
 
-         
-         <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
-  <p className="text-xs uppercase tracking-wide"
-  style={{ color: colors.textLabel }}>
+          <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
+            <p
+              className="text-xs uppercase tracking-wide"
+              style={{ color: colors.textLabel }}
+            >
               Completed Orders
             </p>
-            <p className="text-3xl font-bold"
-            style={{ color: colors.statCompleted }}
-            >{paidCount}</p>
+            <p
+              className="text-3xl font-bold"
+              style={{ color: colors.statCompleted }}
+            >
+              {paidCount}
+            </p>
           </div>
         </div>
         {/* Filters row (same line as Menu page style) */}
@@ -310,8 +416,8 @@ export default function OrderManagement() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search table no / order id..."
-            className="h-11 px-4 rounded-xl border text-sm font-semibold w-full sm:w-[420px] outline-none"
+            placeholder="Search Table"
+            className="h-11 px-4 rounded-3xl border text-sm font-semibold w-full sm:w-[420px] "
             style={{
               borderColor: colors.border,
               backgroundColor: colors.white,
@@ -322,7 +428,7 @@ export default function OrderManagement() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className="h-11 px-4 rounded-xl border text-sm font-extrabold"
+            className="h-8 px-4 rounded-3xl border text-sm font-semibold"
             style={{
               borderColor: colors.border,
               backgroundColor: colors.white,
@@ -341,9 +447,9 @@ export default function OrderManagement() {
               setSearch("");
               setStatusFilter("all");
             }}
-            className="h-11 px-5 rounded-xl text-sm font-extrabold"
+            className="h-8 px-5 rounded-3xl text-sm font-semibold"
             style={{
-              backgroundColor: colors.danger ?? "#EF4444",
+              backgroundColor: colors.danger,
               color: colors.white,
             }}
           >
@@ -377,10 +483,10 @@ export default function OrderManagement() {
               <table className="w-full text-left">
                 <thead style={{ backgroundColor: colors.cardSoft }}>
                   <tr className="text-sm">
-                    <th className="p-4">SR.NO.</th>
-                    <th className="p-4">Table No</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4 text-center">Date & Time</th>
+                    <th className="p-4 text-center">SR.NO.</th>
+                    <th className="p-4 text-center">Table No</th>
+                    <th className="p-4 text-center">Status</th>
+                    <th className="p-4 text-center">Time</th>
                     <th className="p-4 text-center">Actions</th>
                   </tr>
                 </thead>
@@ -390,45 +496,47 @@ export default function OrderManagement() {
                     <tr
                       key={o._id}
                       className="border rounded-3xl transition-all"
-                     style={{ backgroundColor: colors.rowHover }}
+                      style={{ backgroundColor: colors.rowHover }}
                     >
                       {/* SR NO */}
                       <td
-                        className="p-4 font-medium"
+                        className="p-4 font-medium text-xs text-center"
                         style={{ color: colors.textMuted }}
                       >
                         {index + 1}
                       </td>
 
                       {/* TABLE */}
-                      <td className="p-4 font-medium">Table {o.tableNumber}</td>
+                      <td className="p-4 text-xs text-center">
+                        Table {o.tableNumber}
+                      </td>
 
                       {/* STATUS */}
-                      <td className="p-4">
+                      <td className="p-4 text-xs text-center">
                         <span
-  className="px-3 py-1 rounded-full text-xs font-bold"
-  style={{
-    backgroundColor:
-  o.status === "active"
-    ? colors.statusActiveBg
-    : o.status === "pending"
-    ? colors.statusPendingBg
-    : o.status === "paid"
-    ? colors.statusPaidBg
-    : colors.statusRejectedBg,
+                          className="px-3 py-1 rounded-full text-xs"
+                          style={{
+                            backgroundColor:
+                              o.status === "active"
+                                ? colors.statusActiveBg
+                                : o.status === "pending"
+                                  ? colors.statusPendingBg
+                                  : o.status === "paid"
+                                    ? colors.statusPaidBg
+                                    : colors.statusRejectedBg,
 
-color:
-  o.status === "active"
-    ? colors.statusActiveText
-    : o.status === "pending"
-    ? colors.statusPendingText
-    : o.status === "paid"
-    ? colors.statusPaidText
-    : colors.statusRejectedText,
-  }}
->
-  {o.status.toUpperCase()}
-</span>
+                            color:
+                              o.status === "active"
+                                ? colors.statusActiveText
+                                : o.status === "pending"
+                                  ? colors.statusPendingText
+                                  : o.status === "paid"
+                                    ? colors.statusPaidText
+                                    : colors.statusRejectedText,
+                          }}
+                        >
+                          {o.status.toUpperCase()}
+                        </span>
                       </td>
 
                       {/* DATE */}
@@ -442,26 +550,39 @@ color:
                       <td className="p-4">
                         <div className="flex gap-2 justify-center flex-wrap ">
                           {/* View button */}
-                          <button
-                            onClick={() => setSelectedOrder(o)}
-                            className="h-8 px-3 rounded-lg text-xs font-semibold border"
-                            style={{
-                              borderColor: colors.border,
-                              backgroundColor: colors.white,
-                              color: colors.textPrimary,
-                            }}
-                          >
-                            View
-                          </button>
+                          <div className="relative group">
+                            <button
+                              onClick={() => setSelectedOrder(o)}
+                              className="h-8 w-8 flex items-center justify-center rounded-3xl border hover:opacity-80"
+                              style={{
+                                borderColor: colors.border,
+                                backgroundColor: colors.white,
+                                color: colors.textPrimary,
+                              }}
+                            >
+                              <FiEye size={16} />
+                            </button>
+
+                            <span
+                              className="absolute bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap
+    text-xs px-2 py-1 rounded rounded-3xl opacity-0 group-hover:opacity-100 transition"
+                              style={{
+                                backgroundColor: colors.textLabel,
+                                color: "white",
+                              }}
+                            >
+                              View
+                            </span>
+                          </div>
 
                           {/* Pending actions */}
                           {o.status === "pending" && (
                             <>
                               <button
                                 onClick={() => approveOrder(o._id)}
-                            className="h-8 px-3 rounded-lg text-xs font-semibold border"
+                                className="h-8 px-3 rounded-3xl text-xs font-semibold border"
                                 style={{
-                                  backgroundColor:colors.success,
+                                  backgroundColor: colors.success,
                                   color: "#fff",
                                 }}
                               >
@@ -470,9 +591,9 @@ color:
 
                               <button
                                 onClick={() => rejectOrder(o._id)}
-                            className="h-8 px-3 rounded-lg text-xs font-semibold border"
+                                className="h-8 px-3 rounded-3xl text-xs font-semibold border"
                                 style={{
-                                  backgroundColor: colors.danger ?? "#EF4444",
+                                  backgroundColor: colors.danger,
                                   color: "#fff",
                                 }}
                               >
@@ -484,50 +605,89 @@ color:
                           {/* Active order actions */}
                           {o.status === "active" && (
                             <>
-                              <button
-                                onClick={() =>
-                                  nav(
-                                    `/admin/dashboard?tableId=${o.tableId}&mode=edit`,
-                                  )
-                                }
-                            className="h-8 px-3 rounded-lg text-xs font-semibold border"
-                                style={{
-                                  borderColor: colors.border,
-                                  backgroundColor: colors.white,
-                                  color: colors.textPrimary,
-                                }}
-                              >
-                                Edit
-                              </button>
+                              <div className="relative group">
+                                <button
+                                  onClick={() =>
+                                    nav(
+                                      `/admin/dashboard?tableId=${o.tableId}&mode=edit`,
+                                    )
+                                  }
+                                  className="h-8 w-8 flex items-center justify-center rounded-3xl border"
+                                  style={{
+                                    borderColor: colors.border,
+                                    backgroundColor: colors.white,
+                                    color: colors.textPrimary,
+                                  }}
+                                >
+                                  <FiEdit size={16} />
+                                </button>
 
-                              <button
-                                onClick={() =>
-                                  nav(
-                                    `/admin/dashboard?tableId=${o.tableId}&mode=checkout`,
-                                  )
-                                }
-                            className="h-8 px-3 rounded-lg text-xs font-semibold border"
-                                style={{
-                                  backgroundColor: colors.primary,
-                                  color: colors.white,
-                                }}
-                              >
-                                Checkout
-                              </button>
+                                <span
+                                  className="absolute bottom-10 left-1/2 -translate-x-1/2 text-xs px-2 py-1 rounded rounded-3xl opacity-0 group-hover:opacity-100 transition"
+                                  style={{
+                                    backgroundColor: colors.textLabel,
+                                    color: colors.white,
+                                  }}
+                                >
+                                  Edit
+                                </span>
+                              </div>
+
+                              <div className="relative group">
+                                <button
+                                  onClick={() =>
+                                    nav(
+                                      `/admin/dashboard?tableId=${o.tableId}&mode=checkout`,
+                                    )
+                                  }
+                                  className="h-8 w-8 flex items-center justify-center rounded-3xl"
+                                  style={{
+                                    backgroundColor: colors.primary,
+                                    color: colors.white,
+                                  }}
+                                >
+                                  <MdPayment size={16} />
+                                </button>
+
+                                <span
+                                  className="absolute bottom-10 left-1/2 -translate-x-1/2 text-xs px-2 py-1 rounded rounded-3xl opacity-0 group-hover:opacity-100 transition"
+                                  style={{
+                                    backgroundColor: colors.textLabel,
+                                    color: colors.white,
+                                  }}
+                                >
+                                  Checkout
+                                </span>
+                              </div>
                             </>
                           )}
 
                           {/* Paid / Rejected: only Delete + View (and pending also has delete below) */}
-                          <button
-                            onClick={() => deleteOrder(o._id)}
-                            className="h-8 px-3 rounded-lg text-xs font-semibold border"
-                            style={{
-                              backgroundColor: colors.danger ?? "#EF4444",
-                              color: colors.white,
-                            }}
-                          >
-                            Delete
-                          </button>
+                          <div className="relative group">
+                            <button
+                              onClick={() => {
+                                setDeleteOrderId(o._id);
+                                setConfirmOpen(true);
+                              }}
+                              className="h-8 w-8 flex items-center justify-center rounded-3xl"
+                              style={{
+                                backgroundColor: colors.danger,
+                                color: colors.white,
+                              }}
+                            >
+                              <FiTrash2 size={16} />
+                            </button>
+
+                            <span
+                              className="absolute bottom-10 left-1/2 -translate-x-1/2 text-xs px-2 py-1 rounded rounded-3xl opacity-0 group-hover:opacity-100 transition"
+                              style={{
+                                backgroundColor: colors.textLabel,
+                                color: colors.white,
+                              }}
+                            >
+                              Delete
+                            </span>
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -570,6 +730,19 @@ color:
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Delete Order"
+        message="Are you sure you want to delete order?"
+        confirmText="YES"
+        cancelText="NO"
+        type="danger"
+        onConfirm={deleteOrder}
+        onCancel={() => {
+          setConfirmOpen(false);
+          setDeleteOrderId(null);
+        }}
+      />
     </>
   );
 }

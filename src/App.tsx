@@ -39,6 +39,8 @@ import MenuManagement from "./screens/MenuManagement";
 import TableManagement from "./screens/TableManagement";
 import OrderManagement from "./screens/OrderManagement";
 import Analytics from "./screens/Analytics";
+import History from "./screens/History";
+
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -64,6 +66,7 @@ export default function App() {
           <Route path="menu" element={<MenuManagement />} />
           <Route path="tables" element={<TableManagement />}/>
           <Route path="Orders" element={<OrderManagement/>}/>
+          <Route path="history" element={<History />} />
           {/* If you add analytics later */}
           {/* <Route path="analytics" element={<Analytics />} /> */}
 
