@@ -309,7 +309,7 @@ export default function History() {
         style={{
           borderColor: colors.border,
           backgroundColor: colors.white,
-          color: colors.textPrimary,
+          color: colors.iconBlue,
         }}
       >
         <FiEye size={16} />
@@ -336,8 +336,8 @@ export default function History() {
         }}
         className="h-8 w-8 flex items-center justify-center rounded-3xl"
         style={{
-          backgroundColor: colors.danger,
-          color: colors.white,
+          backgroundColor: colors.white,
+          color: colors.danger,
         }}
       >
         <FiTrash2 size={16} />

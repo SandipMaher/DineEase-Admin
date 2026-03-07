@@ -6,7 +6,15 @@ import API, { URL_PATH } from "../common/API";
 import { colors } from "../common/Colors";
 import { ToastContainer, toast } from "react-toastify";
 import ConfirmDialog from "../ui/components/ConfirmDialog";
-import { FiEye, FiCheck, FiX, FiEdit, FiTrash2, FiCalendar, FiRefreshCw } from "react-icons/fi";
+import {
+  FiEye,
+  FiCheck,
+  FiX,
+  FiEdit,
+  FiTrash2,
+  FiCalendar,
+  FiRefreshCw,
+} from "react-icons/fi";
 import { MdPayment } from "react-icons/md";
 
 type ApiTable = {
@@ -52,8 +60,8 @@ export default function OrderManagement() {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [selectedDate, setSelectedDate] = useState<string | null>(
-  new Date().toISOString().split("T")[0]
-);
+    new Date().toISOString().split("T")[0],
+  );
 
   /* ==================== Fetch Tables Map ==================== */
 
@@ -208,71 +216,70 @@ export default function OrderManagement() {
   //     });
   // }, [orders, tablesMap, search, statusFilter]);
 
-const rows = useMemo(() => {
-  const q = search.trim().toLowerCase();
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
 
-  const statusPriority: Record<string, number> = {
-    pending: 1,
-    active: 2,
-    paid: 3,
-    rejected: 4,
-    cancelled: 5,
-  };
+    const statusPriority: Record<string, number> = {
+      pending: 1,
+      active: 2,
+      paid: 3,
+      rejected: 4,
+      cancelled: 5,
+    };
 
-  return orders
-    // ⭐ FILTER BY SELECTED DATE
-    .filter((o) => {
-  if (!selectedDate) return true; 
+    return (
+      orders
+        // ⭐ FILTER BY SELECTED DATE
+        .filter((o) => {
+          if (!selectedDate) return true;
 
-  const orderDate = new Date(o.createdAt)
-    .toISOString()
-    .split("T")[0];
+          const orderDate = new Date(o.createdAt).toISOString().split("T")[0];
 
-  return orderDate === selectedDate;
-})
+          return orderDate === selectedDate;
+        })
 
-    // ⭐ STATUS FILTER
-    .filter((o) => {
-      if (statusFilter === "all") return true;
-      return o.status === statusFilter;
-    })
+        // ⭐ STATUS FILTER
+        .filter((o) => {
+          if (statusFilter === "all") return true;
+          return o.status === statusFilter;
+        })
 
-    // ⭐ SORT
-    .sort((a, b) => {
-      const statusDiff =
-        statusPriority[a.status] - statusPriority[b.status];
+        // ⭐ SORT
+        .sort((a, b) => {
+          const statusDiff =
+            statusPriority[a.status] - statusPriority[b.status];
 
-      if (statusDiff !== 0) return statusDiff;
+          if (statusDiff !== 0) return statusDiff;
 
-      return (
-        new Date(b.createdAt).getTime() -
-        new Date(a.createdAt).getTime()
-      );
-    })
+          return (
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+        })
 
-    // ⭐ FORMAT DATA
-    .map((o) => {
-      const tableNumber =
-        tablesMap[o.tableId] || String(o.tableId).slice(-6);
+        // ⭐ FORMAT DATA
+        .map((o) => {
+          const tableNumber =
+            tablesMap[o.tableId] || String(o.tableId).slice(-6);
 
-      const dateTimeText = new Date(o.createdAt).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
+          const dateTimeText = new Date(o.createdAt).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
 
-      return { ...o, tableNumber, dateTimeText };
-    })
+          return { ...o, tableNumber, dateTimeText };
+        })
 
-    // ⭐ SEARCH FILTER
-    .filter((o) => {
-      if (!q) return true;
+        // ⭐ SEARCH FILTER
+        .filter((o) => {
+          if (!q) return true;
 
-      return (
-        o._id.toLowerCase().includes(q) ||
-        String(o.tableNumber).toLowerCase().includes(q)
-      );
-    });
-}, [orders, tablesMap, search, statusFilter, selectedDate]);
+          return (
+            o._id.toLowerCase().includes(q) ||
+            String(o.tableNumber).toLowerCase().includes(q)
+          );
+        })
+    );
+  }, [orders, tablesMap, search, statusFilter, selectedDate]);
 
   return (
     <>
@@ -308,68 +315,66 @@ const rows = useMemo(() => {
             </p>
           </div>
 
-         <div className="flex items-center gap-3">
-  
-  <div className="relative">
-    <input
-      type="date"
-      value={selectedDate || ""}
-      onChange={(e) => setSelectedDate(e.target.value)}
-      className="h-10 px-3 rounded-xl border text-sm"
-      style={{
-        borderColor: colors.border,
-        backgroundColor: colors.white,
-        color: colors.textPrimary,
-      }}
-    />
-    <button
-    onClick={() => setSelectedDate(null)}
-    className="h-10 px-4 rounded-xl text-sm font-semibold border"
-    style={{
-      borderColor: colors.border,
-      backgroundColor: colors.white,
-      color: colors.textPrimary,
-    }}
-  >
-    All Orders
-  </button>
-    
-  </div>
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <input
+                type="date"
+                value={selectedDate || ""}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="h-10 px-3 rounded-xl border text-sm"
+                style={{
+                  borderColor: colors.border,
+                  backgroundColor: colors.white,
+                  color: colors.textPrimary,
+                }}
+              />
+              <button
+                onClick={() => setSelectedDate(null)}
+                className="h-10 px-4 rounded-xl text-sm font-semibold border"
+                style={{
+                  borderColor: colors.border,
+                  backgroundColor: colors.white,
+                  color: colors.textPrimary,
+                }}
+              >
+                All Orders
+              </button>
+            </div>
 
-  
+            <div className="relative group">
+              <button
+                onClick={fetchOrders}
+                className="h-10 w-10 flex items-center justify-center rounded-xl border hover:rotate-180 transition"
+                style={{
+                  borderColor: colors.border,
+                  backgroundColor: colors.white,
+                  color: colors.textPrimary,
+                }}
+              >
+                <FiRefreshCw size={18} />
+              </button>
 
-  <div className="relative group">
-  <button
-    onClick={fetchOrders}
-    className="h-10 w-10 flex items-center justify-center rounded-xl border hover:rotate-180 transition"
-    style={{
-      borderColor: colors.border,
-      backgroundColor: colors.white,
-      color: colors.textPrimary,
-    }}
-  >
-    <FiRefreshCw size={18} />
-  </button>
-
-  <span
-    className="absolute bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap
+              <span
+                className="absolute bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap
     text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition"
-    style={{
-      backgroundColor: colors.textLabel,
-      color: colors.white,
-    }}
-  >
-    Refresh
-  </span>
-</div>
-
-</div>
+                style={{
+                  backgroundColor: colors.textLabel,
+                  color: colors.white,
+                }}
+              >
+                Refresh
+              </span>
+            </div>
+          </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-          <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
+          <div
+            className="p-5 rounded-3xl border shadow-sm hover:shadow-md transition"
+            style={{ backgroundColor: colors.neutral[300] }}
+          >
             <p
               className="text-xs uppercase tracking-wide"
-              style={{ color: colors.textLabel }}
+              style={{ color: colors.textPrimary }}
             >
               Active Orders
             </p>
@@ -381,7 +386,10 @@ const rows = useMemo(() => {
             </p>
           </div>
 
-          <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
+          <div
+            className="p-5 rounded-3xl border shadow-sm hover:shadow-md transition"
+            style={{ backgroundColor: colors.neutral[300] }}
+          >
             <p
               className="text-xs uppercase tracking-wide"
               style={{ color: colors.textLabel }}
@@ -396,7 +404,11 @@ const rows = useMemo(() => {
             </p>
           </div>
 
-          <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
+          <div
+            className="p-5 rounded-3xl border shadow-sm hover:shadow-md transition"
+            style={{ backgroundColor: colors.neutral[300] }}
+          >
+            {" "}
             <p
               className="text-xs uppercase tracking-wide"
               style={{ color: colors.textLabel }}
@@ -449,8 +461,8 @@ const rows = useMemo(() => {
             }}
             className="h-8 px-5 rounded-3xl text-sm font-semibold"
             style={{
-              backgroundColor: colors.danger,
-              color: colors.white,
+              backgroundColor: colors.white,
+              color: colors.danger,
             }}
           >
             Clear All
@@ -557,7 +569,7 @@ const rows = useMemo(() => {
                               style={{
                                 borderColor: colors.border,
                                 backgroundColor: colors.white,
-                                color: colors.textPrimary,
+                                color: colors.iconBlue,
                               }}
                             >
                               <FiEye size={16} />
@@ -642,8 +654,8 @@ const rows = useMemo(() => {
                                   }
                                   className="h-8 w-8 flex items-center justify-center rounded-3xl"
                                   style={{
-                                    backgroundColor: colors.primary,
-                                    color: colors.white,
+                                    backgroundColor: colors.white,
+                                    color: colors.primary,
                                   }}
                                 >
                                   <MdPayment size={16} />
@@ -671,8 +683,8 @@ const rows = useMemo(() => {
                               }}
                               className="h-8 w-8 flex items-center justify-center rounded-3xl"
                               style={{
-                                backgroundColor: colors.danger,
-                                color: colors.white,
+                                backgroundColor: colors.white,
+                                color: colors.danger,
                               }}
                             >
                               <FiTrash2 size={16} />
