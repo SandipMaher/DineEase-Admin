@@ -6,7 +6,15 @@ import API, { URL_PATH } from "../common/API";
 import { colors } from "../common/Colors";
 import { ToastContainer, toast } from "react-toastify";
 import ConfirmDialog from "../ui/components/ConfirmDialog";
-import { FiEye, FiCheck, FiX, FiEdit, FiTrash2, FiCalendar, FiRefreshCw } from "react-icons/fi";
+import {
+  FiEye,
+  FiCheck,
+  FiX,
+  FiEdit,
+  FiTrash2,
+  FiCalendar,
+  FiRefreshCw,
+} from "react-icons/fi";
 import { MdPayment } from "react-icons/md";
 
 type ApiTable = {
@@ -52,8 +60,8 @@ export default function OrderManagement() {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [selectedDate, setSelectedDate] = useState<string | null>(
-  new Date().toISOString().split("T")[0]
-);
+    new Date().toISOString().split("T")[0],
+  );
 
   /* ==================== Fetch Tables Map ==================== */
 
@@ -184,95 +192,70 @@ export default function OrderManagement() {
     };
   }, []);
 
-  /* ==================== Rows (Search + Filter) ==================== */
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
 
-  // const rows = useMemo(() => {
-  //   const q = search.trim().toLowerCase();
+    const statusPriority: Record<string, number> = {
+      pending: 1,
+      active: 2,
+      paid: 3,
+      rejected: 4,
+      cancelled: 5,
+    };
 
-  //   return orders
-  //     .filter((o) => {
-  //       if (statusFilter === "all") return true;
-  //       return o.status === statusFilter;
-  //     })
-  //     .map((o) => {
-  //       const tableNumber = tablesMap[o.tableId] || String(o.tableId).slice(-6);
-  //       const dateTimeText = new Date(o.createdAt).toLocaleString();
-  //       return { ...o, tableNumber, dateTimeText };
-  //     })
-  //     .filter((o) => {
-  //       if (!q) return true;
-  //       return (
-  //         o._id.toLowerCase().includes(q) ||
-  //         String(o.tableNumber).toLowerCase().includes(q)
-  //       );
-  //     });
-  // }, [orders, tablesMap, search, statusFilter]);
+    return (
+      orders
+        // ⭐ FILTER BY SELECTED DATE
+        .filter((o) => {
+          if (!selectedDate) return true;
 
-const rows = useMemo(() => {
-  const q = search.trim().toLowerCase();
+          const orderDate = new Date(o.createdAt).toISOString().split("T")[0];
 
-  const statusPriority: Record<string, number> = {
-    pending: 1,
-    active: 2,
-    paid: 3,
-    rejected: 4,
-    cancelled: 5,
-  };
+          return orderDate === selectedDate;
+        })
 
-  return orders
-    // ⭐ FILTER BY SELECTED DATE
-    .filter((o) => {
-  if (!selectedDate) return true; 
+        // ⭐ STATUS FILTER
+        .filter((o) => {
+          if (statusFilter === "all") return true;
+          return o.status === statusFilter;
+        })
 
-  const orderDate = new Date(o.createdAt)
-    .toISOString()
-    .split("T")[0];
+        // ⭐ SORT
+        .sort((a, b) => {
+          const statusDiff =
+            statusPriority[a.status] - statusPriority[b.status];
 
-  return orderDate === selectedDate;
-})
+          if (statusDiff !== 0) return statusDiff;
 
-    // ⭐ STATUS FILTER
-    .filter((o) => {
-      if (statusFilter === "all") return true;
-      return o.status === statusFilter;
-    })
+          return (
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+        })
 
-    // ⭐ SORT
-    .sort((a, b) => {
-      const statusDiff =
-        statusPriority[a.status] - statusPriority[b.status];
+        // ⭐ FORMAT DATA
+        .map((o) => {
+          const tableNumber =
+            tablesMap[o.tableId] || String(o.tableId).slice(-6);
 
-      if (statusDiff !== 0) return statusDiff;
+          const dateTimeText = new Date(o.createdAt).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
 
-      return (
-        new Date(b.createdAt).getTime() -
-        new Date(a.createdAt).getTime()
-      );
-    })
+          return { ...o, tableNumber, dateTimeText };
+        })
 
-    // ⭐ FORMAT DATA
-    .map((o) => {
-      const tableNumber =
-        tablesMap[o.tableId] || String(o.tableId).slice(-6);
+        // ⭐ SEARCH FILTER
+        .filter((o) => {
+          if (!q) return true;
 
-      const dateTimeText = new Date(o.createdAt).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-
-      return { ...o, tableNumber, dateTimeText };
-    })
-
-    // ⭐ SEARCH FILTER
-    .filter((o) => {
-      if (!q) return true;
-
-      return (
-        o._id.toLowerCase().includes(q) ||
-        String(o.tableNumber).toLowerCase().includes(q)
-      );
-    });
-}, [orders, tablesMap, search, statusFilter, selectedDate]);
+          return (
+            o._id.toLowerCase().includes(q) ||
+            String(o.tableNumber).toLowerCase().includes(q)
+          );
+        })
+    );
+  }, [orders, tablesMap, search, statusFilter, selectedDate]);
 
   return (
     <>
@@ -308,62 +291,57 @@ const rows = useMemo(() => {
             </p>
           </div>
 
-         <div className="flex items-center gap-3">
-  
-  <div className="relative">
-    <input
-      type="date"
-      value={selectedDate || ""}
-      onChange={(e) => setSelectedDate(e.target.value)}
-      className="h-10 px-3 rounded-xl border text-sm"
-      style={{
-        borderColor: colors.border,
-        backgroundColor: colors.white,
-        color: colors.textPrimary,
-      }}
-    />
-    <button
-    onClick={() => setSelectedDate(null)}
-    className="h-10 px-4 rounded-xl text-sm font-semibold border"
-    style={{
-      borderColor: colors.border,
-      backgroundColor: colors.white,
-      color: colors.textPrimary,
-    }}
-  >
-    All Orders
-  </button>
-    
-  </div>
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <input
+                type="date"
+                value={selectedDate || ""}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="h-10 px-3 rounded-xl border text-sm"
+                style={{
+                  borderColor: colors.border,
+                  backgroundColor: colors.white,
+                  color: colors.textPrimary,
+                }}
+              />
+              <button
+                onClick={() => setSelectedDate(null)}
+                className="h-10 px-4 rounded-xl text-sm font-semibold border"
+                style={{
+                  borderColor: colors.border,
+                  backgroundColor: colors.white,
+                  color: colors.textPrimary,
+                }}
+              >
+                All Orders
+              </button>
+            </div>
 
-  
+            <div className="relative group">
+              <button
+                onClick={fetchOrders}
+                className="h-10 w-10 flex items-center justify-center rounded-xl border hover:rotate-180 transition"
+                style={{
+                  borderColor: colors.border,
+                  backgroundColor: colors.white,
+                  color: colors.textPrimary,
+                }}
+              >
+                <FiRefreshCw size={18} />
+              </button>
 
-  <div className="relative group">
-  <button
-    onClick={fetchOrders}
-    className="h-10 w-10 flex items-center justify-center rounded-xl border hover:rotate-180 transition"
-    style={{
-      borderColor: colors.border,
-      backgroundColor: colors.white,
-      color: colors.textPrimary,
-    }}
-  >
-    <FiRefreshCw size={18} />
-  </button>
-
-  <span
-    className="absolute bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap
+              <span
+                className="absolute bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap
     text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition"
-    style={{
-      backgroundColor: colors.textLabel,
-      color: colors.white,
-    }}
-  >
-    Refresh
-  </span>
-</div>
-
-</div>
+                style={{
+                  backgroundColor: colors.textLabel,
+                  color: colors.white,
+                }}
+              >
+                Refresh
+              </span>
+            </div>
+          </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
           <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">

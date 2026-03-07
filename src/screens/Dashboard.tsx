@@ -276,37 +276,45 @@ export default function Dashboard() {
     [cart],
   );
 
-  // ---------------- Place Order ----------------
-  const placeOrder = async () => {
-    if (!activeTableId) return toast.warning("Select a table first");
-    if (cart.length === 0) return toast.error("Cart is empty");
+// ---------------- Place Order ----------------
+const placeOrder = async () => {
+  if (!activeTableId) return toast.warning("Select a table first");
+  if (cart.length === 0) return toast.error("Cart is empty");
 
-    try {
-      await API("POST", URL_PATH.PlaceOrder, {
-        tableId: activeTableId,
-        customerName: customerName?.trim() || "",
-        customerPhone: customerPhone?.trim() || "",
-        items: cart.map((c) => ({
-          dishId: c.item.id,
-          qty: c.qty,
-          name: c.item.name,
-          price: c.item.price,
-        })),
-      });
+  try {
+    // Determine if this is a counter order (admin) or QR order (customer)
+    // Since this is the admin dashboard, ALL orders placed here are "counter" orders
+    const orderSource = "counter"; // 👈 IMPORTANT: Set this for admin dashboard
 
-      toast.success("Order placed ✅");
+    await API("POST", URL_PATH.PlaceOrder, {
+      tableId: activeTableId,
+      customerName: customerName?.trim() || "",
+      customerPhone: customerPhone?.trim() || "",
+      items: cart.map((c) => ({
+        dishId: c.item.id,
+        qty: c.qty,
+        name: c.item.name,
+        price: c.item.price,
+      })),
+      source: orderSource, // 👈 ADD THIS: "counter" for admin orders
+    });
 
-      setIsCustomerModalOpen(false);
+    toast.success("Order placed ✅");
 
-      // optional reset
-      setCustomerName("");
-      setCustomerPhone("");
+    setIsCustomerModalOpen(false);
 
-      await fetchTables();
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to place order");
-    }
-  };
+    // optional reset
+    setCustomerName("");
+    setCustomerPhone("");
+
+    await fetchTables();
+    await loadActiveOrder(activeTableId); // Refresh the active order
+  } catch (err: any) {
+    toast.error(err?.response?.data?.message || "Failed to place order");
+  }
+};
+
+
   // ✅ load tables once on page mount
   useEffect(() => {
     fetchTables();

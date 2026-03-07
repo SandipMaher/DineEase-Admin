@@ -970,7 +970,7 @@ useEffect(() => {
 
                 {newDish.image && (
                   <img
-                    src={previewImage}
+                    src={previewImage || ""}
                     alt="preview"
                     className="w-full h-32 sm:h-40 object-cover rounded-xl"
                   />
@@ -1038,7 +1038,7 @@ useEffect(() => {
     </p>
   ) : (
     <video
-      src={previewVideo}
+      src={previewVideo || ""}
       controls
      className="w-full h-32 sm:h-40 object-cover rounded-xl"
     />
