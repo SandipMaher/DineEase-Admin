@@ -68,6 +68,9 @@ export const colors = {
   statusPendingBg: "#DBEAFE",
   statusPendingText: "#1D4ED8",
 
+  iconBlue: "#4e72d6",
+
+
   statusPaidBg: "#DCFCE7",
   statusPaidText: "#15803D",
 

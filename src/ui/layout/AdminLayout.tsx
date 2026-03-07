@@ -21,8 +21,8 @@ export default function AdminLayout() {
   const [logo, setLogo] = useState("");
 
   const navItems = [
-    { label: "Dashboard", icon: <FiGrid />, path: "/admin/dashboard" },
-    { label: "Analytics", icon: <FiBarChart2 />, path: "/admin/analytics" },
+    { label: "POS", icon: <FiGrid />, path: "/admin/dashboard" },
+    { label: "Dashboard", icon: <FiBarChart2 />, path: "/admin/analytics" },
     { label: "Menu Management", icon: <FiList />, path: "/admin/menu" },
     { label: "Table Management ", icon: <FiList />, path: "/admin/tables" },
     { label: "Order Management ", icon: <FiList />, path: "/admin/Orders" },
