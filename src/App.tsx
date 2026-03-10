@@ -32,13 +32,13 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AdminLogin from "./screens/AdminLogin";
-import Dashboard from "./screens/Dashboard";
+import Dashboard from "./screens/POS";
 import AdminLayout from "./ui/layout/AdminLayout";
 import AdminRegister from "./screens/AdminRegister";
 import MenuManagement from "./screens/MenuManagement";
 import TableManagement from "./screens/TableManagement";
 import OrderManagement from "./screens/OrderManagement";
-import Analytics from "./screens/Analytics";
+import Analytics from "./screens/Dashboard";
 import History from "./screens/History";
 
 import { ToastContainer } from "react-toastify";
