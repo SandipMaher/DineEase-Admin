@@ -9,8 +9,11 @@ import {
   FiBarChart2,
   FiLogOut,
   FiCalendar,
-  FiMapPin,
+  FiShoppingBag,
+  FiSettings,
+  FiCode,
 } from "react-icons/fi";
+import { MdTableRestaurant } from "react-icons/md";
 import API, { URL_PATH } from "../../common/API";
 
 export default function AdminLayout() {
@@ -21,21 +24,19 @@ export default function AdminLayout() {
   const [logo, setLogo] = useState("");
 
   const navItems = [
-    { label: "POS", icon: <FiGrid />, path: "/admin/dashboard" },
-    { label: "Dashboard", icon: <FiBarChart2 />, path: "/admin/analytics" },
-    { label: "Menu Management", icon: <FiList />, path: "/admin/menu" },
-    { label: "Table Management ", icon: <FiList />, path: "/admin/tables" },
-    { label: "Order Management ", icon: <FiList />, path: "/admin/Orders" },
-    { label: "History", icon: <FiCalendar />, path: "/admin/history" },
+    { label: "POS", icon: <FiGrid size={16} />, path: "/admin/dashboard" },
+    { label: "Dashboard", icon: <FiBarChart2 size={16} />, path: "/admin/analytics" },
+    { label: "Menu Management", icon: <FiList size={16} />, path: "/admin/menu" },
+    { label: "Table Management", icon: <MdTableRestaurant size={16} />, path: "/admin/tables" },
+    { label: "Order Management", icon: <FiShoppingBag size={16} />, path: "/admin/Orders" },
+    { label: "History", icon: <FiCalendar size={16} />, path: "/admin/history" },
   ];
 
   useEffect(() => {
     const fetchRestaurant = async () => {
       try {
         const res: any = await API("GET", URL_PATH.GetAdminProfile);
-
         const data = res?.admin || res?.data;
-
         setRestaurantName(data.restroname);
         setCity(data.city);
         setLogo(data.logo);
@@ -43,182 +44,167 @@ export default function AdminLayout() {
         console.error("Failed to fetch restaurant", err);
       }
     };
-
     fetchRestaurant();
   }, []);
+
   return (
     <div
-      className="h-screen overflow-hidden"
-      style={{ backgroundColor: colors.background }}
+      className="h-screen overflow-hidden flex"
+      style={{ backgroundColor: colors.background, fontFamily: "'Inter', sans-serif" }}
     >
-      <div className="flex max-w-7xl mx-auto h-full py-8">
-        {/* Sidebar */}
-        <aside
-          className="hidden md:flex w-[240px] shrink-0 flex-col rounded-3xl border-r"
-          style={{ backgroundColor: colors.white, borderColor: colors.border }}
+      {/* ── Sidebar ── */}
+      <aside
+        className="hidden md:flex w-[220px] shrink-0 flex-col h-full"
+        style={{
+          backgroundColor: colors.white,
+          borderRight: `1px solid ${colors.border}`,
+        }}
+      >
+        {/* Logo / Restaurant */}
+        <div
+          className="px-5 py-5 flex items-center gap-3"
+          style={{ borderBottom: `1px solid ${colors.border}` }}
         >
           <div
-            className="px-5 py-6 border-b flex items-center gap-4"
-            style={{ borderColor: colors.border }}
+            className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
+            style={{ backgroundColor: colors.primary }}
           >
-            {/* Logo */}
-            <div
-              className="h-12 w-12 rounded-full flex items-center justify-center font-bold text-lg"
-              style={{
-                backgroundColor: colors.cardSoft,
-                color: colors.primary,
-                border: `1px solid ${colors.border}`,
-              }}
-            >
-              {logo ? (
-                <img
-                  src={logo}
-                  alt="Restaurant Logo"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span className="text-[30px] font-bold h-12 w-12 rounded-full bg-yellow-500 flex items-center justify-center text-white font-bold">🍽</span>
-              )}
-            </div>
-
-            {/* Restaurant Info */}
-            <div className="flex flex-col leading-tight">
-              <span
-                className="text-base font-extrabold tracking-tight"
-                style={{ color: colors.textPrimary }}
-              >
-                {restaurantName || "Restaurant"}
-              </span>
-
-              {/* <span
-      className="text-xs flex items-center gap-1 mt-1"
-      style={{ color: colors.textMuted }}
-    >
-      <FiMapPin size={13} />
-      {city || "Location"}
-    </span> */}
-            </div>
+            {logo ? (
+              <img src={logo} alt="logo" className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-xl">🍽</span>
+            )}
           </div>
-          <div className="p-3 space-y-2">
-            {navItems.map((it) => {
-              const active = location.pathname === it.path;
-              return (
-                <button
-                  key={it.path}
-                  onClick={() => nav(it.path)}
-                  className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition"
-                  style={{
-                    backgroundColor: active ? colors.primary : colors.cardSoft,
-                    color: active ? colors.white : colors.textPrimary,
-                    border: `1px solid ${colors.border}`,
-                  }}
-                >
-                  {it.icon}
-                  {it.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            className="p-4 border-t mt-auto"
-            style={{ borderColor: colors.border }}
-          >
-            <div
-              className="p-4 border-t mt-auto"
-              style={{ borderColor: colors.border }}
+          <div className="overflow-hidden">
+            <p
+              className="text-sm font-bold truncate"
+              style={{ color: colors.textPrimary }}
             >
+              {restaurantName || "Restaurant"}
+            </p>
+            {city && (
+              <p className="text-xs truncate" style={{ color: colors.textMuted }}>
+                {city}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Nav Items */}
+        <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-1">
+          {navItems.map((it) => {
+            const active = location.pathname === it.path;
+            return (
               <button
-                onClick={() => {
-                  localStorage.removeItem("admin_token");
-                  nav("/admin/login");
-                }}
-                className="group w-full flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold transition"
+                key={it.path}
+                onClick={() => nav(it.path)}
+                className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all"
                 style={{
-                  backgroundColor: colors.cardSoft,
-                  color: colors.danger,
-                  border: `1px solid ${colors.border}`,
+                  backgroundColor: active ? colors.primary : "transparent",
+                  color: active ? colors.white : colors.textPrimary,
+                }}
+                onMouseEnter={(e) => {
+                  if (!active) (e.currentTarget as HTMLButtonElement).style.backgroundColor = colors.cardSoft;
+                }}
+                onMouseLeave={(e) => {
+                  if (!active) (e.currentTarget as HTMLButtonElement).style.backgroundColor = "transparent";
                 }}
               >
-                <span className="flex items-center gap-2">
-                  <FiLogOut size={18} />
-                  Log Out
-                </span>
-
-                <span className="opacity-0 group-hover:opacity-100 transition text-xs">
-                  →
-                </span>
+                <span style={{ opacity: active ? 1 : 0.6 }}>{it.icon}</span>
+                {it.label}
               </button>
-            </div>
-          </div>
-        </aside>
+            );
+          })}
+        </nav>
 
-        {/* Main */}
-        <div className="flex-1 flex flex-col">
-          {/* Topbar */}
-          <header
-            className="border-b shrink-0 rounded-3xl"
+        {/* Credits / Bottom */}
+        <div
+          className="px-3 py-4"
+          style={{ borderTop: `1px solid ${colors.border}` }}
+        >
+          <button
+            onClick={() => {
+              localStorage.removeItem("admin_token");
+              nav("/admin/login");
+            }}
+            className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all"
+            style={{ color: colors.danger, backgroundColor: "transparent" }}
+            onMouseEnter={(e) =>
+              ((e.currentTarget as HTMLButtonElement).style.backgroundColor = "#FEE2E2")
+            }
+            onMouseLeave={(e) =>
+              ((e.currentTarget as HTMLButtonElement).style.backgroundColor = "transparent")
+            }
+          >
+            <FiLogOut size={16} />
+            Log Out
+          </button>
+        </div>
+      </aside>
+
+      {/* ── Main area ── */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Top bar */}
+        <header
+          className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5"
+          style={{
+            backgroundColor: colors.white,
+            borderBottom: `1px solid ${colors.border}`,
+          }}
+        >
+          <h2
+            className="text-base font-bold"
+            style={{ color: colors.textPrimary }}
+          >
+            {navItems.find((n) => n.path === location.pathname)?.label ?? "Admin"}
+          </h2>
+
+          <button
+            onClick={() => {
+              localStorage.removeItem("admin_token");
+              nav("/admin/login");
+            }}
+            className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border transition"
             style={{
-              backgroundColor: colors.white,
+              color: colors.danger,
               borderColor: colors.border,
+              backgroundColor: colors.cardSoft,
             }}
           >
-            <div className="mx-auto w-full max-w-6xl px-4 py-2 flex items-center justify-between">
-              <div>
-                {/* <p
-                  className="text-xs font-semibold"
-                  style={{ color: colors.textMuted }}
-                >
-                  Admin 
-                </p> */}
-                <h2
-                  className="text-lg font-extrabold"
-                  style={{ color: colors.textPrimary }}
-                >
-                  Admin
-                </h2>
-              </div>
+            <FiLogOut size={14} />
+            Log Out
+          </button>
+        </header>
 
-           <div
-            className="p-4 border-t mt-auto"
-            style={{ borderColor: colors.border }}
-          >
-            <div
-              className="p-4 border-t mt-auto"
-              style={{ borderColor: colors.border }}
-            >
-              <button
-                onClick={() => {
-                  localStorage.removeItem("admin_token");
-                  nav("/admin/login");
-                }}
-                className="group w-full flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold transition"
-                style={{
-                  backgroundColor: colors.cardSoft,
-                  color: colors.danger,
-                  border: `1px solid ${colors.border}`,
-                }}
-              >
-                <span className="flex items-center gap-2">
-                  <FiLogOut size={18} />
-                  Log Out
-                </span>
+        {/* Page content */}
+        <main
+          className="flex-1 overflow-y-auto"
+          style={{ backgroundColor: colors.background }}
+        >
+          {/* Mobile Bottom Navigation */}
+<div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t flex justify-around py-2">
+  {navItems.slice(0,5).map((it) => {
+    const active = location.pathname === it.path;
 
-                <span className="opacity-0 group-hover:opacity-100 transition text-xs">
-                  →
-                </span>
-              </button>
-            </div>
+    return (
+      <button
+        key={it.path}
+        onClick={() => nav(it.path)}
+        className="flex flex-col items-center text-xs"
+        style={{
+          color: active ? colors.primary : colors.textMuted,
+        }}
+      >
+        {it.icon}
+        {it.label}
+      </button>
+    );
+  })}
+</div>
+          <div className="p-5">
+            <Outlet />
           </div>
-            </div>
-          </header>
-
-          <main className="flex-1 overflow-y-auto px-4 py-6">
-            <div className="w-full">
-              <Outlet />
-            </div>
-          </main>
-        </div>
+        </main>
       </div>
     </div>
   );
