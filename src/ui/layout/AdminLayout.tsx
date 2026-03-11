@@ -487,10 +487,10 @@ const LogoAvatar = ({ size }: { size: "sm" | "md" | "lg" }) => {
         </header>
 
         <main
-          className="flex-1 overflow-y-auto xl:overflow-hidden"
+          className="flex-1 overflow-y-auto "
           style={{ backgroundColor: colors.background }}
         >
-          <div className="h-full xl:h-full p-3 sm:p-4 lg:p-5 pb-[84px] lg:pb-5 min-h-0">
+          <div className="p-3 sm:p-4 lg:p-5 pb-[84px] lg:pb-5">
             <Outlet />
           </div>
         </main>

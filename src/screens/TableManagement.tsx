@@ -166,7 +166,7 @@ const handleCreate = async () => {
   /* ==================== UI ==================== */
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-8">
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -187,7 +187,7 @@ const handleCreate = async () => {
         <Button
           onClick={() => setIsTableModalOpen(true)}
           disabled={creating}
-          className="h-11 px-4 rounded-2xl font-bold text-sm flex items-center gap-2"
+          className="h-11 px-4 rounded-2xl font-bold text-sm flex items-center gap-2 whitespace-nowrap shrink-0"
           style={{
             backgroundColor: creating ? colors.neutral[300] : colors.primary,
             color: creating ? colors.textMuted : colors.white,
@@ -211,7 +211,7 @@ const handleCreate = async () => {
       >
         {/* Tabs */}
         <div
-          className="flex flex-wrap gap-6 px-5 pt-4"
+          className="flex gap-6 px-5 pt-4 overflow-x-auto"
           style={{ borderBottom: `1px solid ${colors.border}` }}
         >
           {TABS.map((t) => {
@@ -220,7 +220,7 @@ const handleCreate = async () => {
               <button
                 key={t.key}
                 onClick={() => setActiveTab(t.key)}
-                className="relative pb-4 text-sm font-extrabold"
+                className="relative pb-4 text-sm font-extrabold whitespace-nowrap shrink-0"
                 style={{
                   color: isActive ? colors.primary : colors.textMuted,
                 }}
@@ -314,7 +314,7 @@ const handleCreate = async () => {
                   setTableError("");
                   setNewTableNumber("");
                 }}
-                className="px-4 py-2 rounded-lg border"
+                className="px-4 py-2 rounded-lg border whitespace-nowrap shrink-0"
                 style={{
                   borderColor: colors.border,
                   color: colors.textSecondary,
@@ -326,7 +326,7 @@ const handleCreate = async () => {
               <button
                 onClick={handleCreate}
                 disabled={creating}
-                className="px-4 py-2 text-white rounded-lg"
+                className="px-4 py-2 text-white rounded-lg whitespace-nowrap shrink-0"
                 style={{
                   backgroundColor: creating
                     ? colors.neutral[400]
@@ -373,7 +373,7 @@ const handleCreate = async () => {
                 setIsDeleteModalOpen(false);
                 setTableToDelete(null);
               }}
-              className="px-4 py-2 rounded-lg border"
+              className="px-4 py-2 rounded-lg border whitespace-nowrap shrink-0"
               style={{
                 borderColor: colors.border,
                 color: colors.textSecondary,
@@ -385,7 +385,7 @@ const handleCreate = async () => {
             <button
               onClick={confirmDelete}
               disabled={deleting}
-              className="px-4 py-2 text-white rounded-lg"
+              className="px-4 py-2 text-white rounded-lg whitespace-nowrap shrink-0"
               style={{
                 backgroundColor: deleting
                   ? colors.neutral[400]
@@ -508,7 +508,7 @@ function TableCard({
       <div className="mt-4 flex items-center gap-3">
         <button
           onClick={onDownload}
-          className="flex-1 h-10 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 border"
+          className="flex-1 h-10 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 border whitespace-nowrap shrink-0"
           style={{
             backgroundColor: `${colors.primary}12`,
             borderColor: `${colors.primary}35`,
@@ -521,7 +521,7 @@ function TableCard({
 
         <button
           onClick={onDelete}
-          className="flex-1 h-10 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2"
+          className="flex-1 h-10 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
           style={{
             backgroundColor: colors.danger ?? "#EF4444",
             color: colors.white,
