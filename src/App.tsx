@@ -40,6 +40,7 @@ import TableManagement from "./screens/TableManagement";
 import OrderManagement from "./screens/OrderManagement";
 import Analytics from "./screens/Dashboard";
 import History from "./screens/History";
+import MyAccount from "./screens/MyAccount";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -69,6 +70,9 @@ export default function App() {
           <Route path="history" element={<History />} />
           {/* If you add analytics later */}
           {/* <Route path="analytics" element={<Analytics />} /> */}
+
+          <Route path="/admin/account" element={<MyAccount />} />
+
 
         </Route>
 

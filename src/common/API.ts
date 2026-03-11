@@ -60,7 +60,11 @@ UpdateDish: (id: string) => `/menu/dish/${id}`,
 DeleteDish: (id: string) => `/menu/dish/${id}`,
 ToggleDish: (id: string) => `/menu/dish/${id}/toggle`,
 
+//========Admin Profile
 GetAdminProfile: "/admin/profile",
+UpdateAdminProfile: "/admin/profile",
+ChangePassword: "/admin/change-password",
+
 
   /* ---------- ORDERS ---------- */
   ActiveOrder: (tableId: string) => `/orders/active/${tableId}`, // GET active order for a table
