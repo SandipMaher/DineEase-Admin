@@ -1015,7 +1015,7 @@ useEffect(() => {
   }
 
   // GLB → 8MB
-  if (file.name.endsWith(".glb") && file.size > 8 * 1024 * 1024) {
+  if (file.name.endsWith(".glb") && file.size > 40 * 1024 * 1024) {
     toast.error("3D model must be under 8MB");
     e.target.value = "";
     return;
