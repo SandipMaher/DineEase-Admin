@@ -1,0 +1,112 @@
+import { useState } from "react";
+import { colors } from "../../common/colors";
+import { Dropdown } from "./Dropdown";
+
+const fmtRev = (n: number) =>
+  n >= 100000 ? `₹${(n / 100000).toFixed(2)}L`
+  : n >= 1000  ? `₹${(n / 1000).toFixed(1)}K`
+  : `₹${n}`;
+
+const fmtNum = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}K` : `${n}`);
+
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getDate().toString().padStart(2, "0")} Mar ${d.getFullYear()}`;
+};
+
+interface KpiCardProps {
+  icon: string;
+  iconBg: string;
+  accentColor: string;
+  title: string;
+  revenue: number;       // pass actual value from API
+  orderCount: number;    // pass actual value from API
+  orderLabel: string;
+  todayDelta: number;
+  sparkData: { value: number }[];  // last 7 data points for sparkline
+}
+
+export const KpiCard = ({
+  icon, iconBg, accentColor, title,
+  revenue, orderCount, orderLabel, todayDelta, sparkData,
+}: KpiCardProps) => {
+  const [filter, setFilter] = useState("Today");
+  const gradId = `sg_${title.replace(/\s/g, "")}`;
+
+  return (
+    <div style={{
+      background: colors.card, border: `1px solid ${colors.border}`,
+      borderRadius: 16, padding: "22px 24px", boxShadow: "0 2px 8px rgba(0,0,0,0.07)",
+      flex: 1, minWidth: 0, display: "flex", flexDirection: "column",
+    }}>
+      {/* Header */}
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{
+            width: 46, height: 46, borderRadius: 13, background: iconBg,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 22, flexShrink: 0,
+          }}>
+            {icon}
+          </div>
+          <div>
+            <div style={{ color: colors.textPrimary, fontWeight: 700, fontSize: 16 }}>{title}</div>
+            <div style={{ color: colors.textLabel, fontSize: 12, marginTop: 2 }}>{todayStr()}</div>
+          </div>
+        </div>
+        <Dropdown value={filter} onChange={setFilter} />
+      </div>
+
+      {/* Big value */}
+      <div style={{
+        color: colors.textPrimary, fontSize: 34, fontWeight: 800,
+        letterSpacing: -1, marginBottom: 4,
+      }}>
+        {fmtRev(revenue)}
+      </div>
+
+      {/* Sparkline */}
+      {/* <div style={{ margin: "10px 0 14px" }}>
+        <ResponsiveContainer width="100%" height={54}>
+          <AreaChart data={sparkData} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
+            <defs>
+              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%"   stopColor={accentColor} stopOpacity={0.18} />
+                <stop offset="100%" stopColor={accentColor} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <Area
+              type="monotone" dataKey="value"
+              stroke={accentColor} strokeWidth={2}
+              fill={`url(#${gradId})`} dot={false}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div> */}
+
+      {/* Footer */}
+      <div style={{
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        paddingTop: 12, borderTop: `1px solid ${colors.border}`,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div style={{
+            width: 28, height: 28, borderRadius: 8,
+            background: `${accentColor}18`, border: `1px solid ${accentColor}30`,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 12, fontWeight: 700, color: accentColor,
+          }}>
+            {fmtNum(orderCount)}
+          </div>
+          <span style={{ color: colors.textMuted, fontSize: 13 }}>{orderLabel}</span>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <div style={{ color: colors.textLabel, fontSize: 11 }}>Today</div>
+          <div style={{ color: colors.success, fontSize: 13, fontWeight: 700 }}>
+            +{fmtRev(todayDelta)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

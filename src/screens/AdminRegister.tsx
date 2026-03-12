@@ -66,7 +66,7 @@ export default function AdminRegister() {
         address,
       };
       const data = await API("POST", URL_PATH.AdminRegister, payload);
-      if (data?.token) localStorage.setItem("admi_token", data.token);
+      if (data?.token) localStorage.setItem("admin_token", data.token);
       if (data?.admin) localStorage.setItem("admin_profile", JSON.stringify(data.admin));
       nav("/admin/dashboard");
     } catch (err: any) {
