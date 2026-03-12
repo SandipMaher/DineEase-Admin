@@ -1,4 +1,4 @@
-import { colors } from "../../common/colors";
+import { colors } from "../../common/Colors";
 
 const fmtRev = (n: number) =>
   n >= 100000 ? `₹${(n / 100000).toFixed(2)}L`

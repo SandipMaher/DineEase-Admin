@@ -1,14 +1,14 @@
 import { useState, useEffect, useCallback } from "react";
 import API, { URL_PATH } from "../common/API";
-import { colors } from "../common/colors";
+import { colors } from "../common/Colors";
 import { KpiCard } from "../ui/components/KpiCard";
-import { SalesBarChart, SalesDataPoint } from "../ui/components/SalesBarChart";
-import { PaymentSummary, PaymentMethod } from "../ui/components/PaymentSummary";
-import {
-  OrdersOverview,
-  OrdersSummary,
-  OrdersDataPoint,
-} from "../ui/components/OrdersOverview";
+import { SalesBarChart } from "../ui/components/SalesBarChart";
+import type {  SalesDataPoint } from "../ui/components/SalesBarChart";
+import { PaymentSummary, } from "../ui/components/PaymentSummary";
+import type { PaymentMethod } from "../ui/components/PaymentSummary";
+import { OrdersOverview,  } from "../ui/components/OrdersOverview";
+import type { OrdersSummary, OrdersDataPoint, } from "../ui/components/OrdersOverview";
+
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {

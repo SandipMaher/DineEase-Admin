@@ -1,5 +1,5 @@
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
-import { colors } from "../../common/colors";
+import { colors } from "../../common/Colors";
 import { Dropdown } from "./Dropdown";
 import { useState } from "react";
 

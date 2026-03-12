@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { colors } from "../../common/colors";
+import { colors } from "../../common/Colors";
 import { Dropdown } from "./Dropdown";
 
 const fmtRev = (n: number) =>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { colors } from "../../common/colors";
+import { colors } from "../../common/Colors";
 
 const FILTER_OPTS = ["Today", "This Week", "This Month", "This Year"];
 
