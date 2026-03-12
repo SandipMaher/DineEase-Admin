@@ -59,7 +59,7 @@ export default function TableManagement() {
 // const CUSTOMER_BASE_URL =
 //   import.meta.env.VITE_CUSTOMER_BASE_URL || "http://localhost:5173";
 
-const CUSTOMER_BASE_URL = "https://restro-customer.onrender.com";
+const CUSTOMER_BASE_URL = "https://resto-customer.onrender.com";
 
 const mapApiToUI = (t: ApiTable): TableItem => ({
   id: t._id,
