@@ -33,7 +33,8 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "actions", label: "Actions" },
 ];
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5001";
+// const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5001";
+const API_BASE = "https://restro-backend-olp1.onrender.com/api";
 
 /* ==================== MAIN COMPONENT ==================== */
 
