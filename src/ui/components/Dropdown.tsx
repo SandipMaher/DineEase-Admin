@@ -9,7 +9,7 @@ interface DropdownProps {
   minWidth?: number;
 }
 
-export const Dropdown = ({ value, onChange, minWidth = 136 }: DropdownProps) => {
+export const Dropdown = ({ value, onChange, minWidth = 110 }: DropdownProps) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -31,7 +31,7 @@ export const Dropdown = ({ value, onChange, minWidth = 136 }: DropdownProps) => 
           border: `1.5px solid ${colors.border}`,
           background: colors.white, color: colors.textSecondary,
           fontSize: 13, fontWeight: 500, cursor: "pointer",
-          fontFamily: "inherit", minWidth, justifyContent: "space-between",
+          fontFamily: "inherit", minWidth: "min-content", justifyContent: "space-between",
         }}
       >
         {value}

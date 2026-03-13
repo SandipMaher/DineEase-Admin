@@ -3,12 +3,14 @@ import API, { URL_PATH } from "../common/API";
 import { colors } from "../common/Colors";
 import { KpiCard } from "../ui/components/KpiCard";
 import { SalesBarChart } from "../ui/components/SalesBarChart";
-import type {  SalesDataPoint } from "../ui/components/SalesBarChart";
-import { PaymentSummary, } from "../ui/components/PaymentSummary";
+import type { SalesDataPoint } from "../ui/components/SalesBarChart";
+import { PaymentSummary } from "../ui/components/PaymentSummary";
 import type { PaymentMethod } from "../ui/components/PaymentSummary";
-import { OrdersOverview,  } from "../ui/components/OrdersOverview";
-import type { OrdersSummary, OrdersDataPoint, } from "../ui/components/OrdersOverview";
-
+import { OrdersOverview } from "../ui/components/OrdersOverview";
+import type {
+  OrdersSummary,
+  OrdersDataPoint,
+} from "../ui/components/OrdersOverview";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {
@@ -320,7 +322,7 @@ export default function Dashboard() {
           style={{
             background: colors.white,
             borderBottom: `1px solid ${colors.border}`,
-            padding: "0 32px",
+            padding: "0 16px",
             height: 62,
             display: "flex",
             alignItems: "center",
@@ -362,7 +364,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <button
               onClick={fetchOrders}
               disabled={loading}
@@ -390,7 +392,7 @@ export default function Dashboard() {
                 borderRadius: 20,
               }}
             >
-              📅 {todayStr()}
+               {todayStr()}
             </span>
             <span
               style={{
@@ -419,7 +421,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div style={{ padding: "28px 32px", maxWidth: 1400, margin: "0 auto" }}>
+        <div style={{ padding: "20px 16px", maxWidth: 1400, margin: "0 auto" }}>
           {/* ── Error banner ── */}
           {error && (
             <div
@@ -457,8 +459,8 @@ export default function Dashboard() {
 
           {/* ── Skeleton while loading ── */}
           {loading ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-              <div style={{ display: "flex", gap: 20 }}>
+            <div  className="flex flex-col gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div style={{ flex: 1 }}>
                   <Skeleton h={180} />
                 </div>
@@ -466,7 +468,7 @@ export default function Dashboard() {
                   <Skeleton h={180} />
                 </div>
               </div>
-              <div style={{ display: "flex", gap: 20 }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div style={{ flex: 1 }}>
                   <Skeleton h={320} />
                 </div>
@@ -475,11 +477,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1.6fr",
-                  gap: 20,
-                }}
+className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5"
               >
                 <Skeleton h={280} />
                 <Skeleton h={280} />
@@ -488,8 +486,8 @@ export default function Dashboard() {
           ) : (
             <>
               {/* Row 1 — KPI Cards */}
-              <div style={{ display: "flex", gap: 20, marginBottom: 24 }}>
-                <div className="fa0" style={{ flex: 1, minWidth: 0 }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+                <div className="fa0">
                   <KpiCard
                     icon="📈"
                     iconBg={`${colors.primary}18`}
@@ -502,7 +500,7 @@ export default function Dashboard() {
                     sparkData={earningsSparkData}
                   />
                 </div>
-                <div className="fa1" style={{ flex: 1, minWidth: 0 }}>
+                <div className="fa1">
                   <KpiCard
                     icon="🍽️"
                     iconBg={`${colors.danger}15`}
@@ -518,8 +516,8 @@ export default function Dashboard() {
               </div>
 
               {/* Row 2 — Sales Bar Charts */}
-              <div style={{ display: "flex", gap: 20, marginBottom: 24 }}>
-                <div className="fa2" style={{ flex: 1, minWidth: 0 }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+                <div className="fa2" >
                   <SalesBarChart
                     title="Dine-In Sales"
                     barColor="#F9A8A8"
@@ -527,7 +525,7 @@ export default function Dashboard() {
                     dataMap={dineInDataMap}
                   />
                 </div>
-                <div className="fa3" style={{ flex: 1, minWidth: 0 }}>
+                <div className="fa3" >
                   <SalesBarChart
                     title="QR Sales"
                     barColor="#FCD34D"
@@ -538,13 +536,7 @@ export default function Dashboard() {
               </div>
 
               {/* Row 3 — Payment Summary + Orders Overview */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1.6fr",
-                  gap: 20,
-                }}
-              >
+              <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5">
                 <div className="fa4">
                   <PaymentSummary
                     methods={

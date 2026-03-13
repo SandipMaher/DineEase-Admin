@@ -81,7 +81,7 @@ export const OrdersOverview = ({ summary, chartDataMap }: OrdersOverviewProps) =
       </div>
 
       {/* Stat bubbles */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 22 }}>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
         <StatBubble count={fmtNum(summary.completed)} label="Completed"
           color={colors.statCompleted} bg={colors.statusPaidBg} />
         <StatBubble count={fmtNum(summary.cancelled)} label="Cancelled"
