@@ -21,6 +21,8 @@ import { MdPayment } from "react-icons/md";
 import { OrdersSkeleton } from "../ui/components/Skeleton";
 import BillModal from "../ui/components/BillModal";
 import type { BillData } from "../ui/components/BillModal";
+import { Button } from "../ui/components/Button";
+
 
 type ApiTable = {
   _id: string;
@@ -491,17 +493,18 @@ export default function OrderManagement() {
                   color: colors.textPrimary,
                 }}
               />
-              <button
+              <Button
+                variant="secondary"
                 onClick={() => setSelectedDate(null)}
-                className="h-10 px-4 rounded-xl text-sm font-semibold border"
+                className="h-10"
                 style={{
-                  borderColor: colors.border,
                   backgroundColor: colors.white,
                   color: colors.textPrimary,
+                  border: `1px solid ${colors.border}`,
                 }}
               >
                 All Orders
-              </button>
+              </Button>
             </div>
 
             <div className="relative group">
@@ -610,19 +613,16 @@ export default function OrderManagement() {
             <option value="rejected">Rejected</option>
           </select>
 
-          <button
+          <Button
+            variant="danger"
             onClick={() => {
               setSearch("");
               setStatusFilter("all");
             }}
-            className="h-8 px-5 rounded-3xl text-sm font-semibold"
-            style={{
-              backgroundColor: colors.danger,
-              color: colors.white,
-            }}
+            className="h-8 px-5 rounded-3xl"
           >
             Clear All
-          </button>
+          </Button>
         </div>
 
         {/* Table */}
@@ -923,16 +923,13 @@ export default function OrderManagement() {
                 ))}
               </div>
 
-              <button
+         <Button
+                variant="primary"
                 onClick={() => setSelectedOrder(null)}
-                className="mt-4 w-full h-10 rounded-xl font-bold"
-                style={{
-                  backgroundColor: colors.primary,
-                  color: colors.white,
-                }}
+                className="mt-4 w-full h-10"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -1072,25 +1069,25 @@ export default function OrderManagement() {
               </div>
 
               <div className="flex gap-3">
-                <button
+                <Button
+                  variant="secondary"
                   onClick={closeAllModals}
-                  className="flex-1 h-11 rounded-xl font-bold border"
+                  className="flex-1 h-11"
                   style={{
-                    borderColor: colors.border,
+                    backgroundColor: colors.white,
                     color: colors.textPrimary,
+                    border: `1px solid ${colors.border}`,
                   }}
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="primary"
                   onClick={updateCustomerDetails}
-                  className="flex-1 h-11 rounded-xl font-bold text-white"
-                  style={{
-                    backgroundColor: colors.primary,
-                  }}
+                  className="flex-1 h-11"
                 >
                   Continue
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -1183,32 +1180,31 @@ export default function OrderManagement() {
               </div>
 
               <div className="flex gap-3">
-                <button
+                <Button
+                  variant="secondary"
                   onClick={() => {
                     setIsConfirmModalOpen(false);
                     setIsCustomerModalOpen(true);
                   }}
-                  className="flex-1 h-11 rounded-xl font-bold border"
-                  style={{
-                    borderColor: colors.border,
-                    color: colors.textPrimary,
-                  }}
                   disabled={processingPayment}
+                  className="flex-1 h-11"
+                  style={{
+                    backgroundColor: colors.white,
+                    color: colors.textPrimary,
+                    border: `1px solid ${colors.border}`,
+                  }}
                 >
                   Back
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="primary"
                   onClick={processPayment}
                   disabled={processingPayment}
-                  className="flex-1 h-11 rounded-xl font-bold text-white"
-                  style={{
-                    backgroundColor: processingPayment
-                      ? colors.textMuted
-                      : colors.success,
-                  }}
+                  className="flex-1 h-11"
+                  style={{ backgroundColor: colors.success }}
                 >
                   {processingPayment ? "Processing..." : "Pay Now"}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
