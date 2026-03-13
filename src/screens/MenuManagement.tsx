@@ -4,6 +4,7 @@ import { FiTrash2 } from "react-icons/fi";
 import API, { URL_PATH } from "../common/API";
 import { toast, ToastContainer } from "react-toastify";
 import { BASE_URL, FILE_BASE_URL } from "../common/API";
+import { supabase } from "../common/supabase";
 
 type Category = {
   _id: string;
@@ -180,9 +181,32 @@ const MenuManagement: React.FC = () => {
           formData.append("image", newDish.image);
         }
 
-        if (newDish.video instanceof File) {
-          formData.append("video", newDish.video);
-        }
+        // if (newDish.video instanceof File) {
+        //   formData.append("video", newDish.video);
+        // }
+
+        let videoUrl = "";
+
+if (newDish.video) {
+  const file = newDish.video;
+
+  const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
+  const fileName = `${Date.now()}-${safeName}`;
+
+  const { error } = await supabase.storage
+    .from("models")
+    .upload(fileName, file);
+
+  if (error) {
+    toast.error("3D model upload failed");
+    return;
+  } 
+
+videoUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;}
+
+if (videoUrl) {
+  formData.append("video", videoUrl);
+}
 
         const res = await API(
           "PUT",
@@ -209,9 +233,28 @@ const MenuManagement: React.FC = () => {
           formData.append("image", newDish.image);
         }
 
-        if (newDish.video) {
-          formData.append("video", newDish.video);
-        }
+       let videoUrl = "";
+
+if (newDish.video) {
+  const file = newDish.video;
+
+  const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
+  const fileName = `${Date.now()}-${safeName}`;
+
+  const { error } = await supabase.storage
+    .from("models")
+    .upload(fileName, file);
+
+  if (error) {
+    toast.error("3D model upload failed");
+    return;
+  }
+
+videoUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;}
+
+if (videoUrl) {
+  formData.append("video", videoUrl);
+}
 
         const res = await API("POST", URL_PATH.Dishes, formData);
 
