@@ -5,6 +5,8 @@ import API, { URL_PATH } from "../common/API";
 import { toast, ToastContainer } from "react-toastify";
 import { BASE_URL, FILE_BASE_URL } from "../common/API";
 import { MenuSkeleton } from "../ui/components/Skeleton";
+import { Button } from "../ui/components/Button";
+
 
 type Category = {
   _id: string;
@@ -442,36 +444,26 @@ const MenuManagement: React.FC = () => {
 
           {/* RIGHT SIDE BUTTONS */}
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <button
+            <Button
+              variant="secondary"
               onClick={() => setIsCategoryModalOpen(true)}
-              className="w-full sm:w-auto px-5 py-2 rounded-3xl border text-white font-medium"
-              style={{
-                borderColor: colors.primary,
-                color: colors.primary,
-              }}
+              className="w-full sm:w-auto px-5 py-2 rounded-3xl"
+              style={{ backgroundColor: colors.white, color: colors.primary, border: `1px solid ${colors.primary}` }}
             >
               + Add Category
-            </button>
+            </Button>
 
-            <button
+<Button
+              variant="primary"
               onClick={() => {
                 setEditingDishId(null);
-                setNewDish({
-                  name: "",
-                  description: "",
-                  price: "",
-                  categoryId: "",
-                  image: null,
-                  video: null,
-                  isVeg: null,
-                });
+                setNewDish({ name: "", description: "", price: "", categoryId: "", image: null, video: null, isVeg: null });
                 setIsModalOpen(true);
               }}
-              className="w-full sm:w-auto px-5 py-2 rounded-3xl border text-white font-medium"
-              style={{ backgroundColor: colors.primary }}
+              className="w-full sm:w-auto px-5 py-2 rounded-3xl"
             >
               + Add New Dish
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -552,32 +544,26 @@ const MenuManagement: React.FC = () => {
           </select>
 
           {/* CLEAR ALL */}
-          <button
-            onClick={() => {
-              setSelectedCategory(null);
-              setSelectedType(null);
-              setSelectedStatus(null);
-              setSearch("");
-            }}
-            className="px-4 py-2 rounded-3xl text-white"
-            style={{ backgroundColor: colors.danger }}
+          <Button
+            variant="danger"
+            onClick={() => { setSelectedCategory(null); setSelectedType(null); setSelectedStatus(null); setSearch(""); }}
+            className="px-4 py-2 rounded-3xl"
           >
             Clear All
-          </button>
+          </Button>
+
         </div>
 
         {selectedCategory && (
           <div className="flex justify-end mb-6">
-            <button
+            <Button
+              variant="danger"
               onClick={() => setDeleteId(selectedCategory)}
-              className="px-4 py-1 rounded-3xl text-sm border"
-              style={{
-                borderColor: colors.danger,
-                color: colors.danger,
-              }}
+              className="px-4 py-1 rounded-3xl text-sm"
+              style={{ backgroundColor: colors.white, color: colors.danger, border: `1px solid ${colors.danger}` }}
             >
               Delete Category
-            </button>
+            </Button>
           </div>
         )}
 
@@ -1101,34 +1087,30 @@ const MenuManagement: React.FC = () => {
         className="px-6 py-4 border-t flex justify-end gap-3"
         style={{ borderColor: colors.neutral[200] }}
       >
-        <button
-          onClick={() => setIsModalOpen(false)}
-          className="px-5 py-2 rounded-lg border hover:bg-gray-50 transition-colors font-medium"
-          style={{
-            borderColor: colors.border,
-            color: colors.textSecondary,
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleSaveDish}
-          disabled={isSubmitting}
-          className="px-5 py-2 rounded-lg text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{
-            backgroundColor: colors.primary,
-          }}
-        >
-          {isSubmitting ? (
-            <span className="flex items-center gap-2">
-              <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-              </svg>
-              Uploading...
-            </span>
-          ) : editingDishId ? "Update Dish" : "Save Dish"}
-        </button>
+                <Button
+                  variant="secondary"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-5 py-2 rounded-lg"
+                  style={{ backgroundColor: colors.white, color: colors.textSecondary, border: `1px solid ${colors.border}` }}
+                >
+                  Cancel
+                </Button>
+               <Button
+                  variant="primary"
+                  onClick={handleSaveDish}
+                  disabled={isSubmitting}
+                  className="px-5 py-2 rounded-lg"
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center gap-2">
+                      <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                      </svg>
+                      Uploading...
+                    </span>
+                  ) : editingDishId ? "Update Dish" : "Save Dish"}
+                </Button>
       </div>
     </div>
   </div>
@@ -1170,24 +1152,22 @@ const MenuManagement: React.FC = () => {
               )}
 
               <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6">
-                <button
+                <Button
+                  variant="secondary"
                   onClick={() => setIsCategoryModalOpen(false)}
-                  className="px-4 py-2 rounded-3xl border"
-                  style={{
-                    borderColor: colors.border,
-                    color: colors.textSecondary,
-                  }}
+                  className="px-4 py-2 rounded-3xl"
+                  style={{ backgroundColor: colors.white, color: colors.textSecondary, border: `1px solid ${colors.border}` }}
                 >
                   Cancel
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="primary"
                   onClick={handleAddCategory}
-                  className="px-4 py-2 text-white rounded-3xl"
-                  style={{ backgroundColor: colors.primary }}
+                  className="px-4 py-2 rounded-3xl"
                 >
                   Save Category
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -1218,29 +1198,27 @@ const MenuManagement: React.FC = () => {
               </p>
 
               <div className="flex justify-between items-center mt-4">
-                <button
+                <Button
+                  variant="secondary"
                   onClick={() => setDeleteDish(null)}
-                  className="px-5 py-2 rounded-3xl border"
-                  style={{
-                    borderColor: colors.neutral[500],
-                    color: colors.textSecondary,
-                    backgroundColor: colors.white,
-                  }}
+                  className="px-5 py-2 rounded-3xl"
+                  style={{ backgroundColor: colors.white, color: colors.textSecondary, border: `1px solid ${colors.neutral[500]}` }}
                 >
                   Cancel
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="danger"
                   onClick={handleDeleteDish}
-                  className="px-5 py-2 rounded-3xl text-white"
-                  style={{ backgroundColor: colors.danger }}
+                  className="px-5 py-2 rounded-3xl"
                 >
                   Delete
-                </button>
+                </Button>
               </div>
             </div>
           </div>
         )}
+
         {deleteId && (
           <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
             <div
@@ -1262,25 +1240,22 @@ const MenuManagement: React.FC = () => {
               </p>
 
               <div className="flex justify-between items-center mt-4">
-                <button
+                <Button
+                  variant="secondary"
                   onClick={() => setDeleteId(null)}
-                  className="px-5 py-2 rounded-3xl border"
-                  style={{
-                    borderColor: colors.neutral[500],
-                    color: colors.textSecondary,
-                    backgroundColor: colors.white,
-                  }}
+                  className="px-5 py-2 rounded-3xl"
+                  style={{ backgroundColor: colors.white, color: colors.textSecondary, border: `1px solid ${colors.neutral[500]}` }}
                 >
                   Cancel
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="danger"
                   onClick={handleDeleteCategory}
-                  className="px-5 py-2 rounded-3xl text-white"
-                  style={{ backgroundColor: colors.danger }}
+                  className="px-5 py-2 rounded-3xl"
                 >
                   Delete
-                </button>
+                </Button>
               </div>
             </div>
           </div>

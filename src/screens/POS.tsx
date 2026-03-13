@@ -21,6 +21,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Lottie from "lottie-react";
 import cartAnim from "../assets/lottie/empty-cart.json";
 import { POSSkeleton } from "../ui/components/Skeleton";
+import { Button } from "../ui/components/Button";
 
 
 
@@ -785,19 +786,14 @@ if (isInitialLoading) return <POSSkeleton />;
             )}
 
             <div className="px-4 pb-4 shrink-0">
-              <button
+              <Button
+                variant="primary"
                 onClick={() => {
                   if (mode === "checkout") setIsCustomerModalOpen(true);
                   else placeOrder();
                 }}
-                className="w-full h-11 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 transition"
-                style={{
-                  backgroundColor:
-                    cart.length === 0 ? colors.cardSoft : colors.primary,
-                  color: cart.length === 0 ? colors.textMuted : colors.white,
-                  cursor: cart.length === 0 ? "not-allowed" : "pointer",
-                }}
                 disabled={cart.length === 0}
+                className="w-full h-11 rounded-2xl gap-2"
               >
                 {mode === "checkout" ? (
                   <>
@@ -808,7 +804,7 @@ if (isInitialLoading) return <POSSkeleton />;
                     Place Order <FiChevronRight size={16} />
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -908,7 +904,8 @@ if (isInitialLoading) return <POSSkeleton />;
               </div>
 
               <div className="flex gap-3 pt-1">
-                <button
+                <Button
+                  variant="primary"
                   onClick={async () => {
                     try {
                       await API(
@@ -928,26 +925,20 @@ if (isInitialLoading) return <POSSkeleton />;
                       );
                     }
                   }}
-                  className="flex-1 h-10 rounded-xl text-sm font-bold"
-                  style={{
-                    backgroundColor: colors.primary,
-                    color: colors.white,
-                  }}
+                  className="flex-1 h-10"
                 >
                   Save
-                </button>
+                </Button>
 
                 {isCustomerSaved && (
-                  <button
+                  <Button
+                    variant="primary"
                     onClick={payBill}
-                    className="flex-1 h-10 rounded-xl text-sm font-bold"
-                    style={{
-                      backgroundColor: colors.success,
-                      color: colors.white,
-                    }}
+                    className="flex-1 h-10"
+                    style={{ backgroundColor: colors.success }}
                   >
                     Pay Now ✓
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
