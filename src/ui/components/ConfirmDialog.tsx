@@ -1,5 +1,6 @@
 import React from "react";
 import { colors } from "../../common/Colors";
+import { Button } from "./Button";
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -24,12 +25,11 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
   if (!open) return null;
 
-  const buttonColor =
-    type === "danger"
-      ? colors.danger
-      : type === "success"
-      ? colors.success
-      : colors.primary;
+  // Map type to Button variant — success has no variant so falls back to
+  // primary with a colors.success style override
+  const confirmVariant = type === "danger" ? "danger" : "primary";
+  const confirmStyleOverride =
+    type === "success" ? { backgroundColor: colors.success } : undefined;
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
@@ -49,28 +49,29 @@ export default function ConfirmDialog({
         </p>
 
         <div className="flex justify-end gap-3">
-          <button
+          {/* Cancel: secondary variant, white bg + border override */}
+          <Button
+            variant="secondary"
             onClick={onCancel}
-            className="h-10 px-4 rounded-xl text-sm font-bold border"
+            className="h-10 px-4"
             style={{
-              borderColor: colors.border,
               backgroundColor: colors.white,
               color: colors.textPrimary,
+              border: `1px solid ${colors.border}`,
             }}
           >
             {cancelText}
-          </button>
+          </Button>
 
-          <button
+          {/* Confirm: danger or primary variant; success uses primary + style override */}
+          <Button
+            variant={confirmVariant}
             onClick={onConfirm}
-            className="h-10 px-4 rounded-xl text-sm font-bold"
-            style={{
-              backgroundColor: buttonColor,
-              color: colors.white,
-            }}
+            className="h-10 px-4"
+            style={confirmStyleOverride}
           >
             {confirmText}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

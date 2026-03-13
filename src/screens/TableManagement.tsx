@@ -316,33 +316,31 @@ if (isLoading) return <TablesSkeleton />;
             )}
 
             <div className="flex justify-end gap-3 mt-6">
-              <button
+              <Button
+                variant="secondary"
                 onClick={() => {
                   setIsTableModalOpen(false);
                   setTableError("");
                   setNewTableNumber("");
                 }}
-                className="px-4 py-2 rounded-lg border whitespace-nowrap shrink-0"
+                className="whitespace-nowrap shrink-0"
                 style={{
-                  borderColor: colors.border,
+                  backgroundColor: colors.white,
                   color: colors.textSecondary,
+                  border: `1px solid ${colors.border}`,
                 }}
               >
                 Cancel
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="primary"
                 onClick={handleCreate}
                 disabled={creating}
-                className="px-4 py-2 text-white rounded-lg whitespace-nowrap shrink-0"
-                style={{
-                  backgroundColor: creating
-                    ? colors.neutral[400]
-                    : colors.primary,
-                }}
+                className="whitespace-nowrap shrink-0"
               >
                 {creating ? "Creating..." : "Save Table"}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -376,32 +374,31 @@ if (isLoading) return <TablesSkeleton />;
           </p>
 
           <div className="flex justify-end gap-3">
-            <button
-              onClick={() => {
-                setIsDeleteModalOpen(false);
-                setTableToDelete(null);
-              }}
-              className="px-4 py-2 rounded-lg border whitespace-nowrap shrink-0"
-              style={{
-                borderColor: colors.border,
-                color: colors.textSecondary,
-              }}
-            >
-              Cancel
-            </button>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setIsDeleteModalOpen(false);
+                  setTableToDelete(null);
+                }}
+                className="whitespace-nowrap shrink-0"
+                style={{
+                  backgroundColor: colors.white,
+                  color: colors.textSecondary,
+                  border: `1px solid ${colors.border}`,
+                }}
+              >
+                Cancel
+              </Button>
 
-            <button
-              onClick={confirmDelete}
-              disabled={deleting}
-              className="px-4 py-2 text-white rounded-lg whitespace-nowrap shrink-0"
-              style={{
-                backgroundColor: deleting
-                  ? colors.neutral[400]
-                  : colors.danger,
-              }}
-            >
-              {deleting ? "Deleting..." : "Delete"}
-            </button>
+
+              <Button
+                variant="danger"
+                onClick={confirmDelete}
+                disabled={deleting}
+                className="whitespace-nowrap shrink-0"
+              >
+                {deleting ? "Deleting..." : "Delete"}
+              </Button>
           </div>
         </div>
       </div>
@@ -527,17 +524,14 @@ function TableCard({
           Download QR
         </button>
 
-        <button
+        <Button
+          variant="danger"
           onClick={onDelete}
-          className="flex-1 h-10 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
-          style={{
-            backgroundColor: colors.danger ?? "#EF4444",
-            color: colors.white,
-          }}
+          className="flex-1 h-10 gap-2 whitespace-nowrap shrink-0"
         >
           <FiTrash2 />
           Delete Table
-        </button>
+        </Button>
       </div>
     </div>
   );

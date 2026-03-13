@@ -11,6 +11,7 @@ import type {
   OrdersSummary,
   OrdersDataPoint,
 } from "../ui/components/OrdersOverview";
+import { Button } from "../ui/components/Button";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {
@@ -358,30 +359,19 @@ export default function Dashboard() {
               >
                 Dashboard
               </div>
-              <div style={{ fontSize: 11, color: colors.textMuted }}>
-                Hotel Aditya · Nashik
-              </div>
             </div>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <button
+            <Button
+              variant="secondary"
               onClick={fetchOrders}
               disabled={loading}
-              style={{
-                background: colors.cardSoft,
-                border: `1px solid ${colors.border}`,
-                borderRadius: 8,
-                padding: "5px 12px",
-                cursor: loading ? "not-allowed" : "pointer",
-                fontSize: 12,
-                color: colors.textMuted,
-                fontFamily: "inherit",
-                opacity: loading ? 0.6 : 1,
-              }}
+              className="text-xs px-3 py-1.5 rounded-lg"
             >
               {loading ? "⟳ Loading..." : "⟳ Refresh"}
-            </button>
+            </Button>
+
             <span
               style={{
                 fontSize: 12,
@@ -439,21 +429,11 @@ export default function Dashboard() {
               }}
             >
               <span>⚠️ {error}</span>
-              <button
-                onClick={fetchOrders}
-                style={{
-                  background: colors.danger,
-                  color: colors.white,
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "6px 14px",
-                  fontSize: 12,
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                }}
-              >
+              <Button variant="danger" 
+              onClick={fetchOrders} 
+              className="text-xs px-3 py-1.5 rounded-lg">
                 Retry
-              </button>
+              </Button>
             </div>
           )}
 

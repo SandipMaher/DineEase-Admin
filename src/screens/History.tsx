@@ -8,7 +8,8 @@ import { FiTrash2, FiRefreshCw, FiPrinter, FiX } from "react-icons/fi";
 import ConfirmDialog from "../ui/components/ConfirmDialog";
 import { HistorySkeleton } from "../ui/components/Skeleton";
 import BillModal from "../ui/components/BillModal";
-import type { BillData } from "../ui/components/BillModal";
+import type { BillData } from "../ui/components/BillModal"; 
+import { Button } from "../ui/components/Button";
 
 type ApiTable = {
   _id: string;
@@ -216,16 +217,14 @@ export default function History() {
               }}
             />
 
-            <button
+           <Button
+              variant="secondary"
               onClick={() => setSelectedDate(null)}
-              className="h-10 px-4 rounded-xl border"
-              style={{
-                borderColor: colors.border,
-                backgroundColor: colors.white,
-              }}
+              className="h-10 px-4 rounded-xl text-sm"
+              style={{ color: colors.textPrimary, backgroundColor: colors.white, border: `1px solid ${colors.border}` }}
             >
               All Orders
-            </button>
+            </Button>
 
             <div className="relative group">
               <button
@@ -582,16 +581,13 @@ export default function History() {
 
               {/* Close Button */}
               <div className="px-6 py-4">
-                <button
+<Button
+                  variant="primary"
                   onClick={() => setSelectedOrder(null)}
-                  className="w-full h-11 rounded-xl font-bold text-sm"
-                  style={{
-                    backgroundColor: colors.primary,
-                    color: colors.white,
-                  }}
+                  className="w-full h-11 rounded-xl text-sm"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>

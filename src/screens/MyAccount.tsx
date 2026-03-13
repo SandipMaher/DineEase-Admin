@@ -9,6 +9,8 @@ import {
   FiLock, FiEye, FiEyeOff, FiCheckCircle,
   FiAlertCircle, FiHome, FiCamera,
 } from "react-icons/fi";
+import { Button } from "../ui/components/Button";
+
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -325,17 +327,15 @@ export default function MyAccount() {
             placeholder="e.g. 9876543210"
           />
 
-          <button
-            onClick={handleSaveProfile} disabled={saving}
-            className="flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold"
-            style={{
-              backgroundColor: colors.primary, color: colors.white,
-              opacity: saving ? 0.7 : 1, cursor: saving ? "not-allowed" : "pointer",
-            }}
+          <Button
+            variant="primary"
+            onClick={handleSaveProfile}
+            disabled={saving}
+            className="w-full flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm"
           >
             <FiSave size={15} />
             {saving ? "Saving…" : "Save Changes"}
-          </button>
+          </Button>
         </Section>
 
         {/* ── Change Password ── */}
@@ -386,17 +386,15 @@ export default function MyAccount() {
             </p>
           )}
 
-          <button
-            onClick={handleSavePassword} disabled={savingPassword}
-            className="flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold"
-            style={{
-              backgroundColor: colors.primary, color: colors.white,
-              opacity: savingPassword ? 0.7 : 1, cursor: savingPassword ? "not-allowed" : "pointer",
-            }}
+          <Button
+            variant="primary"
+            onClick={handleSavePassword}
+            disabled={savingPassword}
+            className="w-full flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm"
           >
             <FiLock size={15} />
             {savingPassword ? "Updating…" : "Update Password"}
-          </button>
+          </Button>
         </Section>
 
       </div>
