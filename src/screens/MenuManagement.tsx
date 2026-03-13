@@ -4,6 +4,7 @@ import { FiTrash2 } from "react-icons/fi";
 import API, { URL_PATH } from "../common/API";
 import { toast, ToastContainer } from "react-toastify";
 import { BASE_URL, FILE_BASE_URL } from "../common/API";
+import { MenuSkeleton } from "../ui/components/Skeleton";
 
 type Category = {
   _id: string;
@@ -113,8 +114,6 @@ const MenuManagement: React.FC = () => {
   //   setCurrentPage(1);
   // }, [selectedCategory, selectedType, selectedStatus, search]);
 
-  
-
   /* -------------------- ACTIONS -------------------- */
 
   // const toggleAvailability = (id: number) => {
@@ -191,8 +190,8 @@ const MenuManagement: React.FC = () => {
         );
 
         setDishes((prev) =>
-  prev.map((d) => (d._id === editingDishId ? res.data : d)),
-);
+          prev.map((d) => (d._id === editingDishId ? res.data : d)),
+        );
 
         toast.success("Dish updated successfully");
       } else {
@@ -232,10 +231,10 @@ const MenuManagement: React.FC = () => {
         isVeg: null,
       });
     } catch (err: any) {
-  toast.error(err?.response?.data?.message || "Operation failed");
-} finally {
-  setIsSubmitting(false); 
-}
+      toast.error(err?.response?.data?.message || "Operation failed");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleImageUpload = (file: File) => {
@@ -349,73 +348,80 @@ const MenuManagement: React.FC = () => {
   }, []);
 
   const fetchDishes = useCallback(async () => {
-  try {
-    const query = new URLSearchParams({
-      page: String(currentPage),
-      limit: "10",
-      search: debouncedSearch || "",
-      category: selectedCategory || "",
-      type: selectedType || "",
-      status: selectedStatus || "",
-    }).toString();
+    try {
+      const query = new URLSearchParams({
+        page: String(currentPage),
+        limit: "10",
+        search: debouncedSearch || "",
+        category: selectedCategory || "",
+        type: selectedType || "",
+        status: selectedStatus || "",
+      }).toString();
 
-    const res = await API("GET", `${URL_PATH.GetDishes}?${query}`);
+      const res = await API("GET", `${URL_PATH.GetDishes}?${query}`);
 
-    setDishes(res.data);          
-    setTotalPages(res.totalPages); 
-
-  } catch {
-    toast.error("Failed to fetch dishes");
-  }
-}, [currentPage, debouncedSearch, selectedCategory, selectedType, selectedStatus]);
+      setDishes(res.data);
+      setTotalPages(res.totalPages);
+    } catch {
+      toast.error("Failed to fetch dishes");
+    }
+  }, [
+    currentPage,
+    debouncedSearch,
+    selectedCategory,
+    selectedType,
+    selectedStatus,
+  ]);
 
   useEffect(() => {
     fetchCategories();
   }, [fetchCategories]);
 
-   useEffect(() => {
+  useEffect(() => {
     fetchDishes();
   }, [fetchDishes]);
 
   useEffect(() => {
-  setCurrentPage(1);
-}, [search, selectedCategory, selectedType, selectedStatus]);
+    setCurrentPage(1);
+  }, [search, selectedCategory, selectedType, selectedStatus]);
 
   useEffect(() => {
-  if (!newDish.image) return;
+    if (!newDish.image) return;
 
-  const objectUrl = URL.createObjectURL(newDish.image);
-  setPreviewImage(objectUrl);
+    const objectUrl = URL.createObjectURL(newDish.image);
+    setPreviewImage(objectUrl);
 
-  return () => URL.revokeObjectURL(objectUrl);
-}, [newDish.image]);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [newDish.image]);
 
-useEffect(() => {
-  if (!newDish.video) return;
+  useEffect(() => {
+    if (!newDish.video) return;
 
-  const objectUrl = URL.createObjectURL(newDish.video);
-  setPreviewVideo(objectUrl);
+    const objectUrl = URL.createObjectURL(newDish.video);
+    setPreviewVideo(objectUrl);
 
-  return () => URL.revokeObjectURL(objectUrl);
-}, [newDish.video]);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [newDish.video]);
 
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
 
-useEffect(() => {
-  const handler = setTimeout(() => {
-    setDebouncedSearch(search);
-  }, 300);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [search]);
 
-  return () => {
-    clearTimeout(handler);
-  };
-}, [search]);
+  if (isLoading) return <MenuSkeleton />;
+
   /* -------------------- UI -------------------- */
 
   return (
     <>
       <ToastContainer position="top-center" autoClose={3000} />
       <div
-        className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6"
+        className="w-full space-y-5 pb-8"
         style={{ backgroundColor: colors.background }}
       >
         {/* HEADER */}
@@ -483,82 +489,81 @@ useEffect(() => {
         </div>
 
         {/* CATEGORY FILTERS */}
-        <div className="flex flex-wrap gap-4 mb-6 items-center">
-          {/* CATEGORY DROPDOWN */}
-          <div className="flex flex-wrap gap-8 mb-6 items-center">
-            {/* CATEGORY */}
-            <select
-              value={selectedCategory || ""}
-              onChange={(e) => setSelectedCategory(e.target.value || null)}
-              className="px-4 py-2 rounded-3xl border"
-              style={{
-                backgroundColor: colors.white,
-                color: colors.textPrimary,
-                borderColor: colors.neutral[500],
-              }}
-            >
-              <option value="">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat._id} value={cat._id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
 
-            {/* TYPE */}
-            <select
-              value={selectedType || ""}
-              onChange={(e) =>
-                setSelectedType(
-                  e.target.value === "" ? null : (e.target.value as any),
-                )
-              }
-              className="px-4 py-2 rounded-3xl border"
-              style={{
-                backgroundColor: colors.white,
-                color: colors.textPrimary,
-                borderColor: colors.neutral[500],
-              }}
-            >
-              <option value="">All Types</option>
-              <option value="veg">Veg</option>
-              <option value="nonveg">Non-Veg</option>
-            </select>
+        {/* CATEGORY DROPDOWN */}
+        <div className="flex flex-wrap gap-8 mb-6 items-center">
+          {/* CATEGORY */}
+          <select
+            value={selectedCategory || ""}
+            onChange={(e) => setSelectedCategory(e.target.value || null)}
+            className="px-4 py-2 rounded-3xl border"
+            style={{
+              backgroundColor: colors.white,
+              color: colors.textPrimary,
+              borderColor: colors.neutral[500],
+            }}
+          >
+            <option value="">All Categories</option>
+            {categories.map((cat) => (
+              <option key={cat._id} value={cat._id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
 
-            {/* STATUS */}
-            <select
-              value={selectedStatus || ""}
-              onChange={(e) =>
-                setSelectedStatus(
-                  e.target.value === "" ? null : (e.target.value as any),
-                )
-              }
-              className="px-4 py-2 rounded-3xl border"
-              style={{
-                backgroundColor: colors.white,
-                color: colors.textPrimary,
-                borderColor: colors.neutral[500],
-              }}
-            >
-              <option value="">All Status</option>
-              <option value="available">Available</option>
-              <option value="unavailable">Unavailable</option>
-            </select>
+          {/* TYPE */}
+          <select
+            value={selectedType || ""}
+            onChange={(e) =>
+              setSelectedType(
+                e.target.value === "" ? null : (e.target.value as any),
+              )
+            }
+            className="px-4 py-2 rounded-3xl border"
+            style={{
+              backgroundColor: colors.white,
+              color: colors.textPrimary,
+              borderColor: colors.neutral[500],
+            }}
+          >
+            <option value="">All Types</option>
+            <option value="veg">Veg</option>
+            <option value="nonveg">Non-Veg</option>
+          </select>
 
-            {/* CLEAR ALL */}
-            <button
-              onClick={() => {
-                setSelectedCategory(null);
-                setSelectedType(null);
-                setSelectedStatus(null);
-                setSearch("");
-              }}
-              className="px-4 py-2 rounded-3xl text-white"
-              style={{ backgroundColor: colors.danger }}
-            >
-              Clear All
-            </button>
-          </div>
+          {/* STATUS */}
+          <select
+            value={selectedStatus || ""}
+            onChange={(e) =>
+              setSelectedStatus(
+                e.target.value === "" ? null : (e.target.value as any),
+              )
+            }
+            className="px-4 py-2 rounded-3xl border"
+            style={{
+              backgroundColor: colors.white,
+              color: colors.textPrimary,
+              borderColor: colors.neutral[500],
+            }}
+          >
+            <option value="">All Status</option>
+            <option value="available">Available</option>
+            <option value="unavailable">Unavailable</option>
+          </select>
+
+          {/* CLEAR ALL */}
+          <button
+            onClick={() => {
+              setSelectedCategory(null);
+              setSelectedType(null);
+              setSelectedStatus(null);
+              setSearch("");
+            }}
+            className="px-4 py-2 rounded-3xl text-white"
+            style={{ backgroundColor: colors.danger }}
+          >
+            Clear All
+          </button>
         </div>
 
         {selectedCategory && (
@@ -588,7 +593,7 @@ useEffect(() => {
                 <th className="p-4">Icon</th>
                 <th className="p-4">Name</th>
                 {/* <th className="p-4">Category</th> */}
-                <th className="p-4">Type</th>
+                <th className="p-4 hidden sm:table-cell">Type</th>
                 <th className="p-4">Price</th>
                 <th className="p-4">Status</th>
                 <th className="p-4 text-center">Actions</th>
@@ -637,7 +642,7 @@ useEffect(() => {
                     </td> */}
 
                     {/* FOOD TYPE */}
-                    <td className="p-4">
+                    <td className="p-4 hidden sm:table-cell">
                       <div className="flex items-center gap-2">
                         <div
                           className={`w-4 h-4 border-2 flex items-center justify-center ${
@@ -728,16 +733,16 @@ useEffect(() => {
             </tbody>
           </table>
           {dishes.length === 0 && (
-  <div
-    className="mt-10 text-center py-10 rounded-xl"
-    style={{
-      backgroundColor: colors.cardSoft,
-      color: colors.textMuted,
-    }}
-  >
-    No dishes found.
-  </div>
-)}
+            <div
+              className="mt-10 text-center py-10 rounded-xl"
+              style={{
+                backgroundColor: colors.cardSoft,
+                color: colors.textMuted,
+              }}
+            >
+              No dishes found.
+            </div>
+          )}
         </div>
 
         {totalPages > 1 && (
@@ -799,282 +804,335 @@ useEffect(() => {
           </div>
         )} */}
 
-        {isModalOpen && (
-          <div className="fixed inset-0 bg-black/40 flex justify-center items-start sm:items-center z-50 overflow-y-auto p-4">
-            <div
-              className="w-full max-w-xl rounded-2xl p-4 sm:p-6 my-10"
-              style={{
-                backgroundColor: colors.card,
-                boxShadow: colors.shadow,
-              }}
-            >
-              <h2
-                className="text-xl font-semibold mb-6"
-                style={{ color: colors.textPrimary }}
-              >
-                {editingDishId ? "Update Dish" : "Add New Dish"}
-              </h2>
+{isModalOpen && (
+  <div className="fixed inset-0 bg-black/50 flex justify-center items-start sm:items-center z-50 overflow-y-auto p-4">
+    <div
+      className="w-full max-w-2xl rounded-3xl overflow-hidden my-4 max-h-[90vh] flex flex-col"
+      style={{
+        backgroundColor: colors.card,
+        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+      }}
+    >
+      {/* Header */}
+      <div 
+        className="px-6 py-4 border-b flex justify-between items-center"
+        style={{ borderColor: colors.neutral[200] }}
+      >
+        <h2
+          className="text-xl font-bold"
+          style={{ color: colors.textPrimary }}
+        >
+          {editingDishId ? "Update Dish" : "Add New Dish"}
+        </h2>
+        <button
+          onClick={() => setIsModalOpen(false)}
+          className="p-1 rounded-full hover:bg-gray-100 transition-colors"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
 
-              <div className="space-y-4">
-                <input
-                  type="text"
-                  placeholder="Dish Name *"
-                  value={newDish.name}
-                  onChange={(e) =>
-                    setNewDish({ ...newDish, name: e.target.value })
-                  }
-                  className="w-full px-4 py-2 rounded-3xl border placeholder-gray-400"
-                  style={{
-                    backgroundColor: colors.white,
-                    color: colors.textPrimary,
-                    borderColor: colors.neutral[700],
-                  }}
-                />
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        {/* Dish Name */}
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
+            Dish Name <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            placeholder="e.g., Margherita Pizza"
+            value={newDish.name}
+            onChange={(e) => setNewDish({ ...newDish, name: e.target.value })}
+            className="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition"
+            style={{
+              backgroundColor: colors.white,
+              color: colors.textPrimary,
+              borderColor: colors.neutral[300],
+            }}
+          />
+        </div>
 
-                <textarea
-                  placeholder="Description"
-                  value={newDish.description}
-                  onChange={(e) =>
-                    setNewDish({ ...newDish, description: e.target.value })
-                  }
-                  className="w-full px-4 py-2 rounded-3xl border placeholder-gray-400"
-                  style={{
-                    backgroundColor: colors.white,
-                    color: colors.textPrimary,
-                    borderColor: colors.neutral[700],
-                  }}
-                />
+        {/* Description */}
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
+            Description
+          </label>
+          <textarea
+            placeholder="Describe your dish..."
+            value={newDish.description}
+            onChange={(e) => setNewDish({ ...newDish, description: e.target.value })}
+            rows={3}
+            className="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition resize-none"
+            style={{
+              backgroundColor: colors.white,
+              color: colors.textPrimary,
+              borderColor: colors.neutral[300],
+            }}
+          />
+        </div>
 
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  placeholder="Price *"
-                  value={newDish.price}
-                  onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, "");
-                    setNewDish({
-                      ...newDish,
-                      price: value === "" ? "" : Number(value),
-                    });
-                  }}
-                  className="w-full px-4 py-2 rounded-3xl border"
-                  style={{
-                    backgroundColor: colors.white,
-                    color: colors.textPrimary,
-                    borderColor: colors.neutral[700],
-                  }}
-                />
-                <select
-                  value={newDish.categoryId}
-                  onChange={(e) =>
-                    setNewDish({ ...newDish, categoryId: e.target.value })
-                  }
-                  className="w-full px-4 py-2 rounded-3xl border"
-                  style={{
-                    backgroundColor: colors.white,
-                    color: colors.textPrimary,
-                    borderColor: colors.neutral[700],
-                  }}
-                >
-                  <option value="">Select Category *</option>
-                  {categories.map((cat) => (
-                    <option key={cat._id} value={cat._id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-
-                <div className="mt-3">
-                  <label className="block mb-2 font-medium">
-                    Food Type <span className="text-red-500">*</span>
-                  </label>
-
-                  <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="foodType"
-                        checked={newDish.isVeg === true}
-                        onChange={() => setNewDish({ ...newDish, isVeg: true })}
-                      />
-                      Veg
-                    </label>
-
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="foodType"
-                        checked={newDish.isVeg === false}
-                        onChange={() =>
-                          setNewDish({ ...newDish, isVeg: false })
-                        }
-                      />
-                      Non-Veg
-                    </label>
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    className="block mt-2 mb-2 text-[20px] font-medium"
-                    style={{ color: colors.textSecondary }}
-                  >
-                    Upload Image
-                  </label>
-
-                  <div
-                    className="border-2 border-dashed p-4 sm:p-6 text-center rounded-2xl cursor-pointer hover:bg-gray-300 transition"
-                    style={{ borderColor: colors.neutral[400] }}
-                    onClick={() =>
-                      document.getElementById("dishImageInput")?.click()
-                    }
-                  >
-                    <p style={{ color: colors.textSecondary }}>
-                      Click to upload image
-                    </p>
-
-                    <input
-  id="dishImageInput"
-  type="file"
-  accept="image/*"
-  onChange={(e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // 🔥 Size validation
-    if (file.size > 3 * 1024 * 1024) {
-      toast.error("Image must be under 3MB");
-
-      // 🔥 Clear state
-      setNewDish((prev) => ({ ...prev, image: null }));
-      setPreviewImage(null);
-
-      // 🔥 Reset input so same file can be reselected
-      e.target.value = "";
-
-      return;
-    }
-
-    handleImageUpload(file);
-
-    // 🔥 Reset input for safety
-    e.target.value = "";
-  }}
-  className="hidden"
-/>
-                  </div>
-                </div>
-
-                {newDish.image && (
-                  <img
-                    src={previewImage || ""}
-                    alt="preview"
-                    className="w-full h-32 sm:h-40 object-cover rounded-xl"
-                  />
-                )}
-
-                <div>
-                  <label
-                    className="block mt-4 mb-2 text-[20px] font-medium"
-                    style={{ color: colors.textSecondary }}
-                  >
-                    Upload Video
-                  </label>
-
-                  <div
-                    className="border-2 border-dashed p-4 sm:p-6 text-center rounded-2xl cursor-pointer hover:bg-gray-300 transition"
-                    style={{ borderColor: colors.neutral[400] }}
-                    onClick={() =>
-                      document.getElementById("dishVideoInput")?.click()
-                    }
-                  >
-                    <p style={{ color: colors.textSecondary }}>
-                      Click to upload video
-                    </p>
-
-                    <input
-                      id="dishVideoInput"
-                      type="file"
-                      accept="video/mp4,.glb,model/gltf-binary"
-                    onChange={(e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-
-  if (file.size === 0) {
-    toast.error("File is empty");
-    e.target.value = "";
-    return;
-  }
-
-  // Video → 5MB
-  if (file.type.startsWith("video/") && file.size > 5 * 1024 * 1024) {
-    toast.error("Video must be under 5MB");
-    e.target.value = "";
-    return;
-  }
-
-  // GLB → 8MB
-  if (file.name.endsWith(".glb") && file.size > 40 * 1024 * 1024) {
-    toast.error("3D model must be under 8MB");
-    e.target.value = "";
-    return;
-  }
-
-  handleVideoUpload(file);
-  e.target.value = "";
-}}
-                      className="hidden"
-                    />
-                  </div>
-                </div>
-
-               {newDish.video && (
-  newDish.video.name.endsWith(".glb") ? (
-    <p className="text-sm text-gray-500">
-      3D Model Selected: {newDish.video.name}
-    </p>
-  ) : (
-    <video
-      src={previewVideo || ""}
-      controls
-     className="w-full h-32 sm:h-40 object-cover rounded-xl"
-    />
-  )
-)}
-
-                <div className="flex justify-end gap-3 mt-4">
-                  <button
-                    onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 rounded-3xl border"
-                    style={{
-                      borderColor: colors.border,
-                      color: colors.textSecondary,
-                    }}
-                  >
-                    Cancel
-                  </button>
-
-                  <button
-                    onClick={handleSaveDish}
-                    disabled={isSubmitting}
-                    className="px-4 py-2 text-white rounded-3xl"
-                    style={{
-                      backgroundColor: isSubmitting ? "#aaa" : colors.primary,
-                      cursor: isSubmitting ? "not-allowed" : "pointer",
-                    }}
-                  >
-                    {isSubmitting
-                      ? "Uploading..."
-                      : editingDishId
-                        ? "Update Dish"
-                        : "Save Dish"}
-                  </button>
-                </div>
-              </div>
+        {/* Price and Category Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
+              Price <span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <span className="absolute left-3 top-2.5 text-gray-500">₹</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                placeholder="0"
+                value={newDish.price}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, "");
+                  setNewDish({
+                    ...newDish,
+                    price: value === "" ? "" : Number(value),
+                  });
+                }}
+                className="w-full pl-8 pr-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition"
+                style={{
+                  backgroundColor: colors.white,
+                  color: colors.textPrimary,
+                  borderColor: colors.neutral[300],
+                }}
+              />
             </div>
           </div>
-        )}
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
+              Category <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={newDish.categoryId}
+              onChange={(e) => setNewDish({ ...newDish, categoryId: e.target.value })}
+              className="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition"
+              style={{
+                backgroundColor: colors.white,
+                color: colors.textPrimary,
+                borderColor: colors.neutral[300],
+              }}
+            >
+              <option value="">Select a category</option>
+              {categories.map((cat) => (
+                <option key={cat._id} value={cat._id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Food Type */}
+        <div className="space-y-2">
+          <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
+            Food Type <span className="text-red-500">*</span>
+          </label>
+          <div className="flex gap-6">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="radio"
+                name="foodType"
+                checked={newDish.isVeg === true}
+                onChange={() => setNewDish({ ...newDish, isVeg: true })}
+                className="w-4 h-4"
+              />
+              <span className="flex items-center gap-1.5">
+                <span className="w-3 h-3 bg-green-600 rounded-full"></span>
+                Veg
+              </span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="radio"
+                name="foodType"
+                checked={newDish.isVeg === false}
+                onChange={() => setNewDish({ ...newDish, isVeg: false })}
+                className="w-4 h-4"
+              />
+              <span className="flex items-center gap-1.5">
+                <span className="w-3 h-3 bg-red-600 rounded-full"></span>
+                Non-Veg
+              </span>
+            </label>
+          </div>
+        </div>
+
+        {/* Image Upload */}
+        <div className="space-y-2">
+          <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
+            Dish Image
+          </label>
+          <div
+            className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:bg-gray-50 transition group"
+            style={{ borderColor: colors.neutral[300] }}
+            onClick={() => document.getElementById("dishImageInput")?.click()}
+          >
+            {newDish.image ? (
+              <div className="relative">
+                <img
+                  src={previewImage || ""}
+                  alt="preview"
+                  className="max-h-40 mx-auto rounded-lg object-cover"
+                />
+                <p className="mt-2 text-sm text-gray-500">Click to change image</p>
+              </div>
+            ) : (
+              <>
+                <div className="flex justify-center mb-2">
+                  <svg className="w-10 h-10 text-gray-400 group-hover:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <p className="text-sm" style={{ color: colors.textSecondary }}>
+                  Click to upload image
+                </p>
+                <p className="text-xs text-gray-400 mt-1">PNG, JPG up to 3MB</p>
+              </>
+            )}
+            <input
+              id="dishImageInput"
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+
+                if (file.size > 3 * 1024 * 1024) {
+                  toast.error("Image must be under 3MB");
+                  setNewDish((prev) => ({ ...prev, image: null }));
+                  setPreviewImage(null);
+                  e.target.value = "";
+                  return;
+                }
+
+                handleImageUpload(file);
+                e.target.value = "";
+              }}
+              className="hidden"
+            />
+          </div>
+        </div>
+
+        {/* 3D/Video Upload */}
+        <div className="space-y-2">
+          <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
+            3D Model or Video
+          </label>
+          <div
+            className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:bg-gray-50 transition group"
+            style={{ borderColor: colors.neutral[300] }}
+            onClick={() => document.getElementById("dishVideoInput")?.click()}
+          >
+            {newDish.video ? (
+              <div>
+                {newDish.video.name.endsWith(".glb") ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <svg className="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span className="text-sm truncate max-w-[200px]">{newDish.video.name}</span>
+                  </div>
+                ) : (
+                  <video
+                    src={previewVideo || ""}
+                    controls
+                    className="max-h-40 mx-auto rounded-lg"
+                  />
+                )}
+                <p className="mt-2 text-sm text-gray-500">Click to change file</p>
+              </div>
+            ) : (
+              <>
+                <div className="flex justify-center mb-2">
+                  <svg className="w-10 h-10 text-gray-400 group-hover:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <p className="text-sm" style={{ color: colors.textSecondary }}>
+                  Click to upload 3D model or video
+                </p>
+                <p className="text-xs text-gray-400 mt-1">GLB up to 40MB | Video up to 5MB</p>
+              </>
+            )}
+            <input
+              id="dishVideoInput"
+              type="file"
+              accept="video/mp4,.glb,model/gltf-binary"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+
+                if (file.size === 0) {
+                  toast.error("File is empty");
+                  e.target.value = "";
+                  return;
+                }
+
+                if (file.type.startsWith("video/") && file.size > 5 * 1024 * 1024) {
+                  toast.error("Video must be under 5MB");
+                  e.target.value = "";
+                  return;
+                }
+
+                if (file.name.endsWith(".glb") && file.size > 40 * 1024 * 1024) {
+                  toast.error("3D model must be under 40MB");
+                  e.target.value = "";
+                  return;
+                }
+
+                handleVideoUpload(file);
+                e.target.value = "";
+              }}
+              className="hidden"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Footer Actions */}
+      <div 
+        className="px-6 py-4 border-t flex justify-end gap-3"
+        style={{ borderColor: colors.neutral[200] }}
+      >
+        <button
+          onClick={() => setIsModalOpen(false)}
+          className="px-5 py-2 rounded-lg border hover:bg-gray-50 transition-colors font-medium"
+          style={{
+            borderColor: colors.border,
+            color: colors.textSecondary,
+          }}
+        >
+          Cancel
+        </button>
+        <button
+          onClick={handleSaveDish}
+          disabled={isSubmitting}
+          className="px-5 py-2 rounded-lg text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{
+            backgroundColor: colors.primary,
+          }}
+        >
+          {isSubmitting ? (
+            <span className="flex items-center gap-2">
+              <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+              Uploading...
+            </span>
+          ) : editingDishId ? "Update Dish" : "Save Dish"}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
         {isCategoryModalOpen && (
           <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
@@ -1111,7 +1169,7 @@ useEffect(() => {
                 </p>
               )}
 
-             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6">
                 <button
                   onClick={() => setIsCategoryModalOpen(false)}
                   className="px-4 py-2 rounded-3xl border"
@@ -1138,7 +1196,7 @@ useEffect(() => {
         {deleteDish && (
           <div className="fixed inset-0 bg-black/30 flex  justify-center items-center z-50">
             <div
-              className="w-full max-w-sm rounded-3xl p-6"
+              className="w-full max-w-sm mx-4 rounded-3xl p-6"
               style={{
                 backgroundColor: colors.card,
                 boxShadow: colors.shadow,
@@ -1186,7 +1244,7 @@ useEffect(() => {
         {deleteId && (
           <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
             <div
-              className="w-full max-w-sm rounded-3xl p-6"
+              className="w-full max-w-sm mx-4 rounded-3xl p-6"
               style={{
                 backgroundColor: colors.card,
                 boxShadow: colors.shadow,

@@ -39,10 +39,12 @@ export default function AdminRegister() {
     if (password.length < 6) errs.password = "Password must be at least 6 characters.";
     if (restaurantName.trim().length < 2) errs.restaurantName = "Restaurant name must be at least 2 characters.";
     if (!/^\d{10}$/.test(restaurantPhone)) errs.restaurantPhone = "Enter a valid 10-digit phone number.";
+      if (city.trim().length < 2) errs.city = "City is required.";
+  if (address.trim().length < 5) errs.address = "Please enter a valid address.";
     return errs;
   };
 
-  const fieldErrors = useMemo(() => validate(), [ownerName, email, password, restaurantName, restaurantPhone]);
+  const fieldErrors = useMemo(() => validate(), [ownerName, email, password, restaurantName, restaurantPhone,  city, address]);
   const isValid = Object.keys(fieldErrors).length === 0;
 
   const touch = (field: string) => setTouched((t) => ({ ...t, [field]: true }));
@@ -50,7 +52,8 @@ export default function AdminRegister() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setTouched({ ownerName: true, email: true, password: true, restaurantName: true, restaurantPhone: true });
+    setTouched({ ownerName: true, email: true, password: true, restaurantName: true, restaurantPhone: true,  city: true,
+  address: true, });
     if (!isValid || loading) return;
 
     setError("");
@@ -284,6 +287,7 @@ export default function AdminRegister() {
                 <input
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
+                  onBlur={() => touch("city")} 
                   placeholder="e.g. Mumbai"
                   className={`${inputBase} focus:ring-blue-200`}
                   style={inputStyle()}
@@ -298,6 +302,7 @@ export default function AdminRegister() {
                 <input
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
+                  onBlur={() => touch("address")} 
                   placeholder="Full street address"
                   className={`${inputBase} focus:ring-blue-200`}
                   style={inputStyle()}

@@ -20,6 +20,9 @@ import "react-toastify/dist/ReactToastify.css";
 
 import Lottie from "lottie-react";
 import cartAnim from "../assets/lottie/empty-cart.json";
+import { POSSkeleton } from "../ui/components/Skeleton";
+
+
 
 // ---------------- Types ----------------
 type ApiTable = { _id: string; tableNumber: string; occupied: boolean };
@@ -55,6 +58,19 @@ function getCategoryEmoji(name: string) {
   }
   return categoryEmoji.default;
 }
+
+// ── Skeleton ──────────────────────────────────────────────────────────────────
+const Skeleton = ({ className = "", style }: { className?: string; style?: React.CSSProperties }) => (
+  <div
+    className={`rounded-xl ${className}`}
+    style={{
+      background: `linear-gradient(90deg, ${colors.border} 25%, ${colors.cardSoft} 50%, ${colors.border} 75%)`,
+      backgroundSize: "200% 100%",
+      animation: "shimmer 1.4s infinite",
+      ...style,
+    }}
+  />
+);
 
 export default function Dashboard() {
   const [tables, setTables] = useState<Table[]>([]);
@@ -270,13 +286,20 @@ export default function Dashboard() {
 
   const activeTable = tables.find((t) => t.id === activeTableId);
 
+  const isInitialLoading =
+    tablesLoading && categories.length === 0 && items.length === 0;
+
+if (isInitialLoading) return <POSSkeleton />;
+
+
+  //=========================UI===============================
   return (
     <>
       <ToastContainer position="top-center" autoClose={2500} />
 
-      <div className="h-auto xl:h-full min-h-0 flex flex-col xl:flex-row gap-4 xl:overflow-hidden">
+      <div className="flex flex-col xl:flex-row gap-4 xl:h-full xl:overflow-hidden">
         {/* LEFT SIDE */}
-        <div className="flex-1 min-w-0 min-h-0 flex flex-col gap-4 overflow-visible xl:overflow-hidden pb-[88px] xl:pb-0">
+        <div className="flex-1 min-w-0 flex flex-col gap-4 xl:min-h-0 xl:overflow-hidden pb-18 xl:pb-0">
           {/* Tables */}
           <div
             className="rounded-2xl p-3 shrink-0"
@@ -310,12 +333,11 @@ export default function Dashboard() {
             </div>
 
             {tablesLoading ? (
-              <p
-                className="text-xs py-2 px-1"
-                style={{ color: colors.textMuted }}
-              >
-                Loading…
-              </p>
+              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:flex xl:flex-wrap gap-2">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <Skeleton key={i} className="h-11 w-[52px]" />
+                ))}
+              </div>
             ) : tables.length === 0 ? (
               <p
                 className="text-xs py-2 px-1"
@@ -468,18 +490,31 @@ export default function Dashboard() {
 
           {/* Items scroll area */}
           <div
-            className="flex-none xl:flex-1 min-h-0 rounded-2xl p-3 overflow-visible xl:overflow-y-auto"
+            className="xl:flex-1 xl:min-h-0 rounded-2xl p-3 xl:overflow-y-auto"
             style={{
               backgroundColor: colors.white,
               border: `1px solid ${colors.border}`,
             }}
           >
             {menuLoading ? (
-              <div
-                className="py-8 text-center text-sm"
-                style={{ color: colors.textMuted }}
-              >
-                Loading menu…
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3">
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl overflow-hidden"
+                    style={{ border: `1px solid ${colors.border}` }}
+                  >
+                    <Skeleton className="w-full aspect-square rounded-none" />
+                    <div
+                      className="p-3 flex flex-col gap-2"
+                      style={{ backgroundColor: colors.cardSoft }}
+                    >
+                      <Skeleton className="h-4 w-3/4" />
+                      <Skeleton className="h-3 w-1/3" />
+                      <Skeleton className="h-8 w-full mt-1" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : visibleItems.length === 0 ? (
               <div
@@ -584,14 +619,9 @@ export default function Dashboard() {
         {/* RIGHT CART */}
         <div
           className="
-            fixed left-0 right-0 bottom-0 z-30
-            xl:static xl:z-auto
-            xl:w-[360px] xl:shrink-0
-            bg-white
-            rounded-t-3xl xl:rounded-2xl
-            xl:h-full
-            flex flex-col
-            shadow-2xl xl:shadow-none
+    flex flex-col
+    rounded-2xl overflow-hidden
+    xl:w-[360px] xl:shrink-0 xl:h-full
           "
           style={{
             backgroundColor: colors.white,
@@ -599,7 +629,7 @@ export default function Dashboard() {
           }}
         >
           <div
-            className="px-4 py-3 flex items-center justify-between shrink-0 rounded-t-3xl xl:rounded-t-2xl"
+            className="px-4 py-3 flex items-center justify-between shrink-0 rounded-t-2xl"
             style={{
               borderBottom: `1px solid ${colors.border}`,
               backgroundColor: colors.primary,
@@ -643,49 +673,8 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* mobile compact cart */}
-          <div className="xl:hidden px-4 py-3 shrink-0">
-            {cart.length === 0 ? (
-              <p className="text-xs" style={{ color: colors.textMuted }}>
-                Cart is empty
-              </p>
-            ) : (
-              <div className="flex items-center justify-between">
-                <div>
-                  <p
-                    className="text-sm font-bold"
-                    style={{ color: colors.textPrimary }}
-                  >
-                    {cart.reduce((s, c) => s + c.qty, 0)} items
-                  </p>
-                  <p className="text-xs" style={{ color: colors.textMuted }}>
-                    Total ₹ {total}
-                  </p>
-                </div>
-
-                <button
-                  onClick={() => {
-                    if (mode === "checkout") setIsCustomerModalOpen(true);
-                    else placeOrder();
-                  }}
-                  className="h-10 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition"
-                  style={{
-                    backgroundColor:
-                      cart.length === 0 ? colors.cardSoft : colors.primary,
-                    color: cart.length === 0 ? colors.textMuted : colors.white,
-                    cursor: cart.length === 0 ? "not-allowed" : "pointer",
-                  }}
-                  disabled={cart.length === 0}
-                >
-                  {mode === "checkout" ? "Checkout" : "Place Order"}
-                  <FiChevronRight size={16} />
-                </button>
-              </div>
-            )}
-          </div>
-
           {/* desktop full cart */}
-          <div className="hidden xl:flex flex-1 min-h-0 flex-col">
+          <div className="flex flex-1 xl:min-h-0 flex-col">
             <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2">
               {cart.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full gap-4 py-10">

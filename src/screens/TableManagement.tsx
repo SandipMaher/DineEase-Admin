@@ -8,6 +8,8 @@ import { Button } from "../ui/components/Button";
 import { QRCodeCanvas } from "qrcode.react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { TablesSkeleton } from "../ui/components/Skeleton";
+
 
 
 /* ==================== TYPES ==================== */
@@ -165,6 +167,9 @@ const handleCreate = async () => {
     link.download = `table-${t.tableNo}-qr.png`;
     link.click();
   };
+
+if (isLoading) return <TablesSkeleton />;
+
 
   /* ==================== UI ==================== */
 
