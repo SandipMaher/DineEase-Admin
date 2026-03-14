@@ -213,11 +213,27 @@ const uploadGLB = async (file: File) => {
 
         let videoUrl = "";
 
-if (newDish.video) {
-  videoUrl = await uploadGLB(newDish.video);
-}
+        if (newDish.video) {
+          const file = newDish.video;
 
-formData.append("video", videoUrl);
+          const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
+          const fileName = `${Date.now()}-${safeName}`;
+
+          const { error } = await supabase.storage
+            .from("models")
+            .upload(fileName, file);
+
+          if (error) {
+            toast.error("3D model upload failed");
+            return;
+          }
+
+          videoUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;
+        }
+
+        if (videoUrl) {
+          formData.append("video", videoUrl);
+        }
 
         const res = await API(
           "PUT",
@@ -246,11 +262,27 @@ formData.append("video", videoUrl);
 
         let videoUrl = "";
 
-if (newDish.video) {
-  videoUrl = await uploadGLB(newDish.video);
-}
+        if (newDish.video) {
+          const file = newDish.video;
 
-formData.append("video", videoUrl);
+          const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
+          const fileName = `${Date.now()}-${safeName}`;
+
+          const { error } = await supabase.storage
+            .from("models")
+            .upload(fileName, file);
+
+          if (error) {
+            toast.error("3D model upload failed");
+            return;
+          }
+
+          videoUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;
+        }
+
+        if (videoUrl) {
+          formData.append("video", videoUrl);
+        }
 
         const res = await API("POST", URL_PATH.Dishes, formData);
 
