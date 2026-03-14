@@ -7,6 +7,8 @@ import { BASE_URL, FILE_BASE_URL } from "../common/API";
 import { MenuSkeleton } from "../ui/components/Skeleton";
 import { Button } from "../ui/components/Button";
 
+import { supabase } from "../common/supabase";
+
 
 type Category = {
   _id: string;
@@ -125,6 +127,34 @@ const MenuManagement: React.FC = () => {
   //     ),
   //   );
   // };
+
+
+
+const uploadGLB = async (file: File) => {
+  const fileName = `${Date.now()}-${file.name}`;
+
+  // const { data, error } = await supabase.storage
+  //   .from("models")
+  //   .upload(fileName, file);
+
+    const { data, error } = await supabase.storage
+  .from("models")
+  .upload(fileName, file, {
+    cacheControl: "3600",
+    upsert: true,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  const { data: publicUrl } = supabase.storage
+    .from("models")
+    .getPublicUrl(fileName);
+
+  return publicUrl.publicUrl;
+};
+
   const handleDeleteDish = async () => {
     if (!deleteDish) return;
 
@@ -181,9 +211,13 @@ const MenuManagement: React.FC = () => {
           formData.append("image", newDish.image);
         }
 
-        if (newDish.video instanceof File) {
-          formData.append("video", newDish.video);
-        }
+        let videoUrl = "";
+
+if (newDish.video) {
+  videoUrl = await uploadGLB(newDish.video);
+}
+
+formData.append("video", videoUrl);
 
         const res = await API(
           "PUT",
@@ -210,9 +244,13 @@ const MenuManagement: React.FC = () => {
           formData.append("image", newDish.image);
         }
 
-        if (newDish.video) {
-          formData.append("video", newDish.video);
-        }
+        let videoUrl = "";
+
+if (newDish.video) {
+  videoUrl = await uploadGLB(newDish.video);
+}
+
+formData.append("video", videoUrl);
 
         const res = await API("POST", URL_PATH.Dishes, formData);
 
