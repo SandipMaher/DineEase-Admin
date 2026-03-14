@@ -219,12 +219,20 @@ const uploadGLB = async (file: File) => {
           const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
           const fileName = `${Date.now()}-${safeName}`;
 
+          // const { error } = await supabase.storage
+          //   .from("models")
+          //   .upload(fileName, file);
+
           const { error } = await supabase.storage
             .from("models")
-            .upload(fileName, file);
+            .upload(fileName, file, {
+              cacheControl: "3600",
+              upsert: true,
+            });
 
           if (error) {
             toast.error("3D model upload failed");
+            setIsSubmitting(false);
             return;
           }
 
@@ -268,12 +276,20 @@ const uploadGLB = async (file: File) => {
           const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
           const fileName = `${Date.now()}-${safeName}`;
 
+          // const { error } = await supabase.storage
+          //   .from("models")
+          //   .upload(fileName, file);
+
           const { error } = await supabase.storage
             .from("models")
-            .upload(fileName, file);
+            .upload(fileName, file, {
+              cacheControl: "3600",
+              upsert: true,
+            });
 
           if (error) {
             toast.error("3D model upload failed");
+            setIsSubmitting(false);
             return;
           }
 
@@ -518,16 +534,28 @@ const uploadGLB = async (file: File) => {
               variant="secondary"
               onClick={() => setIsCategoryModalOpen(true)}
               className="w-full sm:w-auto px-5 py-2 rounded-3xl"
-              style={{ backgroundColor: colors.white, color: colors.primary, border: `1px solid ${colors.primary}` }}
+              style={{
+                backgroundColor: colors.white,
+                color: colors.primary,
+                border: `1px solid ${colors.primary}`,
+              }}
             >
               + Add Category
             </Button>
 
-<Button
+            <Button
               variant="primary"
               onClick={() => {
                 setEditingDishId(null);
-                setNewDish({ name: "", description: "", price: "", categoryId: "", image: null, video: null, isVeg: null });
+                setNewDish({
+                  name: "",
+                  description: "",
+                  price: "",
+                  categoryId: "",
+                  image: null,
+                  video: null,
+                  isVeg: null,
+                });
                 setIsModalOpen(true);
               }}
               className="w-full sm:w-auto px-5 py-2 rounded-3xl"
@@ -616,12 +644,16 @@ const uploadGLB = async (file: File) => {
           {/* CLEAR ALL */}
           <Button
             variant="danger"
-            onClick={() => { setSelectedCategory(null); setSelectedType(null); setSelectedStatus(null); setSearch(""); }}
+            onClick={() => {
+              setSelectedCategory(null);
+              setSelectedType(null);
+              setSelectedStatus(null);
+              setSearch("");
+            }}
             className="px-4 py-2 rounded-3xl"
           >
             Clear All
           </Button>
-
         </div>
 
         {selectedCategory && (
@@ -630,7 +662,11 @@ const uploadGLB = async (file: File) => {
               variant="danger"
               onClick={() => setDeleteId(selectedCategory)}
               className="px-4 py-1 rounded-3xl text-sm"
-              style={{ backgroundColor: colors.white, color: colors.danger, border: `1px solid ${colors.danger}` }}
+              style={{
+                backgroundColor: colors.white,
+                color: colors.danger,
+                border: `1px solid ${colors.danger}`,
+              }}
             >
               Delete Category
             </Button>
@@ -860,312 +896,414 @@ const uploadGLB = async (file: File) => {
           </div>
         )} */}
 
-{isModalOpen && (
-  <div className="fixed inset-0 bg-black/50 flex justify-center items-start sm:items-center z-50 overflow-y-auto p-4">
-    <div
-      className="w-full max-w-2xl rounded-3xl overflow-hidden my-4 max-h-[90vh] flex flex-col"
-      style={{
-        backgroundColor: colors.card,
-        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-      }}
-    >
-      {/* Header */}
-      <div 
-        className="px-6 py-4 border-b flex justify-between items-center"
-        style={{ borderColor: colors.neutral[200] }}
-      >
-        <h2
-          className="text-xl font-bold"
-          style={{ color: colors.textPrimary }}
-        >
-          {editingDishId ? "Update Dish" : "Add New Dish"}
-        </h2>
-        <button
-          onClick={() => setIsModalOpen(false)}
-          className="p-1 rounded-full hover:bg-gray-100 transition-colors"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-5">
-        {/* Dish Name */}
-        <div className="space-y-1.5">
-          <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
-            Dish Name <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            placeholder="e.g., Margherita Pizza"
-            value={newDish.name}
-            onChange={(e) => setNewDish({ ...newDish, name: e.target.value })}
-            className="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition"
-            style={{
-              backgroundColor: colors.white,
-              color: colors.textPrimary,
-              borderColor: colors.neutral[300],
-            }}
-          />
-        </div>
-
-        {/* Description */}
-        <div className="space-y-1.5">
-          <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
-            Description
-          </label>
-          <textarea
-            placeholder="Describe your dish..."
-            value={newDish.description}
-            onChange={(e) => setNewDish({ ...newDish, description: e.target.value })}
-            rows={3}
-            className="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition resize-none"
-            style={{
-              backgroundColor: colors.white,
-              color: colors.textPrimary,
-              borderColor: colors.neutral[300],
-            }}
-          />
-        </div>
-
-        {/* Price and Category Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
-              Price <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-2.5 text-gray-500">₹</span>
-              <input
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                placeholder="0"
-                value={newDish.price}
-                onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, "");
-                  setNewDish({
-                    ...newDish,
-                    price: value === "" ? "" : Number(value),
-                  });
-                }}
-                className="w-full pl-8 pr-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition"
-                style={{
-                  backgroundColor: colors.white,
-                  color: colors.textPrimary,
-                  borderColor: colors.neutral[300],
-                }}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
-              Category <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={newDish.categoryId}
-              onChange={(e) => setNewDish({ ...newDish, categoryId: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition"
+        {isModalOpen && (
+          <div className="fixed inset-0 bg-black/50 flex justify-center items-start sm:items-center z-50 overflow-y-auto p-4">
+            <div
+              className="w-full max-w-2xl rounded-3xl overflow-hidden my-4 max-h-[90vh] flex flex-col"
               style={{
-                backgroundColor: colors.white,
-                color: colors.textPrimary,
-                borderColor: colors.neutral[300],
+                backgroundColor: colors.card,
+                boxShadow:
+                  "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
               }}
             >
-              <option value="">Select a category</option>
-              {categories.map((cat) => (
-                <option key={cat._id} value={cat._id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Food Type */}
-        <div className="space-y-2">
-          <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
-            Food Type <span className="text-red-500">*</span>
-          </label>
-          <div className="flex gap-6">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="foodType"
-                checked={newDish.isVeg === true}
-                onChange={() => setNewDish({ ...newDish, isVeg: true })}
-                className="w-4 h-4"
-              />
-              <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 bg-green-600 rounded-full"></span>
-                Veg
-              </span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="foodType"
-                checked={newDish.isVeg === false}
-                onChange={() => setNewDish({ ...newDish, isVeg: false })}
-                className="w-4 h-4"
-              />
-              <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 bg-red-600 rounded-full"></span>
-                Non-Veg
-              </span>
-            </label>
-          </div>
-        </div>
-
-        {/* Image Upload */}
-        <div className="space-y-2">
-          <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
-            Dish Image
-          </label>
-          <div
-            className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:bg-gray-50 transition group"
-            style={{ borderColor: colors.neutral[300] }}
-            onClick={() => document.getElementById("dishImageInput")?.click()}
-          >
-            {newDish.image ? (
-              <div className="relative">
-                <img
-                  src={previewImage || ""}
-                  alt="preview"
-                  className="max-h-40 mx-auto rounded-lg object-cover"
-                />
-                <p className="mt-2 text-sm text-gray-500">Click to change image</p>
-              </div>
-            ) : (
-              <>
-                <div className="flex justify-center mb-2">
-                  <svg className="w-10 h-10 text-gray-400 group-hover:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              {/* Header */}
+              <div
+                className="px-6 py-4 border-b flex justify-between items-center"
+                style={{ borderColor: colors.neutral[200] }}
+              >
+                <h2
+                  className="text-xl font-bold"
+                  style={{ color: colors.textPrimary }}
+                >
+                  {editingDishId ? "Update Dish" : "Add New Dish"}
+                </h2>
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="p-1 rounded-full hover:bg-gray-100 transition-colors"
+                >
+                  <svg
+                    className="w-6 h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
                   </svg>
-                </div>
-                <p className="text-sm" style={{ color: colors.textSecondary }}>
-                  Click to upload image
-                </p>
-                <p className="text-xs text-gray-400 mt-1">PNG, JPG up to 3MB</p>
-              </>
-            )}
-            <input
-              id="dishImageInput"
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
+                </button>
+              </div>
 
-                if (file.size > 3 * 1024 * 1024) {
-                  toast.error("Image must be under 3MB");
-                  setNewDish((prev) => ({ ...prev, image: null }));
-                  setPreviewImage(null);
-                  e.target.value = "";
-                  return;
-                }
-
-                handleImageUpload(file);
-                e.target.value = "";
-              }}
-              className="hidden"
-            />
-          </div>
-        </div>
-
-        {/* 3D/Video Upload */}
-        <div className="space-y-2">
-          <label className="block text-sm font-medium" style={{ color: colors.textSecondary }}>
-            3D Model or Video
-          </label>
-          <div
-            className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:bg-gray-50 transition group"
-            style={{ borderColor: colors.neutral[300] }}
-            onClick={() => document.getElementById("dishVideoInput")?.click()}
-          >
-            {newDish.video ? (
-              <div>
-                {newDish.video.name.endsWith(".glb") ? (
-                  <div className="flex items-center justify-center gap-2">
-                    <svg className="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                    </svg>
-                    <span className="text-sm truncate max-w-[200px]">{newDish.video.name}</span>
-                  </div>
-                ) : (
-                  <video
-                    src={previewVideo || ""}
-                    controls
-                    className="max-h-40 mx-auto rounded-lg"
+              {/* Scrollable Content */}
+              <div className="flex-1 overflow-y-auto p-6 space-y-5">
+                {/* Dish Name */}
+                <div className="space-y-1.5">
+                  <label
+                    className="block text-sm font-medium"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    Dish Name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g., Margherita Pizza"
+                    value={newDish.name}
+                    onChange={(e) =>
+                      setNewDish({ ...newDish, name: e.target.value })
+                    }
+                    className="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition"
+                    style={{
+                      backgroundColor: colors.white,
+                      color: colors.textPrimary,
+                      borderColor: colors.neutral[300],
+                    }}
                   />
-                )}
-                <p className="mt-2 text-sm text-gray-500">Click to change file</p>
-              </div>
-            ) : (
-              <>
-                <div className="flex justify-center mb-2">
-                  <svg className="w-10 h-10 text-gray-400 group-hover:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
                 </div>
-                <p className="text-sm" style={{ color: colors.textSecondary }}>
-                  Click to upload 3D model or video
-                </p>
-                <p className="text-xs text-gray-400 mt-1">GLB up to 40MB | Video up to 5MB</p>
-              </>
-            )}
-            <input
-              id="dishVideoInput"
-              type="file"
-              accept="video/mp4,.glb,model/gltf-binary"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
 
-                if (file.size === 0) {
-                  toast.error("File is empty");
-                  e.target.value = "";
-                  return;
-                }
+                {/* Description */}
+                <div className="space-y-1.5">
+                  <label
+                    className="block text-sm font-medium"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    Description
+                  </label>
+                  <textarea
+                    placeholder="Describe your dish..."
+                    value={newDish.description}
+                    onChange={(e) =>
+                      setNewDish({ ...newDish, description: e.target.value })
+                    }
+                    rows={3}
+                    className="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition resize-none"
+                    style={{
+                      backgroundColor: colors.white,
+                      color: colors.textPrimary,
+                      borderColor: colors.neutral[300],
+                    }}
+                  />
+                </div>
 
-                if (file.type.startsWith("video/") && file.size > 5 * 1024 * 1024) {
-                  toast.error("Video must be under 5MB");
-                  e.target.value = "";
-                  return;
-                }
+                {/* Price and Category Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label
+                      className="block text-sm font-medium"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Price <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-2.5 text-gray-500">
+                        ₹
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        placeholder="0"
+                        value={newDish.price}
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, "");
+                          setNewDish({
+                            ...newDish,
+                            price: value === "" ? "" : Number(value),
+                          });
+                        }}
+                        className="w-full pl-8 pr-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition"
+                        style={{
+                          backgroundColor: colors.white,
+                          color: colors.textPrimary,
+                          borderColor: colors.neutral[300],
+                        }}
+                      />
+                    </div>
+                  </div>
 
-                if (file.name.endsWith(".glb") && file.size > 40 * 1024 * 1024) {
-                  toast.error("3D model must be under 40MB");
-                  e.target.value = "";
-                  return;
-                }
+                  <div className="space-y-1.5">
+                    <label
+                      className="block text-sm font-medium"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Category <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={newDish.categoryId}
+                      onChange={(e) =>
+                        setNewDish({ ...newDish, categoryId: e.target.value })
+                      }
+                      className="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-2 transition"
+                      style={{
+                        backgroundColor: colors.white,
+                        color: colors.textPrimary,
+                        borderColor: colors.neutral[300],
+                      }}
+                    >
+                      <option value="">Select a category</option>
+                      {categories.map((cat) => (
+                        <option key={cat._id} value={cat._id}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
 
-                handleVideoUpload(file);
-                e.target.value = "";
-              }}
-              className="hidden"
-            />
-          </div>
-        </div>
-      </div>
+                {/* Food Type */}
+                <div className="space-y-2">
+                  <label
+                    className="block text-sm font-medium"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    Food Type <span className="text-red-500">*</span>
+                  </label>
+                  <div className="flex gap-6">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="foodType"
+                        checked={newDish.isVeg === true}
+                        onChange={() => setNewDish({ ...newDish, isVeg: true })}
+                        className="w-4 h-4"
+                      />
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-3 h-3 bg-green-600 rounded-full"></span>
+                        Veg
+                      </span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="foodType"
+                        checked={newDish.isVeg === false}
+                        onChange={() =>
+                          setNewDish({ ...newDish, isVeg: false })
+                        }
+                        className="w-4 h-4"
+                      />
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-3 h-3 bg-red-600 rounded-full"></span>
+                        Non-Veg
+                      </span>
+                    </label>
+                  </div>
+                </div>
 
-      {/* Footer Actions */}
-      <div 
-        className="px-6 py-4 border-t flex justify-end gap-3"
-        style={{ borderColor: colors.neutral[200] }}
-      >
+                {/* Image Upload */}
+                <div className="space-y-2">
+                  <label
+                    className="block text-sm font-medium"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    Dish Image
+                  </label>
+                  <div
+                    className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:bg-gray-50 transition group"
+                    style={{ borderColor: colors.neutral[300] }}
+                    onClick={() =>
+                      document.getElementById("dishImageInput")?.click()
+                    }
+                  >
+                    {newDish.image ? (
+                      <div className="relative">
+                        <img
+                          src={previewImage || ""}
+                          alt="preview"
+                          className="max-h-40 mx-auto rounded-lg object-cover"
+                        />
+                        <p className="mt-2 text-sm text-gray-500">
+                          Click to change image
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex justify-center mb-2">
+                          <svg
+                            className="w-10 h-10 text-gray-400 group-hover:text-gray-500"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                            />
+                          </svg>
+                        </div>
+                        <p
+                          className="text-sm"
+                          style={{ color: colors.textSecondary }}
+                        >
+                          Click to upload image
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1">
+                          PNG, JPG up to 3MB
+                        </p>
+                      </>
+                    )}
+                    <input
+                      id="dishImageInput"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+
+                        if (file.size > 3 * 1024 * 1024) {
+                          toast.error("Image must be under 3MB");
+                          setNewDish((prev) => ({ ...prev, image: null }));
+                          setPreviewImage(null);
+                          e.target.value = "";
+                          return;
+                        }
+
+                        handleImageUpload(file);
+                        e.target.value = "";
+                      }}
+                      className="hidden"
+                    />
+                  </div>
+                </div>
+
+                {/* 3D/Video Upload */}
+                <div className="space-y-2">
+                  <label
+                    className="block text-sm font-medium"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    3D Model or Video
+                  </label>
+                  <div
+                    className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:bg-gray-50 transition group"
+                    style={{ borderColor: colors.neutral[300] }}
+                    onClick={() =>
+                      document.getElementById("dishVideoInput")?.click()
+                    }
+                  >
+                    {newDish.video ? (
+                      <div>
+                        {newDish.video.name.endsWith(".glb") ? (
+                          <div className="flex items-center justify-center gap-2">
+                            <svg
+                              className="w-8 h-8 text-blue-500"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                              />
+                            </svg>
+                            <span className="text-sm truncate max-w-[200px]">
+                              {newDish.video.name}
+                            </span>
+                          </div>
+                        ) : (
+                          <video
+                            src={previewVideo || ""}
+                            controls
+                            className="max-h-40 mx-auto rounded-lg"
+                          />
+                        )}
+                        <p className="mt-2 text-sm text-gray-500">
+                          Click to change file
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex justify-center mb-2">
+                          <svg
+                            className="w-10 h-10 text-gray-400 group-hover:text-gray-500"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+                            />
+                          </svg>
+                        </div>
+                        <p
+                          className="text-sm"
+                          style={{ color: colors.textSecondary }}
+                        >
+                          Click to upload 3D model or video
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1">
+                          GLB up to 40MB | Video up to 5MB
+                        </p>
+                      </>
+                    )}
+                    <input
+                      id="dishVideoInput"
+                      type="file"
+                      accept="video/mp4,.glb,model/gltf-binary"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+
+                        if (file.size === 0) {
+                          toast.error("File is empty");
+                          e.target.value = "";
+                          return;
+                        }
+
+                        if (
+                          file.type.startsWith("video/") &&
+                          file.size > 5 * 1024 * 1024
+                        ) {
+                          toast.error("Video must be under 5MB");
+                          e.target.value = "";
+                          return;
+                        }
+
+                        if (
+                          file.name.endsWith(".glb") &&
+                          file.size > 40 * 1024 * 1024
+                        ) {
+                          toast.error("3D model must be under 40MB");
+                          e.target.value = "";
+                          return;
+                        }
+
+                        handleVideoUpload(file);
+                        e.target.value = "";
+                      }}
+                      className="hidden"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer Actions */}
+              <div
+                className="px-6 py-4 border-t flex justify-end gap-3"
+                style={{ borderColor: colors.neutral[200] }}
+              >
                 <Button
                   variant="secondary"
                   onClick={() => setIsModalOpen(false)}
                   className="px-5 py-2 rounded-lg"
-                  style={{ backgroundColor: colors.white, color: colors.textSecondary, border: `1px solid ${colors.border}` }}
+                  style={{
+                    backgroundColor: colors.white,
+                    color: colors.textSecondary,
+                    border: `1px solid ${colors.border}`,
+                  }}
                 >
                   Cancel
                 </Button>
-               <Button
+                <Button
                   variant="primary"
                   onClick={handleSaveDish}
                   disabled={isSubmitting}
@@ -1174,17 +1312,33 @@ const uploadGLB = async (file: File) => {
                   {isSubmitting ? (
                     <span className="flex items-center gap-2">
                       <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                          fill="none"
+                        />
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        />
                       </svg>
                       Uploading...
                     </span>
-                  ) : editingDishId ? "Update Dish" : "Save Dish"}
+                  ) : editingDishId ? (
+                    "Update Dish"
+                  ) : (
+                    "Save Dish"
+                  )}
                 </Button>
-      </div>
-    </div>
-  </div>
-)}
+              </div>
+            </div>
+          </div>
+        )}
 
         {isCategoryModalOpen && (
           <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
@@ -1226,7 +1380,11 @@ const uploadGLB = async (file: File) => {
                   variant="secondary"
                   onClick={() => setIsCategoryModalOpen(false)}
                   className="px-4 py-2 rounded-3xl"
-                  style={{ backgroundColor: colors.white, color: colors.textSecondary, border: `1px solid ${colors.border}` }}
+                  style={{
+                    backgroundColor: colors.white,
+                    color: colors.textSecondary,
+                    border: `1px solid ${colors.border}`,
+                  }}
                 >
                   Cancel
                 </Button>
@@ -1272,7 +1430,11 @@ const uploadGLB = async (file: File) => {
                   variant="secondary"
                   onClick={() => setDeleteDish(null)}
                   className="px-5 py-2 rounded-3xl"
-                  style={{ backgroundColor: colors.white, color: colors.textSecondary, border: `1px solid ${colors.neutral[500]}` }}
+                  style={{
+                    backgroundColor: colors.white,
+                    color: colors.textSecondary,
+                    border: `1px solid ${colors.neutral[500]}`,
+                  }}
                 >
                   Cancel
                 </Button>
@@ -1314,7 +1476,11 @@ const uploadGLB = async (file: File) => {
                   variant="secondary"
                   onClick={() => setDeleteId(null)}
                   className="px-5 py-2 rounded-3xl"
-                  style={{ backgroundColor: colors.white, color: colors.textSecondary, border: `1px solid ${colors.neutral[500]}` }}
+                  style={{
+                    backgroundColor: colors.white,
+                    color: colors.textSecondary,
+                    border: `1px solid ${colors.neutral[500]}`,
+                  }}
                 >
                   Cancel
                 </Button>
