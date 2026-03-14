@@ -114,8 +114,6 @@ const MenuManagement: React.FC = () => {
   //   setCurrentPage(1);
   // }, [selectedCategory, selectedType, selectedStatus, search]);
 
-  
-
   /* -------------------- ACTIONS -------------------- */
 
   // const toggleAvailability = (id: number) => {
@@ -187,26 +185,27 @@ const MenuManagement: React.FC = () => {
 
         let videoUrl = "";
 
-if (newDish.video) {
-  const file = newDish.video;
+        if (newDish.video) {
+          const file = newDish.video;
 
-  const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
-  const fileName = `${Date.now()}-${safeName}`;
+          const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
+          const fileName = `${Date.now()}-${safeName}`;
 
-  const { error } = await supabase.storage
-    .from("models")
-    .upload(fileName, file);
+          const { error } = await supabase.storage
+            .from("models")
+            .upload(fileName, file);
 
-  if (error) {
-    toast.error("3D model upload failed");
-    return;
-  } 
+          if (error) {
+            toast.error("3D model upload failed");
+            return;
+          }
 
-videoUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;}
+          videoUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;
+        }
 
-if (videoUrl) {
-  formData.append("video", videoUrl);
-}
+        if (videoUrl) {
+          formData.append("video", videoUrl);
+        }
 
         const res = await API(
           "PUT",
@@ -215,8 +214,8 @@ if (videoUrl) {
         );
 
         setDishes((prev) =>
-  prev.map((d) => (d._id === editingDishId ? res.data : d)),
-);
+          prev.map((d) => (d._id === editingDishId ? res.data : d)),
+        );
 
         toast.success("Dish updated successfully");
       } else {
@@ -233,28 +232,29 @@ if (videoUrl) {
           formData.append("image", newDish.image);
         }
 
-       let videoUrl = "";
+        let videoUrl = "";
 
-if (newDish.video) {
-  const file = newDish.video;
+        if (newDish.video) {
+          const file = newDish.video;
 
-  const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
-  const fileName = `${Date.now()}-${safeName}`;
+          const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
+          const fileName = `${Date.now()}-${safeName}`;
 
-  const { error } = await supabase.storage
-    .from("models")
-    .upload(fileName, file);
+          const { error } = await supabase.storage
+            .from("models")
+            .upload(fileName, file);
 
-  if (error) {
-    toast.error("3D model upload failed");
-    return;
-  }
+          if (error) {
+            toast.error("3D model upload failed");
+            return;
+          }
 
-videoUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;}
+          videoUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;
+        }
 
-if (videoUrl) {
-  formData.append("video", videoUrl);
-}
+        if (videoUrl) {
+          formData.append("video", videoUrl);
+        }
 
         const res = await API("POST", URL_PATH.Dishes, formData);
 
@@ -275,10 +275,10 @@ if (videoUrl) {
         isVeg: null,
       });
     } catch (err: any) {
-  toast.error(err?.response?.data?.message || "Operation failed");
-} finally {
-  setIsSubmitting(false); 
-}
+      toast.error(err?.response?.data?.message || "Operation failed");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleImageUpload = (file: File) => {
@@ -392,66 +392,70 @@ if (videoUrl) {
   }, []);
 
   const fetchDishes = useCallback(async () => {
-  try {
-    const query = new URLSearchParams({
-      page: String(currentPage),
-      limit: "10",
-      search: debouncedSearch || "",
-      category: selectedCategory || "",
-      type: selectedType || "",
-      status: selectedStatus || "",
-    }).toString();
+    try {
+      const query = new URLSearchParams({
+        page: String(currentPage),
+        limit: "10",
+        search: debouncedSearch || "",
+        category: selectedCategory || "",
+        type: selectedType || "",
+        status: selectedStatus || "",
+      }).toString();
 
-    const res = await API("GET", `${URL_PATH.GetDishes}?${query}`);
+      const res = await API("GET", `${URL_PATH.GetDishes}?${query}`);
 
-    setDishes(res.data);          
-    setTotalPages(res.totalPages); 
-
-  } catch {
-    toast.error("Failed to fetch dishes");
-  }
-}, [currentPage, debouncedSearch, selectedCategory, selectedType, selectedStatus]);
+      setDishes(res.data);
+      setTotalPages(res.totalPages);
+    } catch {
+      toast.error("Failed to fetch dishes");
+    }
+  }, [
+    currentPage,
+    debouncedSearch,
+    selectedCategory,
+    selectedType,
+    selectedStatus,
+  ]);
 
   useEffect(() => {
     fetchCategories();
   }, [fetchCategories]);
 
-   useEffect(() => {
+  useEffect(() => {
     fetchDishes();
   }, [fetchDishes]);
 
   useEffect(() => {
-  setCurrentPage(1);
-}, [search, selectedCategory, selectedType, selectedStatus]);
+    setCurrentPage(1);
+  }, [search, selectedCategory, selectedType, selectedStatus]);
 
   useEffect(() => {
-  if (!newDish.image) return;
+    if (!newDish.image) return;
 
-  const objectUrl = URL.createObjectURL(newDish.image);
-  setPreviewImage(objectUrl);
+    const objectUrl = URL.createObjectURL(newDish.image);
+    setPreviewImage(objectUrl);
 
-  return () => URL.revokeObjectURL(objectUrl);
-}, [newDish.image]);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [newDish.image]);
 
-useEffect(() => {
-  if (!newDish.video) return;
+  useEffect(() => {
+    if (!newDish.video) return;
 
-  const objectUrl = URL.createObjectURL(newDish.video);
-  setPreviewVideo(objectUrl);
+    const objectUrl = URL.createObjectURL(newDish.video);
+    setPreviewVideo(objectUrl);
 
-  return () => URL.revokeObjectURL(objectUrl);
-}, [newDish.video]);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [newDish.video]);
 
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
 
-useEffect(() => {
-  const handler = setTimeout(() => {
-    setDebouncedSearch(search);
-  }, 300);
-
-  return () => {
-    clearTimeout(handler);
-  };
-}, [search]);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [search]);
   /* -------------------- UI -------------------- */
 
   return (
@@ -771,16 +775,16 @@ useEffect(() => {
             </tbody>
           </table>
           {dishes.length === 0 && (
-  <div
-    className="mt-10 text-center py-10 rounded-xl"
-    style={{
-      backgroundColor: colors.cardSoft,
-      color: colors.textMuted,
-    }}
-  >
-    No dishes found.
-  </div>
-)}
+            <div
+              className="mt-10 text-center py-10 rounded-xl"
+              style={{
+                backgroundColor: colors.cardSoft,
+                color: colors.textMuted,
+              }}
+            >
+              No dishes found.
+            </div>
+          )}
         </div>
 
         {totalPages > 1 && (
@@ -978,34 +982,34 @@ useEffect(() => {
                     </p>
 
                     <input
-  id="dishImageInput"
-  type="file"
-  accept="image/*"
-  onChange={(e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+                      id="dishImageInput"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
 
-    // 🔥 Size validation
-    if (file.size > 3 * 1024 * 1024) {
-      toast.error("Image must be under 3MB");
+                        // 🔥 Size validation
+                        if (file.size > 3 * 1024 * 1024) {
+                          toast.error("Image must be under 3MB");
 
-      // 🔥 Clear state
-      setNewDish((prev) => ({ ...prev, image: null }));
-      setPreviewImage(null);
+                          // 🔥 Clear state
+                          setNewDish((prev) => ({ ...prev, image: null }));
+                          setPreviewImage(null);
 
-      // 🔥 Reset input so same file can be reselected
-      e.target.value = "";
+                          // 🔥 Reset input so same file can be reselected
+                          e.target.value = "";
 
-      return;
-    }
+                          return;
+                        }
 
-    handleImageUpload(file);
+                        handleImageUpload(file);
 
-    // 🔥 Reset input for safety
-    e.target.value = "";
-  }}
-  className="hidden"
-/>
+                        // 🔥 Reset input for safety
+                        e.target.value = "";
+                      }}
+                      className="hidden"
+                    />
                   </div>
                 </div>
 
@@ -1040,51 +1044,56 @@ useEffect(() => {
                       id="dishVideoInput"
                       type="file"
                       accept="video/mp4,.glb,model/gltf-binary"
-                    onChange={(e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
 
-  if (file.size === 0) {
-    toast.error("File is empty");
-    e.target.value = "";
-    return;
-  }
+                        if (file.size === 0) {
+                          toast.error("File is empty");
+                          e.target.value = "";
+                          return;
+                        }
 
-  // Video → 5MB
-  if (file.type.startsWith("video/") && file.size > 5 * 1024 * 1024) {
-    toast.error("Video must be under 5MB");
-    e.target.value = "";
-    return;
-  }
+                        // Video → 5MB
+                        if (
+                          file.type.startsWith("video/") &&
+                          file.size > 5 * 1024 * 1024
+                        ) {
+                          toast.error("Video must be under 5MB");
+                          e.target.value = "";
+                          return;
+                        }
 
-  // GLB → 8MB
-  if (file.name.endsWith(".glb") && file.size > 40 * 1024 * 1024) {
-    toast.error("3D model must be under 8MB");
-    e.target.value = "";
-    return;
-  }
+                        // GLB → 8MB
+                        if (
+                          file.name.endsWith(".glb") &&
+                          file.size > 40 * 1024 * 1024
+                        ) {
+                          toast.error("3D model must be under 8MB");
+                          e.target.value = "";
+                          return;
+                        }
 
-  handleVideoUpload(file);
-  e.target.value = "";
-}}
+                        handleVideoUpload(file);
+                        e.target.value = "";
+                      }}
                       className="hidden"
                     />
                   </div>
                 </div>
 
-               {newDish.video && (
-  newDish.video.name.endsWith(".glb") ? (
-    <p className="text-sm text-gray-500">
-      3D Model Selected: {newDish.video.name}
-    </p>
-  ) : (
-    <video
-      src={previewVideo || ""}
-      controls
-     className="w-full h-32 sm:h-40 object-cover rounded-xl"
-    />
-  )
-)}
+                {newDish.video &&
+                  (newDish.video.name.endsWith(".glb") ? (
+                    <p className="text-sm text-gray-500">
+                      3D Model Selected: {newDish.video.name}
+                    </p>
+                  ) : (
+                    <video
+                      src={previewVideo || ""}
+                      controls
+                      className="w-full h-32 sm:h-40 object-cover rounded-xl"
+                    />
+                  ))}
 
                 <div className="flex justify-end gap-3 mt-4">
                   <button
@@ -1154,7 +1163,7 @@ useEffect(() => {
                 </p>
               )}
 
-             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6">
                 <button
                   onClick={() => setIsCategoryModalOpen(false)}
                   className="px-4 py-2 rounded-3xl border"
