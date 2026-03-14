@@ -213,31 +213,15 @@ const uploadGLB = async (file: File) => {
 
         let videoUrl = "";
 
-        if (newDish.video) {
-          const file = newDish.video;
-
-          const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
-          const fileName = `${Date.now()}-${safeName}`;
-
-          // const { error } = await supabase.storage
-          //   .from("models")
-          //   .upload(fileName, file);
-
-          const { error } = await supabase.storage
-            .from("models")
-            .upload(fileName, file, {
-              cacheControl: "3600",
-              upsert: true,
-            });
-
-          if (error) {
-            toast.error("3D model upload failed");
-            setIsSubmitting(false);
-            return;
-          }
-
-          videoUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;
-        }
+if (newDish.video) {
+  try {
+    videoUrl = await uploadGLB(newDish.video);
+  } catch {
+    toast.error("3D model upload failed");
+    setIsSubmitting(false);
+    return;
+  }
+}
 
         if (videoUrl) {
           formData.append("video", videoUrl);
@@ -268,33 +252,17 @@ const uploadGLB = async (file: File) => {
           formData.append("image", newDish.image);
         }
 
-        let videoUrl = "";
+       let videoUrl = "";
 
-        if (newDish.video) {
-          const file = newDish.video;
-
-          const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
-          const fileName = `${Date.now()}-${safeName}`;
-
-          // const { error } = await supabase.storage
-          //   .from("models")
-          //   .upload(fileName, file);
-
-          const { error } = await supabase.storage
-            .from("models")
-            .upload(fileName, file, {
-              cacheControl: "3600",
-              upsert: true,
-            });
-
-          if (error) {
-            toast.error("3D model upload failed");
-            setIsSubmitting(false);
-            return;
-          }
-
-          videoUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;
-        }
+if (newDish.video) {
+  try {
+    videoUrl = await uploadGLB(newDish.video);
+  } catch {
+    toast.error("3D model upload failed");
+    setIsSubmitting(false);
+    return;
+  }
+}
 
         if (videoUrl) {
           formData.append("video", videoUrl);
