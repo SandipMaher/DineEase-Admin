@@ -9,7 +9,6 @@ import { Button } from "../ui/components/Button";
 import axios from "axios";
 import { supabase } from "../common/supabase";
 
-
 type Category = {
   _id: string;
   name: string;
@@ -51,7 +50,7 @@ const MenuManagement: React.FC = () => {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [previewVideo, setPreviewVideo] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
-const [isUploadingModel, setIsUploadingModel] = useState(false);
+  const [isUploadingModel, setIsUploadingModel] = useState(false);
 
   const [dishes, setDishes] = useState<Dish[]>([]);
 
@@ -130,115 +129,112 @@ const [isUploadingModel, setIsUploadingModel] = useState(false);
   //   );
   // };
 
+  // const uploadGLB = async (file: File) => {
+  //   const fileName = `${Date.now()}-${file.name}`;
 
+  //   // const { data, error } = await supabase.storage
+  //   //   .from("models")
+  //   //   .upload(fileName, file);
 
-// const uploadGLB = async (file: File) => {
-//   const fileName = `${Date.now()}-${file.name}`;
+  //     const { data, error } = await supabase.storage
+  //   .from("models")
+  //   .upload(fileName, file, {
+  //     cacheControl: "3600",
+  //     upsert: true,
+  //   });
 
-//   // const { data, error } = await supabase.storage
-//   //   .from("models")
-//   //   .upload(fileName, file);
+  //   if (error) {
+  //     throw error;
+  //   }
 
-//     const { data, error } = await supabase.storage
-//   .from("models")
-//   .upload(fileName, file, {
-//     cacheControl: "3600",
-//     upsert: true,
-//   });
+  //   const { data: publicUrl } = supabase.storage
+  //     .from("models")
+  //     .getPublicUrl(fileName);
 
-//   if (error) {
-//     throw error;
-//   }
+  //   return publicUrl.publicUrl;
+  // };
 
-//   const { data: publicUrl } = supabase.storage
-//     .from("models")
-//     .getPublicUrl(fileName);
+  // const uploadGLB = async (file: File) => {
+  //   const fileName = `${Date.now()}-${file.name}`;
 
-//   return publicUrl.publicUrl;
-// };
+  //   setIsUploadingModel(true);
+  //   setUploadProgress(0);
 
-// const uploadGLB = async (file: File) => {
-//   const fileName = `${Date.now()}-${file.name}`;
+  //   await new Promise((resolve) => setTimeout(resolve, 50));
 
-//   setIsUploadingModel(true);
-//   setUploadProgress(0);
+  //   // simulate progress while uploading
+  //   let progress = 0;
+  //   const interval = setInterval(() => {
+  //     progress += 2;
+  //     if (progress < 95) {
+  //       setUploadProgress(progress);
+  //     }
+  //   }, 120);
 
-//   await new Promise((resolve) => setTimeout(resolve, 50));
+  //   const { data, error } = await supabase.storage
+  //     .from("models")
+  //     .upload(fileName, file, {
+  //       cacheControl: "3600",
+  //       upsert: true,
+  //     });
 
-//   // simulate progress while uploading
-//   let progress = 0;
-//   const interval = setInterval(() => {
-//     progress += 2;
-//     if (progress < 95) {
-//       setUploadProgress(progress);
-//     }
-//   }, 120);
+  //   clearInterval(interval);
 
-//   const { data, error } = await supabase.storage
-//     .from("models")
-//     .upload(fileName, file, {
-//       cacheControl: "3600",
-//       upsert: true,
-//     });
+  //   if (error) {
+  //     setIsUploadingModel(false);
+  //     throw error;
+  //   }
 
-//   clearInterval(interval);
+  //   setUploadProgress(100);
+  //   setIsUploadingModel(false);
 
-//   if (error) {
-//     setIsUploadingModel(false);
-//     throw error;
-//   }
+  //   const { data: publicUrl } = supabase.storage
+  //     .from("models")
+  //     .getPublicUrl(fileName);
 
-//   setUploadProgress(100);
-//   setIsUploadingModel(false);
+  //   return publicUrl.publicUrl;
+  // };
 
-//   const { data: publicUrl } = supabase.storage
-//     .from("models")
-//     .getPublicUrl(fileName);
+  const uploadGLB = async (file: File) => {
+    const fileName = `${Date.now()}-${file.name}`;
 
-//   return publicUrl.publicUrl;
-// };
+    setIsUploadingModel(true);
+    setUploadProgress(0);
 
-const uploadGLB = async (file: File) => {
-  const fileName = `${Date.now()}-${file.name}`;
+    const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+    const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-  setIsUploadingModel(true);
-  setUploadProgress(0);
+    const uploadUrl = `${SUPABASE_URL}/storage/v1/object/models/${fileName}`;
 
-  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-  const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    try {
+      await axios.put(uploadUrl, file, {
+        headers: {
+          "Content-Type": "model/gltf-binary",
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          "x-upsert": "true",
+        },
 
-  const uploadUrl = `${SUPABASE_URL}/storage/v1/object/models/${fileName}`;
+        onUploadProgress: (progressEvent) => {
+          if (!progressEvent.total) return;
 
-  try {
-    await axios.put(uploadUrl, file, {
-      headers: {
-        "Content-Type": "model/gltf-binary",
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        "x-upsert": "true"
-      },
+          const percent = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total,
+          );
 
-      onUploadProgress: (progressEvent) => {
-        if (!progressEvent.total) return;
+          setUploadProgress(percent);
+        },
+      });
 
-        const percent = Math.round(
-          (progressEvent.loaded * 100) / progressEvent.total
-        );
+      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;
 
-        setUploadProgress(percent);
-      }
-    });
-
-    const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;
-
-    return publicUrl;
-
-  } catch (error) {
-    console.error("Upload failed:", error);
-    throw error;
-  } finally {
-    setIsUploadingModel(false);
-  }
-};
+      return publicUrl;
+    } catch (error) {
+      console.error("Upload failed:", error);
+      throw error;
+    } finally {
+      setIsUploadingModel(false);
+    }
+  };
   const handleDeleteDish = async () => {
     if (!deleteDish) return;
 
@@ -297,15 +293,15 @@ const uploadGLB = async (file: File) => {
 
         let videoUrl = "";
 
-if (newDish.video) {
-  try {
-    videoUrl = await uploadGLB(newDish.video);
-  } catch {
-    toast.error("3D model upload failed");
-    setIsSubmitting(false);
-    return;
-  }
-}
+        if (newDish.video) {
+          try {
+            videoUrl = await uploadGLB(newDish.video);
+          } catch {
+            toast.error("3D model upload failed");
+            setIsSubmitting(false);
+            return;
+          }
+        }
 
         if (videoUrl) {
           formData.append("video", videoUrl);
@@ -336,17 +332,17 @@ if (newDish.video) {
           formData.append("image", newDish.image);
         }
 
-       let videoUrl = "";
+        let videoUrl = "";
 
-if (newDish.video) {
-  try {
-    videoUrl = await uploadGLB(newDish.video);
-  } catch {
-    toast.error("3D model upload failed");
-    setIsSubmitting(false);
-    return;
-  }
-}
+        if (newDish.video) {
+          try {
+            videoUrl = await uploadGLB(newDish.video);
+          } catch {
+            toast.error("3D model upload failed");
+            setIsSubmitting(false);
+            return;
+          }
+        }
 
         if (videoUrl) {
           formData.append("video", videoUrl);
@@ -385,6 +381,8 @@ if (newDish.video) {
   };
 
   const handleVideoUpload = (file: File) => {
+    setUploadProgress(0);
+    setIsUploadingModel(false);
     setNewDish((prev) => ({
       ...prev,
       video: file,
@@ -552,6 +550,13 @@ if (newDish.video) {
       clearTimeout(handler);
     };
   }, [search]);
+
+  useEffect(() => {
+    if (isModalOpen) {
+      setUploadProgress(0);
+      setIsUploadingModel(false);
+    }
+  }, [isModalOpen]);
 
   if (isLoading) return <MenuSkeleton />;
 
@@ -1334,29 +1339,30 @@ if (newDish.video) {
                       }}
                       className="hidden"
                     />
-                   
                   </div>
                 </div>
-                 {isUploadingModel && (
-  <div className="px-6 pb-4">
-    <p className="text-sm font-medium mb-2">
-      Uploading 3D Model... {uploadProgress}%
-    </p>
+                {isUploadingModel && (
+                  <div className="px-6 pb-4">
+                    <p className="text-sm font-medium mb-2">
+                      Uploading 3D Model... {uploadProgress}%
+                    </p>
 
-    <div className="w-full bg-gray-200 rounded-full h-3">
-      <div
-        className="bg-green-500 h-3 rounded-full transition-all duration-300"
-        style={{ width: `${uploadProgress}%` }}
-      ></div>
-    </div>
-  </div>
-)}
+                    <div className="w-full bg-gray-200 rounded-full h-3">
+                      <div
+                        className="bg-green-500 h-3 rounded-full transition-all duration-300"
+                        style={{ width: `${uploadProgress}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
 
-{uploadProgress === 100 && !isUploadingModel && (
-  <div className="px-6 pb-3 text-green-600 font-medium">
-    Upload complete ✅
-  </div>
-)}
+                {newDish.video &&
+                  uploadProgress === 100 &&
+                  !isUploadingModel && (
+                    <div className="px-6 pb-3 text-green-600 font-medium">
+                      Upload complete ✅
+                    </div>
+                  )}
               </div>
 
               {/* Footer Actions */}
@@ -1368,10 +1374,10 @@ if (newDish.video) {
                   variant="secondary"
                   // onClick={() => setIsModalOpen(false)}
                   onClick={() => {
-  setIsModalOpen(false);
-  setUploadProgress(0);
-  setIsUploadingModel(false);
-}}
+                    setIsModalOpen(false);
+                    setUploadProgress(0);
+                    setIsUploadingModel(false);
+                  }}
                   className="px-5 py-2 rounded-lg"
                   style={{
                     backgroundColor: colors.white,
