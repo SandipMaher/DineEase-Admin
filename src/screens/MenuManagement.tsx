@@ -157,47 +157,88 @@ const [isUploadingModel, setIsUploadingModel] = useState(false);
 //   return publicUrl.publicUrl;
 // };
 
+// const uploadGLB = async (file: File) => {
+//   const fileName = `${Date.now()}-${file.name}`;
+
+//   setIsUploadingModel(true);
+//   setUploadProgress(0);
+
+//   await new Promise((resolve) => setTimeout(resolve, 50));
+
+//   // simulate progress while uploading
+//   let progress = 0;
+//   const interval = setInterval(() => {
+//     progress += 2;
+//     if (progress < 95) {
+//       setUploadProgress(progress);
+//     }
+//   }, 120);
+
+//   const { data, error } = await supabase.storage
+//     .from("models")
+//     .upload(fileName, file, {
+//       cacheControl: "3600",
+//       upsert: true,
+//     });
+
+//   clearInterval(interval);
+
+//   if (error) {
+//     setIsUploadingModel(false);
+//     throw error;
+//   }
+
+//   setUploadProgress(100);
+//   setIsUploadingModel(false);
+
+//   const { data: publicUrl } = supabase.storage
+//     .from("models")
+//     .getPublicUrl(fileName);
+
+//   return publicUrl.publicUrl;
+// };
+
 const uploadGLB = async (file: File) => {
   const fileName = `${Date.now()}-${file.name}`;
 
   setIsUploadingModel(true);
   setUploadProgress(0);
 
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+  const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-  // simulate progress while uploading
-  let progress = 0;
-  const interval = setInterval(() => {
-    progress += 2;
-    if (progress < 95) {
-      setUploadProgress(progress);
-    }
-  }, 120);
+  const uploadUrl = `${SUPABASE_URL}/storage/v1/object/models/${fileName}`;
 
-  const { data, error } = await supabase.storage
-    .from("models")
-    .upload(fileName, file, {
-      cacheControl: "3600",
-      upsert: true,
+  try {
+    await axios.put(uploadUrl, file, {
+      headers: {
+        "Content-Type": "model/gltf-binary",
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "x-upsert": "true"
+      },
+
+      onUploadProgress: (progressEvent) => {
+        if (!progressEvent.total) return;
+
+        const percent = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total
+        );
+
+        setUploadProgress(percent);
+      }
     });
 
-  clearInterval(interval);
+    const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/models/${fileName}`;
 
-  if (error) {
-    setIsUploadingModel(false);
+    return publicUrl;
+
+  } catch (error) {
+    console.error("Upload failed:", error);
     throw error;
+  } finally {
+    setIsUploadingModel(false);
   }
-
-  setUploadProgress(100);
-  setIsUploadingModel(false);
-
-  const { data: publicUrl } = supabase.storage
-    .from("models")
-    .getPublicUrl(fileName);
-
-  return publicUrl.publicUrl;
 };
-
   const handleDeleteDish = async () => {
     if (!deleteDish) return;
 
