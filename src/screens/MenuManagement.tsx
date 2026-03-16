@@ -6,7 +6,7 @@ import { toast, ToastContainer } from "react-toastify";
 import { BASE_URL, FILE_BASE_URL } from "../common/API";
 import { MenuSkeleton } from "../ui/components/Skeleton";
 import { Button } from "../ui/components/Button";
-
+import axios from "axios";
 import { supabase } from "../common/supabase";
 
 
@@ -50,6 +50,8 @@ const MenuManagement: React.FC = () => {
   const [deleteDish, setDeleteDish] = useState<Dish | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [previewVideo, setPreviewVideo] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+const [isUploadingModel, setIsUploadingModel] = useState(false);
 
   const [dishes, setDishes] = useState<Dish[]>([]);
 
@@ -130,23 +132,62 @@ const MenuManagement: React.FC = () => {
 
 
 
+// const uploadGLB = async (file: File) => {
+//   const fileName = `${Date.now()}-${file.name}`;
+
+//   // const { data, error } = await supabase.storage
+//   //   .from("models")
+//   //   .upload(fileName, file);
+
+//     const { data, error } = await supabase.storage
+//   .from("models")
+//   .upload(fileName, file, {
+//     cacheControl: "3600",
+//     upsert: true,
+//   });
+
+//   if (error) {
+//     throw error;
+//   }
+
+//   const { data: publicUrl } = supabase.storage
+//     .from("models")
+//     .getPublicUrl(fileName);
+
+//   return publicUrl.publicUrl;
+// };
+
 const uploadGLB = async (file: File) => {
   const fileName = `${Date.now()}-${file.name}`;
 
-  // const { data, error } = await supabase.storage
-  //   .from("models")
-  //   .upload(fileName, file);
+  setIsUploadingModel(true);
+  setUploadProgress(0);
 
-    const { data, error } = await supabase.storage
-  .from("models")
-  .upload(fileName, file, {
-    cacheControl: "3600",
-    upsert: true,
-  });
+  // simulate progress while uploading
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += 5;
+    if (progress < 95) {
+      setUploadProgress(progress);
+    }
+  }, 300);
+
+  const { data, error } = await supabase.storage
+    .from("models")
+    .upload(fileName, file, {
+      cacheControl: "3600",
+      upsert: true,
+    });
+
+  clearInterval(interval);
 
   if (error) {
+    setIsUploadingModel(false);
     throw error;
   }
+
+  setUploadProgress(100);
+  setIsUploadingModel(false);
 
   const { data: publicUrl } = supabase.storage
     .from("models")
@@ -1250,8 +1291,29 @@ if (newDish.video) {
                       }}
                       className="hidden"
                     />
+                   
                   </div>
                 </div>
+                 {isUploadingModel && (
+  <div className="px-6 pb-4">
+    <p className="text-sm font-medium mb-2">
+      Uploading 3D Model... {uploadProgress}%
+    </p>
+
+    <div className="w-full bg-gray-200 rounded-full h-3">
+      <div
+        className="bg-green-500 h-3 rounded-full transition-all duration-300"
+        style={{ width: `${uploadProgress}%` }}
+      ></div>
+    </div>
+  </div>
+)}
+
+{uploadProgress === 100 && !isUploadingModel && (
+  <div className="px-6 pb-3 text-green-600 font-medium">
+    Upload complete ✅
+  </div>
+)}
               </div>
 
               {/* Footer Actions */}
@@ -1261,7 +1323,12 @@ if (newDish.video) {
               >
                 <Button
                   variant="secondary"
-                  onClick={() => setIsModalOpen(false)}
+                  // onClick={() => setIsModalOpen(false)}
+                  onClick={() => {
+  setIsModalOpen(false);
+  setUploadProgress(0);
+  setIsUploadingModel(false);
+}}
                   className="px-5 py-2 rounded-lg"
                   style={{
                     backgroundColor: colors.white,
@@ -1274,7 +1341,7 @@ if (newDish.video) {
                 <Button
                   variant="primary"
                   onClick={handleSaveDish}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isUploadingModel}
                   className="px-5 py-2 rounded-lg"
                 >
                   {isSubmitting ? (
