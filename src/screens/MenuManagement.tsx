@@ -51,6 +51,7 @@ const MenuManagement: React.FC = () => {
   const [previewVideo, setPreviewVideo] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploadingModel, setIsUploadingModel] = useState(false);
+  const [uploadFinished, setUploadFinished] = useState(false);
 
   const [dishes, setDishes] = useState<Dish[]>([]);
 
@@ -555,6 +556,7 @@ const MenuManagement: React.FC = () => {
     if (isModalOpen) {
       setUploadProgress(0);
       setIsUploadingModel(false);
+      setUploadFinished(false);
     }
   }, [isModalOpen]);
 
@@ -1356,13 +1358,11 @@ const MenuManagement: React.FC = () => {
                   </div>
                 )}
 
-                {newDish.video &&
-                  uploadProgress === 100 &&
-                  !isUploadingModel && (
-                    <div className="px-6 pb-3 text-green-600 font-medium">
-                      Upload complete ✅
-                    </div>
-                  )}
+                {uploadFinished && (
+                  <div className="px-6 pb-3 text-green-600 font-medium">
+                    Upload complete ✅
+                  </div>
+                )}
               </div>
 
               {/* Footer Actions */}
