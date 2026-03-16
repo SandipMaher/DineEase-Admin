@@ -8,7 +8,7 @@ import { FiTrash2, FiRefreshCw, FiPrinter, FiX } from "react-icons/fi";
 import ConfirmDialog from "../ui/components/ConfirmDialog";
 import { HistorySkeleton } from "../ui/components/Skeleton";
 import BillModal from "../ui/components/BillModal";
-import type { BillData } from "../ui/components/BillModal"; 
+import type { BillData } from "../ui/components/BillModal";
 import { Button } from "../ui/components/Button";
 
 type ApiTable = {
@@ -34,6 +34,9 @@ type Order = {
   paymentMode?: string;
   orderNumber?: string;
   source?: string;
+    gstRate?:     number;  
+  gstAmount?:   number;   
+  totalAmount?: number; 
 };
 
 type StatusFilter = "all" | "active" | "pending" | "paid" | "rejected";
@@ -217,11 +220,15 @@ export default function History() {
               }}
             />
 
-           <Button
+            <Button
               variant="secondary"
               onClick={() => setSelectedDate(null)}
               className="h-10 px-4 rounded-xl text-sm"
-              style={{ color: colors.textPrimary, backgroundColor: colors.white, border: `1px solid ${colors.border}` }}
+              style={{
+                color: colors.textPrimary,
+                backgroundColor: colors.white,
+                border: `1px solid ${colors.border}`,
+              }}
             >
               All Orders
             </Button>
@@ -415,6 +422,9 @@ export default function History() {
                                 items: o.items,
                                 createdAt: o.createdAt,
                                 paidAt: o.createdAt,
+                                gstRate: (o as any).gstRate, 
+                                gstAmount: (o as any).gstAmount, 
+                                totalAmount: (o as any).totalAmount,
                               };
                               setBillData(bill);
                               setIsBillModalOpen(true);
@@ -581,7 +591,7 @@ export default function History() {
 
               {/* Close Button */}
               <div className="px-6 py-4">
-<Button
+                <Button
                   variant="primary"
                   onClick={() => setSelectedOrder(null)}
                   className="w-full h-11 rounded-xl text-sm"

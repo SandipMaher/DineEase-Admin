@@ -23,7 +23,6 @@ import BillModal from "../ui/components/BillModal";
 import type { BillData } from "../ui/components/BillModal";
 import { Button } from "../ui/components/Button";
 
-
 type ApiTable = {
   _id: string;
   tableNumber: string;
@@ -45,6 +44,9 @@ type Order = {
   customerName?: string;
   customerPhone?: string;
   paymentMode?: string;
+  gstRate?: number;
+  gstAmount?: number;
+  totalAmount?: number;
 };
 
 type StatusFilter = "all" | "active" | "pending" | "paid" | "rejected";
@@ -266,6 +268,9 @@ export default function OrderManagement() {
         items: checkoutOrder.items,
         createdAt: checkoutOrder.createdAt,
         paidAt: new Date().toISOString(),
+        gstRate: checkoutOrder.gstRate,
+        gstAmount: checkoutOrder.gstAmount,
+        totalAmount: checkoutOrder.totalAmount,
       };
 
       // Close checkout modals
@@ -436,11 +441,13 @@ export default function OrderManagement() {
   }, [orders, tablesMap, search, statusFilter, selectedDate]);
 
   // Calculate order total
-  const calculateOrderTotal = (order: Order) => {
-    return order.items.reduce(
+  const calculateOrderTotal = (order: Order): number => {
+    if (order.totalAmount) return order.totalAmount;
+    const subtotal = order.items.reduce(
       (sum, item) => sum + (item.price || 0) * item.qty,
       0,
     );
+    return subtotal + Math.round(subtotal * 0.05);
   };
 
   if (loading) return <OrdersSkeleton />;
@@ -843,6 +850,9 @@ export default function OrderManagement() {
                                     items: o.items,
                                     createdAt: o.createdAt,
                                     paidAt: o.createdAt,
+                                    gstRate: o.gstRate, 
+                                    gstAmount: o.gstAmount, 
+                                    totalAmount: o.totalAmount,
                                   };
                                   setBillData(bill);
                                   setIsBillModalOpen(true);
@@ -923,7 +933,7 @@ export default function OrderManagement() {
                 ))}
               </div>
 
-         <Button
+              <Button
                 variant="primary"
                 onClick={() => setSelectedOrder(null)}
                 className="mt-4 w-full h-10"

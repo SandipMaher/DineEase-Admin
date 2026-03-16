@@ -21,6 +21,9 @@ export type BillData = {
   }[];
   createdAt: string;
   paidAt: string;
+    gstRate?:     number;   
+  gstAmount?:   number;   
+  totalAmount?: number;
 };
 
 type BillModalProps = {
@@ -29,12 +32,10 @@ type BillModalProps = {
 };
 
 export default function BillModal({ billData, onClose }: BillModalProps) {
-  const subtotal = billData.items.reduce(
-    (sum, item) => sum + (item.price || 0) * item.qty,
-    0
-  );
-  const tax = Math.round(subtotal * 0.05);
-  const total = subtotal + tax;
+const subtotal = billData.items.reduce((sum, item) => sum + (item.price || 0) * item.qty, 0);
+const tax      = billData.gstAmount  ?? Math.round(subtotal * 0.05);
+const total    = billData.totalAmount ?? (subtotal + tax);
+
 
   // ✅ Proper bill number: use orderNumber if available, else last 6 of orderId
   const billNumber = billData.orderNumber

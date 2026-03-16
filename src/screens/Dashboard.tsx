@@ -35,6 +35,9 @@ interface Order {
   rejectReason?: string;
   createdAt: string;
   updatedAt: string;
+    gstRate?:     number;  
+  gstAmount?:   number;   
+  totalAmount?: number;   
 }
 
 // ── Date range helpers ────────────────────────────────────────────────────────
@@ -72,8 +75,11 @@ const filterByPeriod = (orders: Order[], period: Period): Order[] => {
 };
 
 // ── Revenue calculator ────────────────────────────────────────────────────────
-const getOrderRevenue = (order: Order): number =>
-  order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+const getOrderRevenue = (order: Order): number => {
+  if (order.totalAmount) return order.totalAmount;
+  const subtotal = order.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  return subtotal + Math.round(subtotal * 0.05);
+}
 
 // ── Build sales chart data ────────────────────────────────────────────────────
 const buildSalesData = (orders: Order[], period: Period): SalesDataPoint[] => {
@@ -298,6 +304,8 @@ export default function Dashboard() {
     .slice(-7)
     .map((d) => ({ value: d.value }));
 
+
+//==========================UI====================================
   return (
     <>
       <style>{`
@@ -333,7 +341,7 @@ export default function Dashboard() {
             zIndex: 20,
             boxShadow: "0 1px 4px rgba(0,0,0,0.05)",
           }}
-        >
+          >
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div
               style={{
