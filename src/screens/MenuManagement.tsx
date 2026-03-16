@@ -163,14 +163,16 @@ const uploadGLB = async (file: File) => {
   setIsUploadingModel(true);
   setUploadProgress(0);
 
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
   // simulate progress while uploading
   let progress = 0;
   const interval = setInterval(() => {
-    progress += 5;
+    progress += 2;
     if (progress < 95) {
       setUploadProgress(progress);
     }
-  }, 300);
+  }, 120);
 
   const { data, error } = await supabase.storage
     .from("models")
