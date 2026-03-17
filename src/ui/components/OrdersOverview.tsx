@@ -47,7 +47,7 @@ export interface OrdersSummary {
 }
 
 interface OrdersOverviewProps {
-  summary: OrdersSummary;
+  summaryMap: Record<string, OrdersSummary>;
   chartDataMap: Record<string, OrdersDataPoint[]>;
 }
 
@@ -57,10 +57,11 @@ const filterKey = (l: string) =>
   : l === "This Month" ? "month"
   : "year";
 
-export const OrdersOverview = ({ summary, chartDataMap }: OrdersOverviewProps) => {
+export const OrdersOverview = ({ summaryMap, chartDataMap }: OrdersOverviewProps) => {
   const [filter, setFilter] = useState("Today");
-  const fk   = filterKey(filter);
-  const data = (chartDataMap[fk] ?? []).slice(0, 12);
+  const fk      = filterKey(filter);
+  const data    = (chartDataMap[fk] ?? []).slice(0, 12);
+  const summary = summaryMap[fk] ?? { completed: 0, cancelled: 0, rejected: 0, due: 0 };
 
   return (
     <div style={{
