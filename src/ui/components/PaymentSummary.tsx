@@ -20,11 +20,13 @@ export interface PaymentMethod {
 }
 
 interface PaymentSummaryProps {
-  methods: PaymentMethod[];
+  methodsMap: Record<string, PaymentMethod[]>;
 }
 
-export const PaymentSummary = ({ methods }: PaymentSummaryProps) => {
+export const PaymentSummary = ({ methodsMap  }: PaymentSummaryProps) => {
   const [filter, setFilter] = useState("Today");
+  const fk      = filter === "Today" ? "today" : filter === "This Week" ? "week" : filter === "This Month" ? "month" : "year";
+  const methods = methodsMap[fk] ?? [];
 
   return (
     <div style={{

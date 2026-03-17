@@ -35,9 +35,9 @@ interface Order {
   rejectReason?: string;
   createdAt: string;
   updatedAt: string;
-    gstRate?:     number;  
-  gstAmount?:   number;   
-  totalAmount?: number;   
+  gstRate?: number;
+  gstAmount?: number;
+  totalAmount?: number;
 }
 
 // ── Date range helpers ────────────────────────────────────────────────────────
@@ -79,7 +79,7 @@ const getOrderRevenue = (order: Order): number => {
   if (order.totalAmount) return order.totalAmount;
   const subtotal = order.items.reduce((sum, i) => sum + i.price * i.qty, 0);
   return subtotal + Math.round(subtotal * 0.05);
-}
+};
 
 // ── Build sales chart data ────────────────────────────────────────────────────
 const buildSalesData = (orders: Order[], period: Period): SalesDataPoint[] => {
@@ -250,62 +250,67 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchOrders();
-    const interval = setInterval(fetchOrders, 60_000); // auto-refresh every 60s
-    return () => clearInterval(interval);
   }, [fetchOrders]);
 
-  // ── Derived: today's KPI values ───────────────────────────────────────────
-  const todayOrders = filterByPeriod(allOrders, "today");
-  const todayRevenue = todayOrders
-    .filter((o) => o.status === "paid")
-    .reduce((s, o) => s + getOrderRevenue(o), 0);
-  const todayDineIn = todayOrders.filter((o) => o.source === "counter");
-  const todayDineInRev = todayDineIn
-    .filter((o) => o.status === "paid")
-    .reduce((s, o) => s + getOrderRevenue(o), 0);
-
-  // ── Derived: chart data maps for all periods ──────────────────────────────
+ // ── All periods ───────────────────────────────────────────────────────────
   const periods: Period[] = ["today", "week", "month", "year"];
-
-  const dineInDataMap: Record<string, SalesDataPoint[]> = {};
-  const qrDataMap: Record<string, SalesDataPoint[]> = {};
+ 
+  // ── Today's orders (for payment summary + orders overview) ───────────────
+  const todayOrders = filterByPeriod(allOrders, "today");
+ 
+  // ── KPI card data maps (INSIDE component so allOrders is available) ───────
+  const earningsRevenueMap: Record<string, number> = {};
+  const earningsCountMap: Record<string, number>   = {};
+  const dineInRevenueMap: Record<string, number>   = {};
+  const dineInCountMap: Record<string, number>     = {};
+ 
+  periods.forEach((p) => {
+    const po       = filterByPeriod(allOrders, p);
+    const paid     = po.filter((o) => o.status === "paid");
+ 
+    earningsRevenueMap[p] = paid.reduce((s, o) => s + getOrderRevenue(o), 0);
+    earningsCountMap[p]   = po.length;
+ 
+    const dineInPaid      = paid.filter((o) => o.source === "counter");
+    dineInRevenueMap[p]   = dineInPaid.reduce((s, o) => s + getOrderRevenue(o), 0);
+    dineInCountMap[p]     = po.filter((o) => o.source === "counter").length;
+  });
+ 
+  // ── Chart data maps for all periods ──────────────────────────────────────
+  const dineInDataMap: Record<string, SalesDataPoint[]>   = {};
+  const qrDataMap: Record<string, SalesDataPoint[]>       = {};
   const ordersChartMap: Record<string, OrdersDataPoint[]> = {};
-
+ 
   periods.forEach((p) => {
     const periodOrders = filterByPeriod(allOrders, p);
-    dineInDataMap[p] = buildSalesData(
-      periodOrders.filter((o) => o.source === "counter" && o.status === "paid"),
-      p,
-    );
-    qrDataMap[p] = buildSalesData(
-      periodOrders.filter((o) => o.source === "qr" && o.status === "paid"),
-      p,
-    );
+    dineInDataMap[p]  = buildSalesData(periodOrders.filter((o) => o.source === "counter" && o.status === "paid"), p);
+    qrDataMap[p]      = buildSalesData(periodOrders.filter((o) => o.source === "qr"      && o.status === "paid"), p);
     ordersChartMap[p] = buildOrdersData(periodOrders, p);
   });
+ 
+// ── Payment summary map (all periods) ────────────────────────────────────
+const paymentMethodsMap: Record<string, PaymentMethod[]> = {};
+periods.forEach((p) => {
+  const po = filterByPeriod(allOrders, p);
+  const methods = buildPaymentMethods(po);
+  paymentMethodsMap[p] = methods.length > 0
+    ? methods
+    : [{ label: "No payments", amount: 0, color: colors.textLabel }];
+});
 
-  // ── Derived: payment summary & orders overview (today) ───────────────────
-  const paymentMethods = buildPaymentMethods(todayOrders);
-
-  const ordersSummary: OrdersSummary = {
-    completed: todayOrders.filter((o) => o.status === "paid").length,
-    cancelled: todayOrders.filter((o) => o.status === "cancelled").length,
-    rejected: todayOrders.filter((o) => o.status === "rejected").length,
-    due: todayOrders.filter(
-      (o) => o.status === "active" || o.status === "pending",
-    ).length,
+// ── Orders summary map (all periods) ─────────────────────────────────────
+const ordersSummaryMap: Record<string, OrdersSummary> = {};
+periods.forEach((p) => {
+  const po = filterByPeriod(allOrders, p);
+  ordersSummaryMap[p] = {
+    completed: po.filter((o) => o.status === "paid").length,
+    cancelled: po.filter((o) => o.status === "cancelled").length,
+    rejected:  po.filter((o) => o.status === "rejected").length,
+    due:       po.filter((o) => o.status === "active" || o.status === "pending").length,
   };
+});
 
-  // ── Spark data (last 7 hourly points for KPI cards) ──────────────────────
-  const earningsSparkData = buildSalesData(todayOrders, "today")
-    .slice(-7)
-    .map((d) => ({ value: d.value }));
-  const dineInSparkData = buildSalesData(todayDineIn, "today")
-    .slice(-7)
-    .map((d) => ({ value: d.value }));
-
-
-//==========================UI====================================
+  //==========================UI====================================
   return (
     <>
       <style>{`
@@ -341,7 +346,7 @@ export default function Dashboard() {
             zIndex: 20,
             boxShadow: "0 1px 4px rgba(0,0,0,0.05)",
           }}
-          >
+        >
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div
               style={{
@@ -390,7 +395,7 @@ export default function Dashboard() {
                 borderRadius: 20,
               }}
             >
-               {todayStr()}
+              {todayStr()}
             </span>
             <span
               style={{
@@ -437,9 +442,11 @@ export default function Dashboard() {
               }}
             >
               <span>⚠️ {error}</span>
-              <Button variant="danger" 
-              onClick={fetchOrders} 
-              className="text-xs px-3 py-1.5 rounded-lg">
+              <Button
+                variant="danger"
+                onClick={fetchOrders}
+                className="text-xs px-3 py-1.5 rounded-lg"
+              >
                 Retry
               </Button>
             </div>
@@ -447,7 +454,7 @@ export default function Dashboard() {
 
           {/* ── Skeleton while loading ── */}
           {loading ? (
-            <div  className="flex flex-col gap-6">
+            <div className="flex flex-col gap-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div style={{ flex: 1 }}>
                   <Skeleton h={180} />
@@ -464,9 +471,7 @@ export default function Dashboard() {
                   <Skeleton h={320} />
                 </div>
               </div>
-              <div
-className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5"
-              >
+              <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5">
                 <Skeleton h={280} />
                 <Skeleton h={280} />
               </div>
@@ -481,11 +486,10 @@ className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5"
                     iconBg={`${colors.primary}18`}
                     accentColor={colors.primary}
                     title="Overall Earnings"
-                    revenue={todayRevenue}
-                    orderCount={todayOrders.length}
+                    revenueMap={earningsRevenueMap}
+                    orderCountMap={earningsCountMap}
                     orderLabel="Total Orders"
-                    todayDelta={todayRevenue}
-                    sparkData={earningsSparkData}
+todayDelta={earningsRevenueMap["today"] ?? 0}
                   />
                 </div>
                 <div className="fa1">
@@ -494,18 +498,16 @@ className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5"
                     iconBg={`${colors.danger}15`}
                     accentColor={colors.danger}
                     title="Dine-In Orders"
-                    revenue={todayDineInRev}
-                    orderCount={todayDineIn.length}
+                    revenueMap={dineInRevenueMap}
+                    orderCountMap={dineInCountMap}
                     orderLabel="Dine-In Orders"
-                    todayDelta={todayDineInRev}
-                    sparkData={dineInSparkData}
-                  />
+todayDelta={dineInRevenueMap["today"] ?? 0}                  />
                 </div>
               </div>
 
               {/* Row 2 — Sales Bar Charts */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
-                <div className="fa2" >
+                <div className="fa2">
                   <SalesBarChart
                     title="Dine-In Sales"
                     barColor="#F9A8A8"
@@ -513,7 +515,7 @@ className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5"
                     dataMap={dineInDataMap}
                   />
                 </div>
-                <div className="fa3" >
+                <div className="fa3">
                   <SalesBarChart
                     title="QR Sales"
                     barColor="#FCD34D"
@@ -526,25 +528,13 @@ className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5"
               {/* Row 3 — Payment Summary + Orders Overview */}
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5">
                 <div className="fa4">
-                  <PaymentSummary
-                    methods={
-                      paymentMethods.length > 0
-                        ? paymentMethods
-                        : [
-                            {
-                              label: "No payments today",
-                              amount: 0,
-                              color: colors.textLabel,
-                            },
-                          ]
-                    }
-                  />
+<PaymentSummary methodsMap={paymentMethodsMap} />
                 </div>
                 <div className="fa5">
-                  <OrdersOverview
-                    summary={ordersSummary}
-                    chartDataMap={ordersChartMap}
-                  />
+<OrdersOverview
+  summaryMap={ordersSummaryMap}
+  chartDataMap={ordersChartMap}
+/>
                 </div>
               </div>
             </>

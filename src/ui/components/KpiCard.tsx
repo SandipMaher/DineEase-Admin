@@ -14,24 +14,31 @@ const todayStr = () => {
   return `${d.getDate().toString().padStart(2, "0")} Mar ${d.getFullYear()}`;
 };
 
+const filterKey = (l: string) =>
+  l === "Today" ? "today"
+  : l === "This Week" ? "week"
+  : l === "This Month" ? "month"
+  : "year";
+
 interface KpiCardProps {
   icon: string;
   iconBg: string;
   accentColor: string;
   title: string;
-  revenue: number;       // pass actual value from API
-  orderCount: number;    // pass actual value from API
+  revenueMap: Record<string, number>;    // { today, week, month, year }
+  orderCountMap: Record<string, number>; // { today, week, month, year }
   orderLabel: string;
   todayDelta: number;
-  sparkData: { value: number }[];  // last 7 data points for sparkline
 }
 
 export const KpiCard = ({
   icon, iconBg, accentColor, title,
-  revenue, orderCount, orderLabel, todayDelta, sparkData,
+  revenueMap, orderCountMap, orderLabel, todayDelta,
 }: KpiCardProps) => {
   const [filter, setFilter] = useState("Today");
-  const gradId = `sg_${title.replace(/\s/g, "")}`;
+  const fk      = filterKey(filter);
+  const revenue = revenueMap[fk]    ?? 0;
+  const count   = orderCountMap[fk] ?? 0;
 
   return (
     <div style={{
@@ -65,29 +72,11 @@ export const KpiCard = ({
         {fmtRev(revenue)}
       </div>
 
-      {/* Sparkline */}
-      {/* <div style={{ margin: "10px 0 14px" }}>
-        <ResponsiveContainer width="100%" height={54}>
-          <AreaChart data={sparkData} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
-            <defs>
-              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%"   stopColor={accentColor} stopOpacity={0.18} />
-                <stop offset="100%" stopColor={accentColor} stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <Area
-              type="monotone" dataKey="value"
-              stroke={accentColor} strokeWidth={2}
-              fill={`url(#${gradId})`} dot={false}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div> */}
-
       {/* Footer */}
       <div style={{
         display: "flex", alignItems: "center", justifyContent: "space-between",
         paddingTop: 12, borderTop: `1px solid ${colors.border}`,
+        marginTop: "auto",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{
@@ -96,7 +85,7 @@ export const KpiCard = ({
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 12, fontWeight: 700, color: accentColor,
           }}>
-            {fmtNum(orderCount)}
+            {fmtNum(count)}
           </div>
           <span style={{ color: colors.textMuted, fontSize: 13 }}>{orderLabel}</span>
         </div>
