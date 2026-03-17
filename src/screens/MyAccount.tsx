@@ -10,6 +10,7 @@ import {
   FiAlertCircle, FiHome, FiCamera,
 } from "react-icons/fi";
 import { Button } from "../ui/components/Button";
+import axios from "axios";
 
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -108,7 +109,7 @@ export default function MyAccount() {
           logo: d.logo || "",
         });
         // If there's a logo stored, show it
-        if (d.logo) setLogoPreview(`${FILE_BASE_URL}${d.logo}`);
+        if (d.logo) setLogoPreview(d.logo);
       } catch {
         toast.error("Failed to load profile");
       } finally {
@@ -118,6 +119,31 @@ export default function MyAccount() {
     fetchProfile();
   }, []);
 
+
+  const uploadLogoToSupabase = async (file: File) => {
+  const fileName = `${Date.now()}-${file.name}`;
+
+  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+  const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+  const uploadUrl = `${SUPABASE_URL}/storage/v1/object/logos/${fileName}`;
+
+  try {
+    await axios.put(uploadUrl, file, {
+      headers: {
+        "Content-Type": file.type,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        apikey: SUPABASE_ANON_KEY,
+        "x-upsert": "true",
+      },
+    });
+
+    return `${SUPABASE_URL}/storage/v1/object/public/logos/${fileName}`;
+  } catch (err) {
+    console.error("Logo upload failed:", err);
+    throw err;
+  }
+};
   // ── Logo file picker ────────────────────────────────────────────────────────
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -148,9 +174,21 @@ export default function MyAccount() {
     formData.append("phone",      profile.phone);
     formData.append("city",       profile.city);
     formData.append("address",    profile.address);
-    if (logoFile) {
-      formData.append("logo", logoFile);
-    }
+    let logoUrl = "";
+
+if (logoFile) {
+  try {
+    logoUrl = await uploadLogoToSupabase(logoFile);
+  } catch {
+    toast.error("Logo upload failed");
+    setSaving(false);
+    return;
+  }
+}
+
+if (logoUrl) {
+  formData.append("logo", logoUrl);
+}
 
     // ✅ Pass config with correct header to override axios defaults
     const res: any = await API("PUT", URL_PATH.UpdateAdminProfile, formData, {
@@ -159,7 +197,7 @@ export default function MyAccount() {
 
     if (res.admin?.logo) {
       setProfile((p) => ({ ...p, logo: res.admin.logo }));
-      setLogoPreview(`${FILE_BASE_URL}${res.admin.logo}`);
+      setLogoPreview(res.admin.logo);
     }
     setLogoFile(null);
     toast.success("Profile updated successfully");
