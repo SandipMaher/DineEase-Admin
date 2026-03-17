@@ -196,29 +196,31 @@ const MenuManagement: React.FC = () => {
   //   return publicUrl.publicUrl;
   // };
 
+
   const uploadImageToSupabase = async (file: File) => {
-    const fileName = `${Date.now()}-${file.name}`;
+  const fileName = `${Date.now()}-${file.name}`;
 
-    const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-    const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+  const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-    const uploadUrl = `${SUPABASE_URL}/storage/v1/object/images/${fileName}`;
+  const uploadUrl = `${SUPABASE_URL}/storage/v1/object/images/${fileName}`;
 
-    try {
-      await axios.put(uploadUrl, file, {
-        headers: {
-          "Content-Type": file.type,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          "x-upsert": "true",
-        },
-      });
+  try {
+    await axios.put(uploadUrl, file, {
+      headers: {
+        "Content-Type": file.type,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        apikey: SUPABASE_ANON_KEY,
+        "x-upsert": "true",
+      },
+    });
 
-      return `${SUPABASE_URL}/storage/v1/object/public/images/${fileName}`;
-    } catch (err) {
-      console.error("Image upload failed:", err);
-      throw err;
-    }
-  };
+    return `${SUPABASE_URL}/storage/v1/object/public/images/${fileName}`;
+  } catch (err) {
+    console.error("Image upload failed:", err);
+    throw err;
+  }
+};
 
   const uploadGLB = async (file: File) => {
     const fileName = `${Date.now()}-${file.name}`;
