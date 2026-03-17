@@ -196,6 +196,30 @@ const MenuManagement: React.FC = () => {
   //   return publicUrl.publicUrl;
   // };
 
+  const uploadImageToSupabase = async (file: File) => {
+    const fileName = `${Date.now()}-${file.name}`;
+
+    const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+    const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+    const uploadUrl = `${SUPABASE_URL}/storage/v1/object/images/${fileName}`;
+
+    try {
+      await axios.put(uploadUrl, file, {
+        headers: {
+          "Content-Type": file.type,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          "x-upsert": "true",
+        },
+      });
+
+      return `${SUPABASE_URL}/storage/v1/object/public/images/${fileName}`;
+    } catch (err) {
+      console.error("Image upload failed:", err);
+      throw err;
+    }
+  };
+
   const uploadGLB = async (file: File) => {
     const fileName = `${Date.now()}-${file.name}`;
 
@@ -288,8 +312,20 @@ const MenuManagement: React.FC = () => {
         formData.append("categoryId", newDish.categoryId);
         formData.append("isVeg", String(newDish.isVeg));
 
-        if (newDish.image instanceof File) {
-          formData.append("image", newDish.image);
+        let imageUrl = "";
+
+        if (newDish.image) {
+          try {
+            imageUrl = await uploadImageToSupabase(newDish.image);
+          } catch {
+            toast.error("Image upload failed");
+            setIsSubmitting(false);
+            return;
+          }
+        }
+
+        if (imageUrl) {
+          formData.append("image", imageUrl);
         }
 
         let videoUrl = "";
@@ -329,8 +365,20 @@ const MenuManagement: React.FC = () => {
         formData.append("categoryId", newDish.categoryId);
         formData.append("isVeg", String(newDish.isVeg));
 
+        let imageUrl = "";
+
         if (newDish.image) {
-          formData.append("image", newDish.image);
+          try {
+            imageUrl = await uploadImageToSupabase(newDish.image);
+          } catch {
+            toast.error("Image upload failed");
+            setIsSubmitting(false);
+            return;
+          }
+        }
+
+        if (imageUrl) {
+          formData.append("image", imageUrl);
         }
 
         let videoUrl = "";
@@ -770,11 +818,7 @@ const MenuManagement: React.FC = () => {
                     {/* IMAGE */}
                     <td className="p-4">
                       <img
-                        src={
-                          dish.image
-                            ? `${FILE_BASE_URL}${dish.image}`
-                            : defaultImage
-                        }
+                        src={dish.image || defaultImage}
                         alt={dish.name}
                         className="w-12 h-12 rounded-full object-cover border border-gray-300 shadow-sm"
                         loading="lazy"
