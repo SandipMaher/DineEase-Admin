@@ -100,7 +100,7 @@ const res: any = await API("GET", URL_PATH.GetAdminProfile, undefined, {
     // { label: "My Login Details", icon: <FiKey size={15} />, onClick: () => nav("/admin/login-details") },
   ];
 
-const logoUrl = logo ? `${FILE_BASE_URL}${logo}` : "";
+const logoUrl = logo || "";
 
 const LogoAvatar = ({ size }: { size: "sm" | "md" | "lg" }) => {
     const sizeClass = size === "sm" ? "h-8 w-8" : size === "md" ? "h-10 w-10" : "h-12 w-12";
