@@ -196,31 +196,30 @@ const MenuManagement: React.FC = () => {
   //   return publicUrl.publicUrl;
   // };
 
-
   const uploadImageToSupabase = async (file: File) => {
-  const fileName = `${Date.now()}-${file.name}`;
+    const fileName = `${Date.now()}-${file.name}`;
 
-  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-  const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+    const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-  const uploadUrl = `${SUPABASE_URL}/storage/v1/object/images/${fileName}`;
+    const uploadUrl = `${SUPABASE_URL}/storage/v1/object/images/${fileName}`;
 
-  try {
-    await axios.put(uploadUrl, file, {
-      headers: {
-        "Content-Type": file.type,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        apikey: SUPABASE_ANON_KEY,
-        "x-upsert": "true",
-      },
-    });
+    try {
+      await axios.put(uploadUrl, file, {
+        headers: {
+          "Content-Type": file.type,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          apikey: SUPABASE_ANON_KEY,
+          "x-upsert": "true",
+        },
+      });
 
-    return `${SUPABASE_URL}/storage/v1/object/public/images/${fileName}`;
-  } catch (err) {
-    console.error("Image upload failed:", err);
-    throw err;
-  }
-};
+      return `${SUPABASE_URL}/storage/v1/object/public/images/${fileName}`;
+    } catch (err) {
+      console.error("Image upload failed:", err);
+      throw err;
+    }
+  };
 
   const uploadGLB = async (file: File) => {
     const fileName = `${Date.now()}-${file.name}`;
@@ -291,6 +290,8 @@ const MenuManagement: React.FC = () => {
   });
 
   const handleSaveDish = async () => {
+     if (isSubmitting || isUploadingModel) return;
+
     if (
       !newDish.name ||
       !newDish.price ||
@@ -1003,7 +1004,12 @@ const MenuManagement: React.FC = () => {
 
         {isModalOpen && (
           <div className="fixed inset-0 bg-black/50 flex justify-center items-start sm:items-center z-50 overflow-y-auto p-4">
-            <div
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                  handleSaveDish();
+                
+              }}
               className="w-full max-w-2xl rounded-3xl overflow-hidden my-4 max-h-[90vh] flex flex-col"
               style={{
                 backgroundColor: colors.card,
@@ -1023,6 +1029,7 @@ const MenuManagement: React.FC = () => {
                   {editingDishId ? "Update Dish" : "Add New Dish"}
                 </h2>
                 <button
+                type="button" 
                   onClick={() => setIsModalOpen(false)}
                   className="p-1 rounded-full hover:bg-gray-100 transition-colors"
                 >
@@ -1417,6 +1424,7 @@ const MenuManagement: React.FC = () => {
                 style={{ borderColor: colors.neutral[200] }}
               >
                 <Button
+                  type="button"
                   variant="secondary"
                   // onClick={() => setIsModalOpen(false)}
                   onClick={() => {
@@ -1433,9 +1441,10 @@ const MenuManagement: React.FC = () => {
                 >
                   Cancel
                 </Button>
+
                 <Button
+                  type="submit"
                   variant="primary"
-                  onClick={handleSaveDish}
                   disabled={isSubmitting || isUploadingModel}
                   className="px-5 py-2 rounded-lg"
                 >
@@ -1466,13 +1475,17 @@ const MenuManagement: React.FC = () => {
                   )}
                 </Button>
               </div>
-            </div>
+            </form>
           </div>
         )}
 
         {isCategoryModalOpen && (
           <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
-            <div
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleAddCategory();
+              }}
               className="w-full max-w-md mx-4 sm:mx-auto rounded-xl p-6"
               style={{
                 backgroundColor: colors.card,
@@ -1507,6 +1520,7 @@ const MenuManagement: React.FC = () => {
 
               <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6">
                 <Button
+                 type="button"
                   variant="secondary"
                   onClick={() => setIsCategoryModalOpen(false)}
                   className="px-4 py-2 rounded-3xl"
@@ -1520,20 +1534,24 @@ const MenuManagement: React.FC = () => {
                 </Button>
 
                 <Button
+                  type="submit"
                   variant="primary"
-                  onClick={handleAddCategory}
                   className="px-4 py-2 rounded-3xl"
                 >
                   Save Category
                 </Button>
               </div>
-            </div>
+            </form>
           </div>
         )}
 
         {deleteDish && (
           <div className="fixed inset-0 bg-black/30 flex  justify-center items-center z-50">
-            <div
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleDeleteDish();
+              }}
               className="w-full max-w-sm mx-4 rounded-3xl p-6"
               style={{
                 backgroundColor: colors.card,
@@ -1557,6 +1575,7 @@ const MenuManagement: React.FC = () => {
 
               <div className="flex justify-between items-center mt-4">
                 <Button
+                  type="button"
                   variant="secondary"
                   onClick={() => setDeleteDish(null)}
                   className="px-5 py-2 rounded-3xl"
@@ -1570,20 +1589,24 @@ const MenuManagement: React.FC = () => {
                 </Button>
 
                 <Button
+                  type="submit"
                   variant="danger"
-                  onClick={handleDeleteDish}
                   className="px-5 py-2 rounded-3xl"
                 >
                   Delete
                 </Button>
               </div>
-            </div>
+            </form>
           </div>
         )}
 
         {deleteId && (
           <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
-            <div
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleDeleteCategory();
+              }}
               className="w-full max-w-sm mx-4 rounded-3xl p-6"
               style={{
                 backgroundColor: colors.card,
@@ -1603,6 +1626,7 @@ const MenuManagement: React.FC = () => {
 
               <div className="flex justify-between items-center mt-4">
                 <Button
+                  type="button"
                   variant="secondary"
                   onClick={() => setDeleteId(null)}
                   className="px-5 py-2 rounded-3xl"
@@ -1616,14 +1640,14 @@ const MenuManagement: React.FC = () => {
                 </Button>
 
                 <Button
+                  type="submit"
                   variant="danger"
-                  onClick={handleDeleteCategory}
                   className="px-5 py-2 rounded-3xl"
                 >
                   Delete
                 </Button>
               </div>
-            </div>
+            </form>
           </div>
         )}
       </div>

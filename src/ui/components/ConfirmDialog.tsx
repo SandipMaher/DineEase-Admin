@@ -116,7 +116,6 @@ export default function ConfirmDialog({
             <Button
               ref={confirmButtonRef}
               variant={confirmVariant}
-              onClick={onConfirm}
               type="submit"
               className="h-10 px-4"
               style={confirmStyleOverride}
