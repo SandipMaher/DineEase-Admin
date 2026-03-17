@@ -280,129 +280,159 @@ if (isLoading) return <TablesSkeleton />;
       </div>
 
       {/* ================= CREATE TABLE MODAL ================= */}
-      {isTableModalOpen && (
-        <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
-          <div
-            className="w-full max-w-md mx-4 sm:mx-auto rounded-xl p-6"
+{isTableModalOpen && (
+  <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
+    <div
+      className="w-full max-w-md mx-4 sm:mx-auto rounded-xl p-6"
+      style={{
+        backgroundColor: colors.card,
+        boxShadow: colors.shadow,
+      }}
+    >
+      <h2
+        className="text-xl font-semibold mb-6"
+        style={{ color: colors.textPrimary }}
+      >
+        Create New Table
+      </h2>
+
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        handleCreate();
+      }}>
+        <input
+          type="text"
+          placeholder="Table Number (optional)"
+          value={newTableNumber}
+          onChange={(e) => setNewTableNumber(e.target.value)}
+          className="w-full px-4 py-2 rounded-lg border"
+          style={{
+            backgroundColor: colors.white,
+            color: colors.textPrimary,
+            borderColor: colors.border,
+          }}
+          autoFocus // This will automatically focus the input when modal opens
+        />
+
+        {tableError && (
+          <p className="text-sm mt-2" style={{ color: colors.danger }}>
+            {tableError}
+          </p>
+        )}
+
+        <div className="flex justify-end gap-3 mt-6">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setIsTableModalOpen(false);
+              setTableError("");
+              setNewTableNumber("");
+            }}
+            type="button" // Important: prevent form submission
+            className="whitespace-nowrap shrink-0"
             style={{
-              backgroundColor: colors.card,
-              boxShadow: colors.shadow,
+              backgroundColor: colors.white,
+              color: colors.textSecondary,
+              border: `1px solid ${colors.border}`,
             }}
           >
-            <h2
-              className="text-xl font-semibold mb-6"
-              style={{ color: colors.textPrimary }}
-            >
-              Create New Table
-            </h2>
+            Cancel
+          </Button>
 
-            <input
-              type="text"
-              placeholder="Table Number (optional)"
-              value={newTableNumber}
-              onChange={(e) => setNewTableNumber(e.target.value)}
-              className="w-full px-4 py-2 rounded-lg border"
-              style={{
-                backgroundColor: colors.white,
-                color: colors.textPrimary,
-                borderColor: colors.border,
-              }}
-            />
-
-            {tableError && (
-              <p className="text-sm mt-2" style={{ color: colors.danger }}>
-                {tableError}
-              </p>
-            )}
-
-            <div className="flex justify-end gap-3 mt-6">
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setIsTableModalOpen(false);
-                  setTableError("");
-                  setNewTableNumber("");
-                }}
-                className="whitespace-nowrap shrink-0"
-                style={{
-                  backgroundColor: colors.white,
-                  color: colors.textSecondary,
-                  border: `1px solid ${colors.border}`,
-                }}
-              >
-                Cancel
-              </Button>
-
-              <Button
-                variant="primary"
-                onClick={handleCreate}
-                disabled={creating}
-                className="whitespace-nowrap shrink-0"
-              >
-                {creating ? "Creating..." : "Save Table"}
-              </Button>
-            </div>
-          </div>
+          <Button
+            variant="primary"
+            type="submit" // This will trigger the form onSubmit
+            disabled={creating}
+            className="whitespace-nowrap shrink-0"
+          >
+            {creating ? "Creating..." : "Save Table"}
+          </Button>
         </div>
-      )}
+      </form>
+    </div>
+  </div>
+)}
     
         {/* ================= DELETE CONFIRM MODAL ================= */}
-    {isDeleteModalOpen && tableToDelete && (
-      <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
-        <div
-          className="w-full max-w-md mx-4 sm:mx-auto rounded-xl p-6"
-          style={{
-            backgroundColor: colors.card,
-            boxShadow: colors.shadow,
-          }}
+{/* ================= DELETE CONFIRM MODAL ================= */}
+{isDeleteModalOpen && tableToDelete && (
+  <div 
+    className="fixed inset-0 bg-black/30 flex justify-center items-center z-50"
+    onClick={(e) => {
+      // Close modal when clicking backdrop
+      if (e.target === e.currentTarget) {
+        setIsDeleteModalOpen(false);
+        setTableToDelete(null);
+      }
+    }}
+    onKeyDown={(e) => {
+      if (e.key === 'Escape') {
+        setIsDeleteModalOpen(false);
+        setTableToDelete(null);
+      }
+    }}
+  >
+    <div
+      className="w-full max-w-md mx-4 sm:mx-auto rounded-xl p-6"
+      style={{
+        backgroundColor: colors.card,
+        boxShadow: colors.shadow,
+      }}
+    >
+      <h2
+        className="text-xl font-semibold mb-4"
+        style={{ color: colors.textPrimary }}
+      >
+        Delete Table
+      </h2>
+
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        confirmDelete();
+      }}>
+        <p
+          className="text-sm mb-6"
+          style={{ color: colors.textSecondary }}
         >
-          <h2
-            className="text-xl font-semibold mb-4"
-            style={{ color: colors.textPrimary }}
+          Are you sure you want to delete{" "}
+          <span className="font-bold">
+            Table {tableToDelete.tableNo}
+          </span>
+          ? This action cannot be undone.
+        </p>
+
+        <div className="flex justify-end gap-3">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setIsDeleteModalOpen(false);
+              setTableToDelete(null);
+            }}
+            type="button"
+            className="whitespace-nowrap shrink-0"
+            style={{
+              backgroundColor: colors.white,
+              color: colors.textSecondary,
+              border: `1px solid ${colors.border}`,
+            }}
           >
-            Delete Table
-          </h2>
+            Cancel
+          </Button>
 
-          <p
-            className="text-sm mb-6"
-            style={{ color: colors.textSecondary }}
+          <Button
+            variant="danger"
+            type="submit"
+            disabled={deleting}
+            className="whitespace-nowrap shrink-0"
+            autoFocus // Automatically focus the delete button for Enter key
           >
-            Are you sure you want to delete{" "}
-            <span className="font-bold">
-              Table {tableToDelete.tableNo}
-            </span>
-          </p>
-
-          <div className="flex justify-end gap-3">
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setIsDeleteModalOpen(false);
-                  setTableToDelete(null);
-                }}
-                className="whitespace-nowrap shrink-0"
-                style={{
-                  backgroundColor: colors.white,
-                  color: colors.textSecondary,
-                  border: `1px solid ${colors.border}`,
-                }}
-              >
-                Cancel
-              </Button>
-
-
-              <Button
-                variant="danger"
-                onClick={confirmDelete}
-                disabled={deleting}
-                className="whitespace-nowrap shrink-0"
-              >
-                {deleting ? "Deleting..." : "Delete"}
-              </Button>
-          </div>
+            {deleting ? "Deleting..." : "Delete"}
+          </Button>
         </div>
-      </div>
-    )}
+      </form>
+    </div>
+  </div>
+)}
   </div>
 );
 
