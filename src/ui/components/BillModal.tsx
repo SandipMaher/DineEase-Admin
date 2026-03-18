@@ -116,15 +116,23 @@ const total    = billData.totalAmount ?? (subtotal + tax);
             <div style={{ textAlign: "center", marginBottom: 8 }}>
 
               {/* Logo or fallback emoji */}
-              {billData.restroLogo ? (
-                <img
-                  src={billData.restroLogo}
-                  alt="Restaurant Logo"
-                  style={{ width: 72, height: 72, objectFit: "contain", margin: "0 auto 6px" }}
-                />
-              ) : (
-                <div style={{ fontSize: 36, marginBottom: 4 }}>🍽️</div>
-              )}
+            {billData.restroLogo ? (
+  <img
+    src={billData.restroLogo}
+    alt="Restaurant Logo"
+    style={{
+      width: 72,
+      height: 72,
+      objectFit: "contain",
+      margin: "0 auto 6px",
+    }}
+    onError={(e) => {
+      e.currentTarget.src = "/foodimage.jpg"; // fallback
+    }}
+  />
+) : (
+  <div style={{ fontSize: 36, marginBottom: 4 }}>🍽️</div>
+)}
 
               {/* Restaurant Name */}
               <div style={{ fontSize: 18, letterSpacing: 2, fontWeight: 900 }}>
