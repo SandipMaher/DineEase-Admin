@@ -258,16 +258,7 @@ export default function AdminLogin() {
                 {/* Remember + Forgot */}
                 <div className="flex items-center justify-between pt-1">
                   <label className="flex items-center gap-2 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={remember}
-                      onChange={(e) => setRemember(e.target.checked)}
-                      className="rounded"
-                      style={{ accentColor: colors.primary }}
-                    />
-                    <span className="text-xs" style={{ color: colors.textMuted }}>
-                      Remember me
-                    </span>
+
                   </label>
                   <button
                     type="button"
