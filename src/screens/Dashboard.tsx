@@ -29,7 +29,7 @@ interface Order {
   items: OrderItem[];
   customerName?: string;
   customerPhone?: string;
-  status: "pending" | "active" | "paid" | "rejected" | "cancelled";
+  status: "pending" | "active" | "completed" | "rejected" | "cancelled";
   source: "counter" | "qr";
   paymentMode?: "cash" | "upi" | "card" | "other";
   rejectReason?: string;
@@ -195,7 +195,7 @@ const buildOrdersData = (
 const buildPaymentMethods = (orders: Order[]): PaymentMethod[] => {
   const totals = { upi: 0, cash: 0, card: 0, other: 0 };
   orders
-    .filter((o) => o.status === "paid")
+    .filter((o) => o.status === "completed")
     .forEach((o) => {
       const mode = (o.paymentMode ?? "cash") as keyof typeof totals;
       totals[mode in totals ? mode : "other"] += getOrderRevenue(o);
@@ -266,7 +266,7 @@ export default function Dashboard() {
  
   periods.forEach((p) => {
     const po       = filterByPeriod(allOrders, p);
-    const paid     = po.filter((o) => o.status === "paid");
+    const paid     = po.filter((o) => o.status === "completed");
  
     earningsRevenueMap[p] = paid.reduce((s, o) => s + getOrderRevenue(o), 0);
     earningsCountMap[p]   = po.length;
@@ -283,8 +283,8 @@ export default function Dashboard() {
  
   periods.forEach((p) => {
     const periodOrders = filterByPeriod(allOrders, p);
-    dineInDataMap[p]  = buildSalesData(periodOrders.filter((o) => o.source === "counter" && o.status === "paid"), p);
-    qrDataMap[p]      = buildSalesData(periodOrders.filter((o) => o.source === "qr"      && o.status === "paid"), p);
+    dineInDataMap[p]  = buildSalesData(periodOrders.filter((o) => o.source === "counter" && o.status === "completed"), p);
+    qrDataMap[p]      = buildSalesData(periodOrders.filter((o) => o.source === "qr"      && o.status === "completed"), p);
     ordersChartMap[p] = buildOrdersData(periodOrders, p);
   });
  
@@ -303,7 +303,7 @@ const ordersSummaryMap: Record<string, OrdersSummary> = {};
 periods.forEach((p) => {
   const po = filterByPeriod(allOrders, p);
   ordersSummaryMap[p] = {
-    completed: po.filter((o) => o.status === "paid").length,
+    completed: po.filter((o) => o.status === "completed").length,
     cancelled: po.filter((o) => o.status === "cancelled").length,
     rejected:  po.filter((o) => o.status === "rejected").length,
     due:       po.filter((o) => o.status === "active" || o.status === "pending").length,
@@ -402,7 +402,7 @@ periods.forEach((p) => {
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                background: colors.statusPaidBg,
+                background: colors.statusCompletBg,
                 color: colors.statusPaidText,
                 fontSize: 12,
                 fontWeight: 600,

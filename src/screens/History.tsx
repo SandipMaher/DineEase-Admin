@@ -26,7 +26,7 @@ type OrderItem = {
 type Order = {
   _id: string;
   tableId: string;
-  status: "active" | "pending" | "paid" | "cancelled" | "rejected";
+  status: "active" | "pending" | "completed" | "cancelled" | "rejected";
   items: OrderItem[];
   createdAt: string;
   customerName?: string;
@@ -39,7 +39,7 @@ type Order = {
   totalAmount?: number; 
 };
 
-type StatusFilter = "all" | "active" | "pending" | "paid" | "rejected";
+type StatusFilter = "all" | "active" | "pending" | "completed" | "rejected";
 
 export default function History() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -135,7 +135,7 @@ export default function History() {
     return (
       orders
         // ⭐ SHOW ONLY PAID ORDERS
-        .filter((o) => o.status === "paid")
+        .filter((o) => o.status === "completed")
 
         // ⭐ DATE FILTER
         .filter((o) => {
@@ -372,7 +372,7 @@ export default function History() {
                       <span
                         className="px-3 py-1 rounded-full text-xs font-semibold uppercase"
                         style={{
-                          backgroundColor: colors.statusPaidBg,
+                          backgroundColor: colors.statusCompletBg,
                           color: colors.statusPaidText,
                         }}
                       >

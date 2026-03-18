@@ -84,7 +84,7 @@ export const OrdersOverview = ({ summaryMap, chartDataMap }: OrdersOverviewProps
       {/* Stat bubbles */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
         <StatBubble count={fmtNum(summary.completed)} label="Completed"
-          color={colors.statCompleted} bg={colors.statusPaidBg} />
+          color={colors.statCompleted} bg={colors.statusCompletBg} />
         <StatBubble count={fmtNum(summary.cancelled)} label="Cancelled"
           color={colors.statPending}   bg={colors.statusPendingBg} />
         <StatBubble count={fmtNum(summary.rejected)}  label="Rejected"

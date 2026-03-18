@@ -38,7 +38,7 @@ type OrderItem = {
 type Order = {
   _id: string;
   tableId: string;
-  status: "active" | "pending" | "paid" | "cancelled" | "rejected";
+  status: "active" | "pending" | "completed" | "cancelled" | "rejected";
   items: OrderItem[];
   createdAt: string;
   customerName?: string;
@@ -49,7 +49,7 @@ type Order = {
   totalAmount?: number;
 };
 
-type StatusFilter = "all" | "active" | "pending" | "paid" | "rejected";
+type StatusFilter = "all" | "active" | "pending" | "completed" | "rejected";
 
 /* ==================== Main Component ==================== */
 
@@ -88,7 +88,7 @@ export default function OrderManagement() {
 
   const activeCount = orders.filter((o) => o.status === "active").length;
   const pendingCount = orders.filter((o) => o.status === "pending").length;
-  const paidCount = orders.filter((o) => o.status === "paid").length;
+  const paidCount = orders.filter((o) => o.status === "completed").length;
   const rejectedCount = orders.filter((o) => o.status === "rejected").length;
 
   const [deleteOrderId, setDeleteOrderId] = useState<string | null>(null);
@@ -417,7 +417,7 @@ useEffect(() => {
     const statusPriority: Record<string, number> = {
       pending: 1,
       active: 2,
-      paid: 3,
+      completed: 3,
       rejected: 4,
       cancelled: 5,
     };
@@ -505,7 +505,7 @@ useEffect(() => {
               className="text-sm font-semibold mt-1"
               style={{ color: colors.textMuted }}
             >
-              Manage active / pending / paid orders.
+              Manage active / pending / completed orders.
             </p>
           </div>
 
@@ -669,7 +669,7 @@ useEffect(() => {
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="pending">Pending</option>
-            <option value="paid">Paid</option>
+            <option value="completed">completed</option>
             <option value="rejected">Rejected</option>
           </select>
 
@@ -750,8 +750,8 @@ useEffect(() => {
                                 ? colors.statusActiveBg
                                 : o.status === "pending"
                                   ? colors.statusPendingBg
-                                  : o.status === "paid"
-                                    ? colors.statusPaidBg
+                                  : o.status === "completed" 
+                                    ? colors.statusCompletBg
                                     : colors.statusRejectedBg,
 
                             color:
@@ -759,7 +759,7 @@ useEffect(() => {
                                 ? colors.statusActiveText
                                 : o.status === "pending"
                                   ? colors.statusPendingText
-                                  : o.status === "paid"
+                                  : o.status === "completed"
                                     ? colors.statusPaidText
                                     : colors.statusRejectedText,
                           }}
@@ -779,7 +779,7 @@ useEffect(() => {
                       <td className="p-4">
                         <div className="flex gap-2 justify-center flex-wrap ">
                           {/* View button */}
-                          {o.status !== "paid" && (
+                          {o.status !== "completed" && (
                             <div className="relative group">
                               <button
                                 onClick={() => setSelectedOrder(o)}
@@ -887,7 +887,7 @@ useEffect(() => {
                             </>
                           )}
 
-                          {o.status === "paid" && (
+                          {o.status === "completed" && (
                             <div className="relative group">
                               <button
                                 onClick={() => {

@@ -20,7 +20,7 @@ export const colors = {
 
   iconBlue: "#4e72d6",
 
-  statusPaidBg: "#DCFCE7",
+  statusCompletBg: "#DCFCE7",
   statusPaidText: "#15803D",
 
   statusRejectedBg: "#FEE2E2",
