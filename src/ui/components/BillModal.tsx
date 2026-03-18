@@ -1,7 +1,6 @@
 import React from "react";
 import { FiX, FiPrinter } from "react-icons/fi";
 import { colors } from "../../common/Colors";
-import { Button } from "../components/Button";
 
 export type BillData = {
   restroname: string;
@@ -357,23 +356,19 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
           <Button
             variant="secondary"
             onClick={onClose}
-            className="flex-1 h-11"
-            style={{
-              backgroundColor: colors.white,
-              color: colors.textPrimary,
-              border: `1px solid ${colors.border}`,
-            }}
+            className="flex-1 h-11 rounded-xl font-bold border text-sm"
+            style={{ borderColor: colors.border, color: colors.textPrimary }}
           >
             Close
-          </Button>
-          <Button
-            variant="primary"
+          </button>
+          <button
             onClick={handlePrint}
-            className="flex-1 h-11 gap-2"
+            className="flex-1 h-11 rounded-xl font-bold text-white text-sm flex items-center justify-center gap-2"
+            style={{ backgroundColor: colors.primary }}
           >
             <FiPrinter size={16} />
             Print Bill
-          </Button>
+          </button>
         </div>
       </div>
     </div>

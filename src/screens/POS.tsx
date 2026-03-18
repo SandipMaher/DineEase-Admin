@@ -154,7 +154,7 @@ export default function Dashboard() {
             name: d.name,
             price: d.price,
             categoryId: d.categoryId?._id || d.categoryId,
-            image: d.image ? `${FILE_BASE_URL}${d.image}` : "",
+            image: d.image || "",
           })),
       );
     } catch (err: any) {
