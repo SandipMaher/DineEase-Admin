@@ -261,8 +261,8 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
                   style={{
                     width: 70,
                     textAlign: "right",
-                    color: "#555",
-                    fontWeight: "bold",
+                    color: "#111",
+                    fontWeight: 900,
                   }}
                 >
                   ₹{((item.price || 0) * item.qty).toFixed(2)}
