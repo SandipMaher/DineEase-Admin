@@ -358,7 +358,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
             variant="secondary"
             onClick={onClose}
             className="flex-1 h-11 rounded-xl font-bold border text-sm"
-            style={{ borderColor: colors.border, color: colors.textPrimary }}
+            style={{ backgroundColor: colors.white, color: colors.textPrimary, border: '1px solid ${colors.border}' }}
           >
             Close
           </Button>
