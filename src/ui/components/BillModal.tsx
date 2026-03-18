@@ -5,10 +5,10 @@ import { Button } from "../components/Button";
 
 export type BillData = {
   restroname: string;
-  restroLogo?: string;    // ✅ restaurant logo URL
-  restroAddress?: string; // ✅ restaurant address
+  restroLogo?: string;
+  restroAddress?: string;
   orderId: string;
-  orderNumber?: string;   // ✅ proper bill number from backend
+  orderNumber?: string;
   tableNumber: string;
   customerName: string;
   customerPhone: string;
@@ -21,8 +21,8 @@ export type BillData = {
   }[];
   createdAt: string;
   paidAt: string;
-    gstRate?:     number;   
-  gstAmount?:   number;   
+  gstRate?: number;
+  gstAmount?: number;
   totalAmount?: number;
 };
 
@@ -32,12 +32,10 @@ type BillModalProps = {
 };
 
 export default function BillModal({ billData, onClose }: BillModalProps) {
-const subtotal = billData.items.reduce((sum, item) => sum + (item.price || 0) * item.qty, 0);
-const tax      = billData.gstAmount  ?? Math.round(subtotal * 0.05);
-const total    = billData.totalAmount ?? (subtotal + tax);
+  const subtotal = billData.items.reduce((sum, item) => sum + (item.price || 0) * item.qty, 0);
+  const tax      = billData.gstAmount ?? 0;
+  const total    = billData.totalAmount ?? (subtotal + tax);
 
-
-  // ✅ Proper bill number: use orderNumber if available, else last 6 of orderId
   const billNumber = billData.orderNumber
     ? `#${billData.orderNumber}`
     : `#${billData.orderId.slice(-6).toUpperCase()}`;
@@ -112,10 +110,8 @@ const total    = billData.totalAmount ?? (subtotal + tax);
         <div className="overflow-y-auto max-h-[70vh] px-6 py-4">
           <div id="bill-print-area" style={{ fontFamily: "'Courier New', monospace" }}>
 
-            {/* ✅ Restaurant Header */}
+            {/* Restaurant Header */}
             <div style={{ textAlign: "center", marginBottom: 8 }}>
-
-              {/* Logo or fallback emoji */}
               {billData.restroLogo ? (
                 <img
                   src={billData.restroLogo}
@@ -125,13 +121,9 @@ const total    = billData.totalAmount ?? (subtotal + tax);
               ) : (
                 <div style={{ fontSize: 36, marginBottom: 4 }}>🍽️</div>
               )}
-
-              {/* Restaurant Name */}
               <div style={{ fontSize: 18, letterSpacing: 2, fontWeight: 900 }}>
                 {billData.restroname.toUpperCase()}
               </div>
-
-              {/* ✅ Address */}
               {billData.restroAddress && (
                 <div style={{ fontSize: 11, color: "#555", marginTop: 3, lineHeight: 1.5 }}>
                   {billData.restroAddress}
@@ -139,21 +131,20 @@ const total    = billData.totalAmount ?? (subtotal + tax);
               )}
             </div>
 
-            <div style={{ borderTop: "1px dashed #888", margin: "8px 0" }} />
+            <div style={{ borderTop: "1px dashed #2f2d2d", margin: "8px 0" }} />
 
-            {/* ✅ Bill Meta */}
+            {/* Bill Meta — Payment removed */}
             <div style={{ fontSize: 12, marginBottom: 4 }}>
               {[
-                { label: "Bill No:", value: billNumber, bold: true },
-                { label: "Table:", value: `Table ${billData.tableNumber}`, bold: true },
+                { label: "Bill No:", value: billNumber, bold: false },
+                { label: "Table:", value: `Table ${billData.tableNumber}` },
                 { label: "Date:", value: formatTime(billData.paidAt) },
                 { label: "Customer:", value: billData.customerName || "—" },
                 { label: "Phone:", value: billData.customerPhone || "—" },
-                { label: "Payment:", value: billData.paymentMode, bold: true, uppercase: true },
-              ].map(({ label, value, bold, uppercase }) => (
+              ].map(({ label, value, bold }) => (
                 <div key={label} style={{ display: "flex", justifyContent: "space-between", marginBottom: 2 }}>
                   <span>{label}</span>
-                  <span style={{ fontWeight: bold ? "bold" : "normal", textTransform: uppercase ? "uppercase" : "none" }}>
+                  <span style={{ fontWeight: bold ? "bold" : "normal" }}>
                     {value}
                   </span>
                 </div>
@@ -162,9 +153,10 @@ const total    = billData.totalAmount ?? (subtotal + tax);
 
             <div style={{ borderTop: "2px solid #111", margin: "8px 0" }} />
 
-            {/* Items Header */}
+            {/* Items Header — ITEM | RATE | QTY | AMOUNT */}
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: "bold", marginBottom: 4, color: "#555" }}>
               <span style={{ flex: 1 }}>ITEM</span>
+              <span style={{ width: 45, textAlign: "right" }}>RATE</span>
               <span style={{ width: 30, textAlign: "center" }}>QTY</span>
               <span style={{ width: 70, textAlign: "right" }}>AMOUNT</span>
             </div>
@@ -178,7 +170,8 @@ const total    = billData.totalAmount ?? (subtotal + tax);
                 style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: "1px dotted #eee" }}
               >
                 <span style={{ flex: 1, paddingRight: 4 }}>{item.name}</span>
-                <span style={{ width: 30, textAlign: "center", color: "#555" }}>×{item.qty}</span>
+                <span style={{ width: 45, textAlign: "right", color: "#2f2d2d" }}>₹{(item.price || 0).toFixed(0)}</span>
+                <span style={{ width: 30, textAlign: "center", color: "#2f2d2d" }}>{item.qty}</span>
                 <span style={{ width: 70, textAlign: "right" }}>₹{((item.price || 0) * item.qty).toFixed(2)}</span>
               </div>
             ))}
@@ -191,7 +184,7 @@ const total    = billData.totalAmount ?? (subtotal + tax);
                 <span>Subtotal</span>
                 <span>₹{subtotal.toFixed(2)}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3, color: "#555" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3, color: "#2f2d2d" }}>
                 <span>GST (5%)</span>
                 <span>₹{tax.toFixed(2)}</span>
               </div>
@@ -199,16 +192,29 @@ const total    = billData.totalAmount ?? (subtotal + tax);
 
             <div style={{ borderTop: "2px solid #111", margin: "8px 0" }} />
 
+            {/* Grand Total */}
             <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: 15 }}>
               <span>TOTAL</span>
               <span>₹{total.toFixed(2)}</span>
             </div>
 
-            {/* Footer */}
-            <div style={{ textAlign: "center", fontSize: 11, color: "#777", marginTop: 8 }}>
-              <div>Thank you for dining with us!</div>
-              <div>Please visit again</div>
+            <div style={{ borderTop: "1px dashed #888", margin: "8px 0" }} />
+
+            {/* Payment Mode — below total */}
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginTop: 6 }}>
+              <span>Payment Mode</span>
+              <span style={{ fontWeight: "bold", textTransform: "uppercase" }}>
+                {billData.paymentMode}
+              </span>
             </div>
+
+            <div style={{ borderTop: "1px dashed #888", margin: "8px 0" }} />
+
+            {/* Footer */}
+            <div style={{ textAlign: "center", fontSize: 11, color: "#2f2d2d", marginTop: 8 }}>
+              <div>Thank you. visit again!</div>
+            </div>
+
           </div>
         </div>
 

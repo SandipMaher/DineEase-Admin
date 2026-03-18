@@ -89,6 +89,7 @@ export default function OrderManagement() {
   const activeCount = orders.filter((o) => o.status === "active").length;
   const pendingCount = orders.filter((o) => o.status === "pending").length;
   const paidCount = orders.filter((o) => o.status === "paid").length;
+  const rejectedCount = orders.filter((o) => o.status === "rejected").length;
 
   const [deleteOrderId, setDeleteOrderId] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -563,7 +564,7 @@ useEffect(() => {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mt-6">
           <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
             <p
               className="text-xs uppercase tracking-wide"
@@ -608,6 +609,20 @@ useEffect(() => {
               {paidCount}
             </p>
           </div>
+          <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
+  <p
+    className="text-xs uppercase tracking-wide"
+    style={{ color: colors.textLabel }}
+  >
+    Rejected Orders
+  </p>
+  <p
+    className="text-3xl font-bold mt-1"
+    style={{ color: colors.statusRejectedText }}
+  >
+    {rejectedCount}
+  </p>
+</div>
         </div>
 
         {/* Filters row */}
