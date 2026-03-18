@@ -136,11 +136,11 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
             {/* Bill Meta — Payment removed */}
             <div style={{ fontSize: 12, marginBottom: 4, fontWeight: "bold" }}>
               {[
-                { label: "Bill No:", value: billNumber, bold: false },
-                { label: "Table:", value: `Table ${billData.tableNumber}` },
-                { label: "Date:", value: formatTime(billData.paidAt) },
-                { label: "Customer:", value: billData.customerName || "—" },
-                { label: "Phone:", value: billData.customerPhone || "—" },
+                { label: "Bill No:", value: billNumber, bold: true },
+                { label: "Table:", value: `Table ${billData.tableNumber}`, bold: true  },
+                { label: "Date:", value: formatTime(billData.paidAt), bold: true  },
+                { label: "Customer:", value: billData.customerName || "—", bold: true  },
+                { label: "Phone:", value: billData.customerPhone || "—", bold: true  },
               ].map(({ label, value, bold }) => (
                 <div key={label} style={{ display: "flex", justifyContent: "space-between", marginBottom: 2 }}>
                   <span>{label}</span>
@@ -169,7 +169,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
                 key={i}
                 style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: "1px dotted #eee" }}
               >
-                <span style={{ flex: 1, paddingRight: 4 }}>{item.name}</span>
+                <span style={{ flex: 1, paddingRight: 4, fontWeight: "bold" }}>{item.name}</span>
                 <span style={{ width: 45, textAlign: "right", color: "#555", fontWeight: "bold" }}>₹{(item.price || 0).toFixed(0)}</span>
                 <span style={{ width: 30, textAlign: "center", color: "#555", fontWeight: "bold" }}>{item.qty}</span>
                 <span style={{ width: 70, textAlign: "right" }}>₹{((item.price || 0) * item.qty).toFixed(2)}</span>
@@ -180,11 +180,11 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
 
             {/* Totals */}
             <div style={{ fontSize: 12 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3, fontWeight: "bold" }}>
                 <span>Subtotal</span>
                 <span>₹{subtotal.toFixed(2)}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3, color: "#2f2d2d" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3, color: "#2f2d2d", fontWeight: "bold" }}>
                 <span>GST (5%)</span>
                 <span>₹{tax.toFixed(2)}</span>
               </div>
@@ -201,7 +201,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
             <div style={{ borderTop: "1px dashed #888", margin: "8px 0" }} />
 
             {/* Payment Mode — below total */}
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginTop: 6 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginTop: 6, fontWeight: "bold" }}>
               <span>Payment Mode</span>
               <span style={{ fontWeight: "bold", textTransform: "uppercase" }}>
                 {billData.paymentMode}
@@ -211,7 +211,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
             <div style={{ borderTop: "1px dashed #888", margin: "8px 0" }} />
 
             {/* Footer */}
-            <div style={{ textAlign: "center", fontSize: 11, color: "#2f2d2d", marginTop: 8 }}>
+            <div style={{ textAlign: "center", fontSize: 11, color: "#2f2d2d", marginTop: 8, fontWeight: "bold" }}>
               <div>Thank you. visit again!</div>
             </div>
 

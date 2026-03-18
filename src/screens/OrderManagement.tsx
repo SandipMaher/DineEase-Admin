@@ -102,9 +102,10 @@ export default function OrderManagement() {
   const [restaurantAddress, setRestaurantAddress] = useState("");
 
   // Validation functions
-  const validateCustomerName = (name: string): boolean => {
-    return name.trim().length >= 2;
-  };
+const validateCustomerName = (name: string): boolean => {
+  const nameRegex = /^[A-Za-z\s]+$/; // only letters + spaces
+  return nameRegex.test(name.trim()) && name.trim().length >= 2;
+};
 
   const validatePhoneNumber = (phone: string): boolean => {
     // Indian phone number validation (10 digits, starts with 6-9)
@@ -211,10 +212,11 @@ const confirmPayButtonRef = useRef<HTMLButtonElement>(null);
       setNameError("Customer name is required");
       return;
     }
-    if (!validateCustomerName(customerName)) {
-      setNameError("Name must be at least 2 characters");
-      return;
-    }
+if (!validateCustomerName(customerName)) {
+  setNameError("Name must contain only letters and be at least 2 characters");
+  toast.error("Invalid customer name ❌");
+  return;
+}
 
     // Validate phone
     if (!customerPhone.trim()) {

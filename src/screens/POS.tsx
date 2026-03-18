@@ -642,18 +642,6 @@ if (isInitialLoading) return <POSSkeleton />;
                 {activeTable ? `Table ${activeTable.label}` : "Cart"}
               </span>
             </div>
-
-            <button
-              onClick={() => setIsCustomerModalOpen(true)}
-              className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
-              style={{
-                backgroundColor: "rgba(255,255,255,0.2)",
-                color: "white",
-              }}
-              title="Add customer"
-            >
-              <FiUserPlus size={14} />
-            </button>
           </div>
 
           {customerName && (

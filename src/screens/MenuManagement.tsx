@@ -286,7 +286,7 @@ const MenuManagement: React.FC = () => {
     categoryId: "",
     image: null,
     video: null,
-    isVeg: null,
+    isVeg: true,
   });
 
   const handleSaveDish = async () => {
@@ -416,7 +416,7 @@ const MenuManagement: React.FC = () => {
         categoryId: "",
         image: null,
         video: null,
-        isVeg: null,
+        isVeg: true,
       });
     } catch (err: any) {
       toast.error(err?.response?.data?.message || "Operation failed");
@@ -664,7 +664,7 @@ const MenuManagement: React.FC = () => {
                   categoryId: "",
                   image: null,
                   video: null,
-                  isVeg: null,
+                  isVeg: true,
                 });
                 setIsModalOpen(true);
               }}
@@ -1173,7 +1173,13 @@ const MenuManagement: React.FC = () => {
                     Food Type <span className="text-red-500">*</span>
                   </label>
                   <div className="flex gap-6">
-                    <label className="flex items-center gap-2 cursor-pointer">
+                    <label   className={`flex items-center gap-2 cursor-pointer px-3 py-1 rounded-lg border ${
+    newDish.isVeg === true
+      ? "border-green-600 bg-green-50"
+      : "border-gray-300"
+  }`}
+                    
+                    >
                       <input
                         type="radio"
                         name="foodType"
@@ -1186,7 +1192,14 @@ const MenuManagement: React.FC = () => {
                         Veg
                       </span>
                     </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
+                    <label   className={`flex items-center gap-2 cursor-pointer px-3 py-1 rounded-lg border ${
+    newDish.isVeg === false
+      ? "border-red-600 bg-red-50"
+      : "border-gray-300"
+  }`}
+
+                    
+                    >
                       <input
                         type="radio"
                         name="foodType"
