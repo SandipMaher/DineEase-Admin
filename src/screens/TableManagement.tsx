@@ -29,10 +29,10 @@ type TableItem = {
 };
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: "tableNumber", label: "Table Number" },
-  { key: "qrCode", label: "QR Code" },
+  { key: "tableNumber", label: "Tables" },
+  // { key: "qrCode", label: "QR Code" },
   { key: "qrData", label: "QR Data" },
-  { key: "actions", label: "Actions" },
+  // { key: "actions", label: "Actions" },
 ];
 
 // const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5001";
@@ -557,7 +557,7 @@ function TableCard({
         <Button
           variant="danger"
           onClick={onDelete}
-          className="flex-1 h-10 gap-2 whitespace-nowrap shrink-0"
+          className=" h-10 gap-2 whitespace-nowrap shrink-0"
         >
           <FiTrash2 />
           Delete Table

@@ -102,10 +102,10 @@ export default function OrderManagement() {
   const [restaurantAddress, setRestaurantAddress] = useState("");
 
   // Validation functions
-const validateCustomerName = (name: string): boolean => {
-  const nameRegex = /^[A-Za-z\s]+$/; // only letters + spaces
-  return nameRegex.test(name.trim()) && name.trim().length >= 2;
-};
+  const validateCustomerName = (name: string): boolean => {
+    const nameRegex = /^[A-Za-z\s]+$/; // only letters + spaces
+    return nameRegex.test(name.trim()) && name.trim().length >= 2;
+  };
 
   const validatePhoneNumber = (phone: string): boolean => {
     // Indian phone number validation (10 digits, starts with 6-9)
@@ -117,10 +117,10 @@ const validateCustomerName = (name: string): boolean => {
   const [phoneError, setPhoneError] = useState<string>("");
 
   // Refs for keyboard navigation
-const searchInputRef = useRef<HTMLInputElement>(null);
-const customerNameInputRef = useRef<HTMLInputElement>(null);
-const customerPhoneInputRef = useRef<HTMLInputElement>(null);
-const confirmPayButtonRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const customerNameInputRef = useRef<HTMLInputElement>(null);
+  const customerPhoneInputRef = useRef<HTMLInputElement>(null);
+  const confirmPayButtonRef = useRef<HTMLButtonElement>(null);
 
   /* ==================== Fetch Tables Map ==================== */
 
@@ -212,11 +212,13 @@ const confirmPayButtonRef = useRef<HTMLButtonElement>(null);
       setNameError("Customer name is required");
       return;
     }
-if (!validateCustomerName(customerName)) {
-  setNameError("Name must contain only letters and be at least 2 characters");
-  toast.error("Invalid customer name ❌");
-  return;
-}
+    if (!validateCustomerName(customerName)) {
+      setNameError(
+        "Name must contain only letters and be at least 2 characters",
+      );
+      toast.error("Invalid customer name ❌");
+      return;
+    }
 
     // Validate phone
     if (!customerPhone.trim()) {
@@ -324,8 +326,7 @@ if (!validateCustomerName(customerName)) {
     setPaymentMode("cash");
   };
 
-
-    /* ==================== useEffects ==================== */
+  /* ==================== useEffects ==================== */
 
   useEffect(() => {
     const init = async () => {
@@ -378,16 +379,16 @@ if (!validateCustomerName(customerName)) {
   }, []);
 
   // Keyboard shortcut: Ctrl/Cmd + K to focus search
-useEffect(() => {
-  const handleGlobalKeyDown = (e: KeyboardEvent) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-      e.preventDefault();
-      searchInputRef.current?.focus();
-    }
-  };
-  window.addEventListener('keydown', handleGlobalKeyDown);
-  return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-}, []);
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, []);
 
   /* ==================== Rows (Search + Filter) ==================== */
 
@@ -512,31 +513,6 @@ useEffect(() => {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <input
-                type="date"
-                value={selectedDate || ""}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="h-10 px-3 rounded-xl border text-sm"
-                style={{
-                  borderColor: colors.border,
-                  backgroundColor: colors.white,
-                  color: colors.textPrimary,
-                }}
-              />
-              <Button
-                variant="secondary"
-                onClick={() => setSelectedDate(null)}
-                className="h-10"
-                style={{
-                  backgroundColor: colors.white,
-                  color: colors.textPrimary,
-                  border: `1px solid ${colors.border}`,
-                }}
-              >
-                All Orders
-              </Button>
-            </div>
 
             <div className="relative group">
               <button
@@ -612,51 +588,51 @@ useEffect(() => {
             </p>
           </div>
           <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
-  <p
-    className="text-xs uppercase tracking-wide"
-    style={{ color: colors.textLabel }}
-  >
-    Rejected Orders
-  </p>
-  <p
-    className="text-3xl font-bold mt-1"
-    style={{ color: colors.statusRejectedText }}
-  >
-    {rejectedCount}
-  </p>
-</div>
+            <p
+              className="text-xs uppercase tracking-wide"
+              style={{ color: colors.textLabel }}
+            >
+              Rejected Orders
+            </p>
+            <p
+              className="text-3xl font-bold mt-1"
+              style={{ color: colors.statusRejectedText }}
+            >
+              {rejectedCount}
+            </p>
+          </div>
         </div>
 
         {/* Filters row */}
         <div className="mt-4 flex flex-wrap items-center gap-3">
-<div className="relative flex-1 max-w-sm">
-  <input
-    ref={searchInputRef}
-    value={search}
-    onChange={(e) => setSearch(e.target.value)}
-    onKeyDown={(e) => {
-      if (e.key === 'Escape') {
-        setSearch('');
-      }
-    }}
-    placeholder="Search Table (Ctrl+K)"
-    className="h-11 px-4 rounded-3xl border text-sm font-semibold w-full"
-    style={{
-      borderColor: colors.border,
-      backgroundColor: colors.white,
-      color: colors.textPrimary,
-    }}
-  />
-  {search && (
-    <button
-      onClick={() => setSearch('')}
-      className="absolute right-3 top-1/2 -translate-y-1/2"
-      style={{ color: colors.textMuted }}
-    >
-      <FiX size={16} />
-    </button>
-  )}
-</div>
+          <div className="relative flex-1 max-w-sm">
+            <input
+              ref={searchInputRef}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setSearch("");
+                }
+              }}
+              placeholder="Search Table (Ctrl+K)"
+              className="h-11 px-4 rounded-3xl border text-sm font-semibold w-full"
+              style={{
+                borderColor: colors.border,
+                backgroundColor: colors.white,
+                color: colors.textPrimary,
+              }}
+            />
+            {search && (
+              <button
+                onClick={() => setSearch("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2"
+                style={{ color: colors.textMuted }}
+              >
+                <FiX size={16} />
+              </button>
+            )}
+          </div>
 
           <select
             value={statusFilter}
@@ -752,7 +728,7 @@ useEffect(() => {
                                 ? colors.statusActiveBg
                                 : o.status === "pending"
                                   ? colors.statusPendingBg
-                                  : o.status === "completed" 
+                                  : o.status === "completed"
                                     ? colors.statusCompletBg
                                     : colors.statusRejectedBg,
 
@@ -905,8 +881,8 @@ useEffect(() => {
                                     items: o.items,
                                     createdAt: o.createdAt,
                                     paidAt: o.createdAt,
-                                    gstRate: o.gstRate, 
-                                    gstAmount: o.gstAmount, 
+                                    gstRate: o.gstRate,
+                                    gstAmount: o.gstAmount,
                                     totalAmount: o.totalAmount,
                                   };
                                   setBillData(bill);
@@ -970,17 +946,18 @@ useEffect(() => {
 
         {/* View Order Items Modal */}
         {selectedOrder && (
-          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-              onClick={(e) => {
-      if (e.target === e.currentTarget) {
-        setSelectedOrder(null);
-      }
-    }}
-    onKeyDown={(e) => {
-      if (e.key === 'Escape') {
-        setSelectedOrder(null);
-      }
-    }}
+          <div
+            className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                setSelectedOrder(null);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setSelectedOrder(null);
+              }
+            }}
           >
             <div
               className="w-full max-w-md mx-4 rounded-2xl p-5"
@@ -999,210 +976,223 @@ useEffect(() => {
                 ))}
               </div>
 
-              <form onSubmit={(e) => {
-        e.preventDefault();
-        setSelectedOrder(null);
-      }}>
-        <Button variant="primary" type="submit" className="mt-4 w-full h-10" autoFocus>
-          Close
-        </Button>
-      </form>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setSelectedOrder(null);
+                }}
+              >
+                <Button
+                  variant="primary"
+                  type="submit"
+                  className="mt-4 w-full h-10"
+                  autoFocus
+                >
+                  Close
+                </Button>
+              </form>
             </div>
           </div>
         )}
 
-{/* Customer Details Modal - Step 1 */}
-{isCustomerModalOpen && checkoutOrder && (
-  <div 
-    className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-    onClick={(e) => {
-      if (e.target === e.currentTarget) {
-        closeAllModals();
-      }
-    }}
-    onKeyDown={(e) => {
-      if (e.key === 'Escape') {
-        closeAllModals();
-      }
-    }}
-  >
-    <div
-      className="w-full max-w-lg mx-4 rounded-2xl p-5 max-h-[90vh] overflow-y-auto"
-      style={{ backgroundColor: colors.white }}
-    >
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-extrabold">Customer Details</h2>
-        <button
-          onClick={closeAllModals}
-          className="p-1 rounded-full hover:bg-gray-100"
-          type="button"
-        >
-          <FiX size={20} />
-        </button>
-      </div>
-
-      {/* Important: Form with onSubmit */}
-      <form onSubmit={(e) => {
-        e.preventDefault();
-        updateCustomerDetails(); // This will save to DB and open confirmation modal
-      }}>
-        <div className="mb-4">
-          <label
-            className="block text-sm font-semibold mb-2"
-            style={{ color: colors.textLabel }}
-          >
-            Customer Name <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <FiUser
-              className="absolute left-3 top-1/2 -translate-y-1/2"
-              style={{ color: colors.textMuted }}
-            />
-            <input
-              ref={customerNameInputRef}
-              type="text"
-              value={customerName}
-              onChange={(e) => {
-                setCustomerName(e.target.value);
-                setNameError("");
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  customerPhoneInputRef.current?.focus();
-                }
-              }}
-              placeholder="Enter customer name"
-              className={`w-full pl-10 pr-4 py-2 rounded-lg border ${nameError ? "border-red-500" : ""}`}
-              style={{
-                borderColor: nameError ? "#EF4444" : colors.border,
-                backgroundColor: colors.white,
-                color: colors.textPrimary,
-              }}
-              autoFocus
-            />
-          </div>
-          {nameError && (
-            <p className="text-xs mt-1 text-red-500">{nameError}</p>
-          )}
-        </div>
-
-        <div className="mb-6">
-          <label
-            className="block text-sm font-semibold mb-2"
-            style={{ color: colors.textLabel }}
-          >
-            Phone Number <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <FiPhone
-              className="absolute left-3 top-1/2 -translate-y-1/2"
-              style={{ color: colors.textMuted }}
-            />
-            <input
-              ref={customerPhoneInputRef}
-              type="tel"
-              value={customerPhone}
-              onChange={(e) => {
-                const value = e.target.value.replace(/\D/g, "");
-                setCustomerPhone(value);
-                setPhoneError("");
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  // Submit the form when Enter is pressed in phone field
-                  updateCustomerDetails();
-                }
-              }}
-              maxLength={10}
-              placeholder="Enter 10-digit mobile number"
-              className={`w-full pl-10 pr-4 py-2 rounded-lg border ${phoneError ? "border-red-500" : ""}`}
-              style={{
-                borderColor: phoneError ? "#EF4444" : colors.border,
-                backgroundColor: colors.white,
-                color: colors.textPrimary,
-              }}
-            />
-          </div>
-          {phoneError && (
-            <p className="text-xs mt-1 text-red-500">{phoneError}</p>
-          )}
-          <p className="text-xs mt-1" style={{ color: colors.textMuted }}>
-            Must be 10 digits starting with 6,7,8, or 9
-          </p>
-        </div>
-
-        <div className="mb-6">
+        {/* Customer Details Modal - Step 1 */}
+        {isCustomerModalOpen && checkoutOrder && (
           <div
-            className="text-sm font-semibold mb-3"
-            style={{ color: colors.textLabel }}
-          >
-            Payment Mode <span className="text-red-500">*</span>
-          </div>
-          <div className="flex gap-4">
-            {["cash", "upi", "card"].map((mode) => (
-              <label
-                key={mode}
-                className="flex items-center gap-2 text-sm font-semibold cursor-pointer"
-                style={{ color: colors.textPrimary }}
-              >
-                <input
-                  type="radio"
-                  name="paymentMode"
-                  value={mode}
-                  checked={paymentMode === mode}
-                  onChange={() =>
-                    setPaymentMode(mode as "cash" | "upi" | "card")
-                  }
-                  style={{ accentColor: colors.primary }}
-                />
-                {mode.toUpperCase()}
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex gap-3">
-          <Button
-            variant="secondary"
-            onClick={closeAllModals}
-            type="button" // Important: this is type="button" so it doesn't submit
-            className="flex-1 h-11"
-            style={{
-              backgroundColor: colors.white,
-              color: colors.textPrimary,
-              border: `1px solid ${colors.border}`,
+            className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                closeAllModals();
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                closeAllModals();
+              }
             }}
           >
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            type="submit" // This now triggers the form's onSubmit
-            className="flex-1 h-11"
-          >
-            Continue
-          </Button>
-        </div>
-      </form>
-    </div>
-  </div>
-)}
+            <div
+              className="w-full max-w-lg mx-4 rounded-2xl p-5 max-h-[90vh] overflow-y-auto"
+              style={{ backgroundColor: colors.white }}
+            >
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-extrabold">Customer Details</h2>
+                <button
+                  onClick={closeAllModals}
+                  className="p-1 rounded-full hover:bg-gray-100"
+                  type="button"
+                >
+                  <FiX size={20} />
+                </button>
+              </div>
+
+              {/* Important: Form with onSubmit */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  updateCustomerDetails(); // This will save to DB and open confirmation modal
+                }}
+              >
+                <div className="mb-4">
+                  <label
+                    className="block text-sm font-semibold mb-2"
+                    style={{ color: colors.textLabel }}
+                  >
+                    Customer Name <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <FiUser
+                      className="absolute left-3 top-1/2 -translate-y-1/2"
+                      style={{ color: colors.textMuted }}
+                    />
+                    <input
+                      ref={customerNameInputRef}
+                      type="text"
+                      value={customerName}
+                      onChange={(e) => {
+                        setCustomerName(e.target.value);
+                        setNameError("");
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          customerPhoneInputRef.current?.focus();
+                        }
+                      }}
+                      placeholder="Enter customer name"
+                      className={`w-full pl-10 pr-4 py-2 rounded-lg border ${nameError ? "border-red-500" : ""}`}
+                      style={{
+                        borderColor: nameError ? "#EF4444" : colors.border,
+                        backgroundColor: colors.white,
+                        color: colors.textPrimary,
+                      }}
+                      autoFocus
+                    />
+                  </div>
+                  {nameError && (
+                    <p className="text-xs mt-1 text-red-500">{nameError}</p>
+                  )}
+                </div>
+
+                <div className="mb-6">
+                  <label
+                    className="block text-sm font-semibold mb-2"
+                    style={{ color: colors.textLabel }}
+                  >
+                    Phone Number <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <FiPhone
+                      className="absolute left-3 top-1/2 -translate-y-1/2"
+                      style={{ color: colors.textMuted }}
+                    />
+                    <input
+                      ref={customerPhoneInputRef}
+                      type="tel"
+                      value={customerPhone}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\D/g, "");
+                        setCustomerPhone(value);
+                        setPhoneError("");
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          // Submit the form when Enter is pressed in phone field
+                          updateCustomerDetails();
+                        }
+                      }}
+                      maxLength={10}
+                      placeholder="Enter 10-digit mobile number"
+                      className={`w-full pl-10 pr-4 py-2 rounded-lg border ${phoneError ? "border-red-500" : ""}`}
+                      style={{
+                        borderColor: phoneError ? "#EF4444" : colors.border,
+                        backgroundColor: colors.white,
+                        color: colors.textPrimary,
+                      }}
+                    />
+                  </div>
+                  {phoneError && (
+                    <p className="text-xs mt-1 text-red-500">{phoneError}</p>
+                  )}
+                  <p
+                    className="text-xs mt-1"
+                    style={{ color: colors.textMuted }}
+                  >
+                    Must be 10 digits starting with 6,7,8, or 9
+                  </p>
+                </div>
+
+                <div className="mb-6">
+                  <div
+                    className="text-sm font-semibold mb-3"
+                    style={{ color: colors.textLabel }}
+                  >
+                    Payment Mode <span className="text-red-500">*</span>
+                  </div>
+                  <div className="flex gap-4">
+                    {["cash", "upi", "card"].map((mode) => (
+                      <label
+                        key={mode}
+                        className="flex items-center gap-2 text-sm font-semibold cursor-pointer"
+                        style={{ color: colors.textPrimary }}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentMode"
+                          value={mode}
+                          checked={paymentMode === mode}
+                          onChange={() =>
+                            setPaymentMode(mode as "cash" | "upi" | "card")
+                          }
+                          style={{ accentColor: colors.primary }}
+                        />
+                        {mode.toUpperCase()}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex gap-3">
+                  <Button
+                    variant="secondary"
+                    onClick={closeAllModals}
+                    type="button" // Important: this is type="button" so it doesn't submit
+                    className="flex-1 h-11"
+                    style={{
+                      backgroundColor: colors.white,
+                      color: colors.textPrimary,
+                      border: `1px solid ${colors.border}`,
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="primary"
+                    type="submit" // This now triggers the form's onSubmit
+                    className="flex-1 h-11"
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* Order Confirmation Modal - Step 2 */}
         {isConfirmModalOpen && checkoutOrder && (
-          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-              onClick={(e) => {
-      if (e.target === e.currentTarget) {
-        closeAllModals();
-      }
-    }}
-    onKeyDown={(e) => {
-      if (e.key === 'Escape') {
-        closeAllModals();
-      }
-    }}
+          <div
+            className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                closeAllModals();
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                closeAllModals();
+              }
+            }}
           >
             <div
               className="w-full max-w-lg mx-4 rounded-2xl p-5 max-h-[90vh] overflow-y-autow-[500px] rounded-2xl p-6"
@@ -1287,38 +1277,39 @@ useEffect(() => {
                 </div>
               </div>
 
-      <form onSubmit={(e) => {
-        e.preventDefault();
-        processPayment();
-      }}>
-
-              <div className="flex gap-3">
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setIsConfirmModalOpen(false);
-                    setIsCustomerModalOpen(true);
-                  }}
-                  disabled={processingPayment}
-                  className="flex-1 h-11"
-                  style={{
-                    backgroundColor: colors.white,
-                    color: colors.textPrimary,
-                    border: `1px solid ${colors.border}`,
-                  }}
-                >
-                  Back
-                </Button>
-                <Button
-                  variant="primary"
-                  onClick={processPayment}
-                  disabled={processingPayment}
-                  className="flex-1 h-11"
-                  style={{ backgroundColor: colors.success }}
-                >
-                  {processingPayment ? "Processing..." : "Pay Now"}
-                </Button>
-              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  processPayment();
+                }}
+              >
+                <div className="flex gap-3">
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setIsConfirmModalOpen(false);
+                      setIsCustomerModalOpen(true);
+                    }}
+                    disabled={processingPayment}
+                    className="flex-1 h-11"
+                    style={{
+                      backgroundColor: colors.white,
+                      color: colors.textPrimary,
+                      border: `1px solid ${colors.border}`,
+                    }}
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    variant="primary"
+                    onClick={processPayment}
+                    disabled={processingPayment}
+                    className="flex-1 h-11"
+                    style={{ backgroundColor: colors.success }}
+                  >
+                    {processingPayment ? "Processing..." : "Pay Now"}
+                  </Button>
+                </div>
               </form>
             </div>
           </div>
