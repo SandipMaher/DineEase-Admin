@@ -349,6 +349,7 @@ if (!validateCustomerName(customerName)) {
 
 useEffect(() => {
   let timer: any;
+  let isFirstSuccessfulPoll = true; // ✅ track first SUCCESS, not first attempt
 
   const pollPending = async () => {
     try {
@@ -359,30 +360,33 @@ useEffect(() => {
         (o) => o.status === "pending"
       ).length;
 
-      // ✅ Only skip toast on the very first load
-      if (lastPendingCountRef.current === null) {
+      if (isFirstSuccessfulPoll) {
+        // ✅ Only skip toast on first SUCCESSFUL poll
         lastPendingCountRef.current = currentPendingCount;
-      } else if (currentPendingCount > lastPendingCountRef.current) {
-        // ✅ New pending order(s) arrived — show toast
-        const newOrders = currentPendingCount - lastPendingCountRef.current;
+        isFirstSuccessfulPoll = false;
+      } else if (currentPendingCount > (lastPendingCountRef.current ?? 0)) {
+        const newOrders = currentPendingCount - (lastPendingCountRef.current ?? 0);
         toast.info(
           `📥 ${newOrders} new QR order${newOrders > 1 ? "s" : ""} received!`,
           {
             position: "top-center",
             autoClose: 2500,
+            toastId: "new-order-toast", // ✅ prevents duplicate toasts
           }
         );
         lastPendingCountRef.current = currentPendingCount;
       } else {
-        // ✅ Always keep ref in sync even when count drops (e.g. order approved)
+        // ✅ Always sync ref (handles approvals/rejections)
         lastPendingCountRef.current = currentPendingCount;
       }
+      console.log("Poll result — pending count:", currentPendingCount, "ref:", lastPendingCountRef.current);
 
       setOrders(list);
     } catch (e) {
-      console.log("Polling failed:", e);
+      console.error("Polling failed:", e);
+      // ✅ Don't update ref on failure — retry next cycle
     } finally {
-      timer = setTimeout(pollPending, 3000);
+      timer = setTimeout(pollPending, 6000);
     }
   };
 
