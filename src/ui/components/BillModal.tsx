@@ -1,7 +1,10 @@
 import React from "react";
+import { useEffect, useState } from "react";
 import { FiX, FiPrinter } from "react-icons/fi";
 import { colors } from "../../common/Colors";
 import { Button } from "../components/Button"; 
+import QRCodeLib from "qrcode";
+
 
 export type BillData = {
   restroname: string;
@@ -24,6 +27,7 @@ export type BillData = {
   gstRate?: number;
   gstAmount?: number;
   totalAmount?: number;
+    restroUpiId?: string;  
 };
 
 type BillModalProps = {
@@ -32,12 +36,23 @@ type BillModalProps = {
 };
 
 export default function BillModal({ billData, onClose }: BillModalProps) {
+
+   const [qrDataUrl, setQrDataUrl] = useState<string>("");
+
+
+
   const subtotal = billData.items.reduce(
     (sum, item) => sum + (item.price || 0) * item.qty,
     0,
   );
   const tax = billData.gstAmount ?? 0;
   const total = billData.totalAmount ?? subtotal + tax;
+
+    useEffect(() => {
+    if (!billData.restroUpiId) return;
+    const upiUrl = `upi://pay?pa=${billData.restroUpiId}&pn=${encodeURIComponent(billData.restroname)}&am=${total.toFixed(2)}&cu=INR&tn=Bill%20Payment`;
+    QRCodeLib.toDataURL(upiUrl, { width: 140, margin: 1 }).then(setQrDataUrl);
+  }, [billData.restroUpiId, total]);
 
   const billNumber = billData.orderNumber
     ? `#${billData.orderNumber}`
@@ -50,9 +65,27 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
       year: "numeric",
     });
 
-  const handlePrint = () => {
+ const handlePrint = async () => {
     const printContent = document.getElementById("bill-print-area");
     if (!printContent) return;
+
+    let qrImageTag = "";
+    if (billData.restroUpiId) {
+      const upiUrl = `upi://pay?pa=${billData.restroUpiId}&pn=${encodeURIComponent(billData.restroname)}&am=${total.toFixed(2)}&cu=INR&tn=Bill%20Payment`;
+      const qrBase64 = await QRCodeLib.toDataURL(upiUrl, { width: 140, margin: 1 });
+      qrImageTag = `
+        <div style="border-top:1px dashed #888;margin:8px 0;"></div>
+        <div style="text-align:center;margin:10px 0;">
+          <div style="font-size:11px;font-weight:bold;margin-bottom:6px;">
+            Scan to Pay ₹${total.toFixed(2)}
+          </div>
+          <img src="${qrBase64}" style="width:140px;height:140px;display:block;margin:0 auto;" />
+          <div style="font-size:10px;color:#777;margin-top:4px;">
+            ${billData.restroUpiId}
+          </div>
+        </div>
+      `;
+    }
 
     const printWindow = window.open("", "_blank", "width=400,height=700");
     if (!printWindow) return;
@@ -71,14 +104,14 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
               padding: 20px;
               max-width: 320px;
               margin: 0 auto;
-              text-transform: uppercase;
             }
-            img { max-width: 80px; max-height: 80px; object-fit: contain; display: block; margin: 0 auto 6px; }
+            img { object-fit: contain; display: block; margin: 0 auto; }
             @media print { body { padding: 0; } }
           </style>
         </head>
         <body>
           ${printContent.innerHTML}
+          ${qrImageTag}
           <script>
             window.onload = function() {
               window.print();
@@ -90,7 +123,6 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
     `);
     printWindow.document.close();
   };
-
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
       <div
@@ -124,7 +156,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
               fontFamily: "'Courier New', monospace",
               textTransform: "uppercase",
             }}
-          >
+           >
             {/* Restaurant Header */}
             <div style={{ textAlign: "center", marginBottom: 8 }}>
               {billData.restroLogo ? (
@@ -346,6 +378,31 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
             >
               <div>Thank you. visit again!</div>
             </div>
+
+              <div style={{ borderTop: "1px silid #111", margin: "8px 0" }} />
+
+
+            {/* ── UPI QR CODE ── */}
+{billData.restroUpiId && (
+  <>
+    <div style={{ borderTop: "1px dashed #888", margin: "8px 0" }} />
+    <div style={{ textAlign: "center", margin: "10px 0" }}>
+      <div style={{ fontSize: 11, fontWeight: "bold", marginBottom: 6 }}>
+        Scan to Pay ₹{total.toFixed(2)}
+      </div>
+      {qrDataUrl && (
+        <img
+          src={qrDataUrl}
+          style={{ width: 140, height: 140, display: "block", margin: "0 auto" }}
+          alt="UPI QR"
+        />
+      )}
+      <div style={{ fontSize: 10, color: "#777", marginTop: 6 }}>
+        {billData.restroUpiId}
+      </div>
+    </div>
+  </>
+)}
           </div>
         </div>
 

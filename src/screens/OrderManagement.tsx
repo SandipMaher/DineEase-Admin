@@ -107,6 +107,8 @@ const isToday = (dateString: string): boolean => {
 
   const [restaurantLogo, setRestaurantLogo] = useState("");
   const [restaurantAddress, setRestaurantAddress] = useState("");
+  const [restaurantUpiId, setRestaurantUpiId] = useState("");
+
 
   // Validation functions
 const validateCustomerName = (name: string): boolean => {
@@ -343,6 +345,7 @@ if (!validateCustomerName(customerName)) {
       setRestaurantName(data?.restroname || "Restaurant");
       setRestaurantLogo(data?.logo ? `${FILE_BASE_URL}${data.logo}` : "");
       setRestaurantAddress(data?.address || "");
+      setRestaurantUpiId(data?.upiId || "");
     };
     init();
   }, []);
@@ -918,6 +921,8 @@ useEffect(() => {
                                     restroname: restaurantName,
                                     restroLogo: restaurantLogo,
                                     restroAddress: restaurantAddress,
+                                    restroUpiId: restaurantUpiId,
+
                                     tableNumber: o.tableNumber,
                                     customerName: o.customerName || "",
                                     customerPhone: o.customerPhone || "",

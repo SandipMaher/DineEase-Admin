@@ -23,6 +23,7 @@ interface AdminProfile {
   city: string;
   address: string;
   logo: string;   // stored as "/uploads/logo-xxx.jpg" in DB
+    upiId: string; 
 }
 
 // ─── Reusable Field ───────────────────────────────────────────────────────────
@@ -75,7 +76,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function MyAccount() {
   const [profile, setProfile] = useState<AdminProfile>({
-    name: "", email: "", restroname: "", phone: "", city: "", address: "", logo: "",
+    name: "", email: "", restroname: "", phone: "", city: "", address: "", logo: "", upiId: "",
   });
 
   // Logo state
@@ -107,6 +108,7 @@ export default function MyAccount() {
           restroname: d.restroname || "", phone: d.phone || "",
           city: d.city || "", address: d.address || "",
           logo: d.logo || "",
+          upiId: d.upiId || "",
         });
         // If there's a logo stored, show it
         if (d.logo) setLogoPreview(d.logo);
@@ -174,6 +176,8 @@ export default function MyAccount() {
     formData.append("phone",      profile.phone);
     formData.append("city",       profile.city);
     formData.append("address",    profile.address);
+    formData.append("upiId",      profile.upiId ?? "");
+
     let logoUrl = "";
 
 if (logoFile) {
@@ -364,6 +368,11 @@ if (logoUrl) {
             value={profile.phone} onChange={(v) => setProfile((p) => ({ ...p, phone: v }))}
             placeholder="e.g. 9876543210"
           />
+          <Field
+  label="UPI ID (for bill QR)" icon={<FiPhone size={15} />}
+  value={profile.upiId} onChange={(v) => setProfile((p) => ({ ...p, upiId: v }))}
+  placeholder="e.g. 9876543210@paytm or hotel@okaxis"
+/>
 
           <Button
             variant="primary"
