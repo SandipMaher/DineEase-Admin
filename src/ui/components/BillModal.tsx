@@ -69,23 +69,6 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
     const printContent = document.getElementById("bill-print-area");
     if (!printContent) return;
 
-    let qrImageTag = "";
-    if (billData.restroUpiId) {
-      const upiUrl = `upi://pay?pa=${billData.restroUpiId}&pn=${encodeURIComponent(billData.restroname)}&am=${total.toFixed(2)}&cu=INR&tn=Bill%20Payment`;
-      const qrBase64 = await QRCodeLib.toDataURL(upiUrl, { width: 140, margin: 1 });
-      qrImageTag = `
-        <div style="border-top:1px dashed #888;margin:8px 0;"></div>
-        <div style="text-align:center;margin:10px 0;">
-          <div style="font-size:11px;font-weight:bold;margin-bottom:6px;">
-            Scan to Pay ₹${total.toFixed(2)}
-          </div>
-          <img src="${qrBase64}" style="width:140px;height:140px;display:block;margin:0 auto;" />
-          <div style="font-size:10px;color:#777;margin-top:4px;">
-            ${billData.restroUpiId}
-          </div>
-        </div>
-      `;
-    }
 
     const printWindow = window.open("", "_blank", "width=400,height=700");
     if (!printWindow) return;
@@ -111,7 +94,6 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
         </head>
         <body>
           ${printContent.innerHTML}
-          ${qrImageTag}
           <script>
             window.onload = function() {
               window.print();
