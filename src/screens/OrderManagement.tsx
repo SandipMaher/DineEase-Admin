@@ -84,12 +84,19 @@ export default function OrderManagement() {
 
   // Bill modal state
   const [billData, setBillData] = useState<BillData | null>(null);
-  const [isBillModalOpen, setIsBillModalOpen] = useState(false);
+  const [isBillModalOpen, setIsBillModalOpen] = useState(false);  
+
+  // Add this function to check if an order is from today
+const isToday = (dateString: string): boolean => {
+  const orderDate = new Date(dateString).toDateString();
+  const today = new Date().toDateString();
+  return orderDate === today;
+};
 
   const activeCount = orders.filter((o) => o.status === "active").length;
   const pendingCount = orders.filter((o) => o.status === "pending").length;
-  const paidCount = orders.filter((o) => o.status === "completed").length;
-  const rejectedCount = orders.filter((o) => o.status === "rejected").length;
+  const paidCount = orders.filter((o) => o.status === "completed" && isToday(o.createdAt)).length;
+  const rejectedCount = orders.filter((o) => o.status === "rejected"  && isToday(o.createdAt)).length;
 
   const [deleteOrderId, setDeleteOrderId] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
