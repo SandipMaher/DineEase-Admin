@@ -348,19 +348,21 @@ if (!validateCustomerName(customerName)) {
         const res: any = await API<any>("GET", URL_PATH.GetOrders);
         const list: Order[] = res?.data ?? res ?? [];
 
-        const pendingCount = list.filter((o) => o.status === "pending").length;
+      // Calculate pending count from the new list
+      const newPendingCount = list.filter((o) => o.status === "pending").length;
 
-        if (lastPendingCountRef.current === null) {
-          lastPendingCountRef.current = pendingCount;
-        } else {
-          if (pendingCount > lastPendingCountRef.current) {
-            toast.info("📥 New QR order received!", {
-              position: "top-center",
-              autoClose: 2500,
-            });
-          }
-          lastPendingCountRef.current = pendingCount;
+      // Compare with previous count (if it exists)
+      if (lastPendingCountRef.current !== null) {
+        if (newPendingCount > lastPendingCountRef.current) {
+          toast.info("📥 New QR order received!", {
+            position: "top-center",
+            autoClose: 2500,
+          });
         }
+      }
+
+      // Update the ref with the new count
+      lastPendingCountRef.current = newPendingCount;
 
         setOrders(list);
       } catch (e) {
