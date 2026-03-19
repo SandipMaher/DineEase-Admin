@@ -42,6 +42,7 @@ const defaultImage = "/foodimage.jpg";
 const MenuManagement: React.FC = () => {
   /* -------------------- STATES -------------------- */
   const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -290,7 +291,7 @@ const MenuManagement: React.FC = () => {
   });
 
   const handleSaveDish = async () => {
-     if (isSubmitting || isUploadingModel) return;
+    if (isSubmitting || isUploadingModel) return;
 
     if (
       !newDish.name ||
@@ -552,6 +553,7 @@ const MenuManagement: React.FC = () => {
 
       setDishes(res.data);
       setTotalPages(res.totalPages);
+      setTotalCount(res.total);
     } catch {
       toast.error("Failed to fetch dishes");
     }
@@ -691,79 +693,109 @@ const MenuManagement: React.FC = () => {
         {/* CATEGORY FILTERS */}
 
         {/* CATEGORY DROPDOWN */}
-        <div className="flex flex-wrap gap-8 mb-6 items-center">
-          {/* CATEGORY */}
-          <select
-            value={selectedCategory || ""}
-            onChange={(e) => setSelectedCategory(e.target.value || null)}
-            className="px-4 py-2 rounded-3xl border"
-            style={{
-              backgroundColor: colors.white,
-              color: colors.textPrimary,
-              borderColor: colors.neutral[500],
-            }}
-          >
-            <option value="">All Categories</option>
-            {categories.map((cat) => (
-              <option key={cat._id} value={cat._id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+          <div className="flex flex-wrap gap-4 items-center">
+            {/* CATEGORY */}
+            <select
+              value={selectedCategory || ""}
+              onChange={(e) => setSelectedCategory(e.target.value || null)}
+              className="px-4 py-2 rounded-3xl border"
+              style={{
+                backgroundColor: colors.white,
+                color: colors.textPrimary,
+                borderColor: colors.neutral[500],
+              }}
+            >
+              <option value="">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat._id} value={cat._id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
 
-          {/* TYPE */}
-          <select
-            value={selectedType || ""}
-            onChange={(e) =>
-              setSelectedType(
-                e.target.value === "" ? null : (e.target.value as any),
-              )
-            }
-            className="px-4 py-2 rounded-3xl border"
-            style={{
-              backgroundColor: colors.white,
-              color: colors.textPrimary,
-              borderColor: colors.neutral[500],
-            }}
-          >
-            <option value="">All Types</option>
-            <option value="veg">Veg</option>
-            <option value="nonveg">Non-Veg</option>
-          </select>
+            {/* TYPE */}
+            <select
+              value={selectedType || ""}
+              onChange={(e) =>
+                setSelectedType(
+                  e.target.value === "" ? null : (e.target.value as any),
+                )
+              }
+              className="px-4 py-2 rounded-3xl border"
+              style={{
+                backgroundColor: colors.white,
+                color: colors.textPrimary,
+                borderColor: colors.neutral[500],
+              }}
+            >
+              <option value="">All Types</option>
+              <option value="veg">Veg</option>
+              <option value="nonveg">Non-Veg</option>
+            </select>
 
-          {/* STATUS */}
-          <select
-            value={selectedStatus || ""}
-            onChange={(e) =>
-              setSelectedStatus(
-                e.target.value === "" ? null : (e.target.value as any),
-              )
-            }
-            className="px-4 py-2 rounded-3xl border"
-            style={{
-              backgroundColor: colors.white,
-              color: colors.textPrimary,
-              borderColor: colors.neutral[500],
-            }}
-          >
-            <option value="">All Status</option>
-            <option value="available">Available</option>
-            <option value="unavailable">Unavailable</option>
-          </select>
+            {/* STATUS */}
+            <select
+              value={selectedStatus || ""}
+              onChange={(e) =>
+                setSelectedStatus(
+                  e.target.value === "" ? null : (e.target.value as any),
+                )
+              }
+              className="px-4 py-2 rounded-3xl border"
+              style={{
+                backgroundColor: colors.white,
+                color: colors.textPrimary,
+                borderColor: colors.neutral[500],
+              }}
+            >
+              <option value="">All Status</option>
+              <option value="available">Available</option>
+              <option value="unavailable">Unavailable</option>
+            </select>
 
-          {/* CLEAR ALL */}
-          <Button
-            variant="danger"
-            onClick={() => {
-              setSelectedCategory(null);
-              setSelectedType(null);
-              setSelectedStatus(null);
-              setSearch("");
+            <div className="relative group inline-block">
+              {/* CLEAR ALL */}
+              <Button
+                variant="danger"
+                onClick={() => {
+                  setSelectedCategory(null);
+                  setSelectedType(null);
+                  setSelectedStatus(null);
+                  setSearch("");
+                }}
+                className="px-4 py-2 border rounded-3xl focus:outline-none focus:ring-0 focus:border-neutral-600"
+                style={{
+                  backgroundColor: colors.white,
+                  color: colors.danger,
+                  borderColor: colors.neutral[600],
+                }}
+              >
+                Clear
+              </Button>
+
+              {/* Tooltip */}
+              <span
+                className="absolute bottom-12 left-1/2 -translate-x-1/2 text-xs px-3 py-2 rounded-3xl opacity-0 group-hover:opacity-100 transition whitespace-nowrap"
+                style={{
+                  backgroundColor: colors.textLabel,
+                  color: colors.white,
+                }}
+              >
+                Clear Filters
+              </span>
+            </div>
+          </div>
+          <div
+            className="text-[20px] font-semibold px-4 py-2 border rounded-3xl whitespace-nowrap ml-auto mr-[140px]"
+            style={{
+              backgroundColor: colors.cardSoft,
+              borderColor: colors.neutral[600],
+              color: colors.textPrimary,
             }}
-            className="px-4 py-2 rounded-3xl"
           >
-            Clear All
-          </Button>
+            Total Items: {totalCount}
+          </div>
         </div>
 
         {selectedCategory && (
@@ -785,11 +817,14 @@ const MenuManagement: React.FC = () => {
 
         {/* DISH LIST TABLE */}
         <div
-          className="overflow-x-auto rounded-xl"
+          className="overflow-x-auto rounded-xl min-h-[600px] flex flex-col justify-between"
           style={{ backgroundColor: colors.card }}
         >
           <table className="w-full text-left">
-            <thead style={{ backgroundColor: colors.cardSoft }}>
+            <thead
+              className="sticky top-0 z-10"
+              style={{ backgroundColor: colors.cardSoft }}
+            >
               <tr className="text-sm">
                 <th className="p-4">SR.NO.</th>
                 <th className="p-4">Icon</th>
@@ -860,7 +895,10 @@ const MenuManagement: React.FC = () => {
                     </td>
 
                     {/* PRICE */}
-                    <td className="p-4 text-green-600 font-semibold">
+                    <td
+                      className="p-4 text font-semibold"
+                      style={{ color: colors.primary }}
+                    >
                       ₹{dish.price}
                     </td>
 
@@ -871,7 +909,7 @@ const MenuManagement: React.FC = () => {
                         className="w-11 h-5 flex items-center rounded-full p-1 cursor-pointer transition-all duration-300"
                         style={{
                           backgroundColor: dish.isAvailable
-                            ? colors.success
+                            ? colors.primary
                             : colors.neutral[400],
                         }}
                       >
@@ -1003,14 +1041,13 @@ const MenuManagement: React.FC = () => {
         )} */}
 
         {isModalOpen && (
-          <div className="fixed inset-0 bg-black/50 flex justify-center items-start sm:items-center z-50 overflow-y-auto p-4">
+          <div className="fixed inset-0 bg-black/40 flex justify-center items-start sm:items-center z-50 overflow-y-auto p-4">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                  handleSaveDish();
-                
+                handleSaveDish();
               }}
-              className="w-full max-w-2xl rounded-3xl overflow-hidden my-4 max-h-[90vh] flex flex-col"
+              className="w-full max-w-xl rounded-3xl overflow-hidden my-6 max-h-[90vh] flex flex-col"
               style={{
                 backgroundColor: colors.card,
                 boxShadow:
@@ -1029,7 +1066,7 @@ const MenuManagement: React.FC = () => {
                   {editingDishId ? "Update Dish" : "Add New Dish"}
                 </h2>
                 <button
-                type="button" 
+                  type="button"
                   onClick={() => setIsModalOpen(false)}
                   className="p-1 rounded-full hover:bg-gray-100 transition-colors"
                 >
@@ -1061,7 +1098,7 @@ const MenuManagement: React.FC = () => {
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g., Margherita Pizza"
+                    placeholder="e.g., Cheese Pizza"
                     value={newDish.name}
                     onChange={(e) =>
                       setNewDish({ ...newDish, name: e.target.value })
@@ -1173,12 +1210,12 @@ const MenuManagement: React.FC = () => {
                     Food Type <span className="text-red-500">*</span>
                   </label>
                   <div className="flex gap-6">
-                    <label   className={`flex items-center gap-2 cursor-pointer px-3 py-1 rounded-lg border ${
-    newDish.isVeg === true
-      ? "border-green-600 bg-green-50"
-      : "border-gray-300"
-  }`}
-                    
+                    <label
+                      className={`flex items-center gap-2 cursor-pointer px-3 py-1 rounded-lg border ${
+                        newDish.isVeg === true
+                          ? "border-green-600 bg-green-50"
+                          : "border-gray-300"
+                      }`}
                     >
                       <input
                         type="radio"
@@ -1192,13 +1229,12 @@ const MenuManagement: React.FC = () => {
                         Veg
                       </span>
                     </label>
-                    <label   className={`flex items-center gap-2 cursor-pointer px-3 py-1 rounded-lg border ${
-    newDish.isVeg === false
-      ? "border-red-600 bg-red-50"
-      : "border-gray-300"
-  }`}
-
-                    
+                    <label
+                      className={`flex items-center gap-2 cursor-pointer px-3 py-1 rounded-lg border ${
+                        newDish.isVeg === false
+                          ? "border-red-600 bg-red-50"
+                          : "border-gray-300"
+                      }`}
                     >
                       <input
                         type="radio"
@@ -1533,7 +1569,7 @@ const MenuManagement: React.FC = () => {
 
               <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6">
                 <Button
-                 type="button"
+                  type="button"
                   variant="secondary"
                   onClick={() => setIsCategoryModalOpen(false)}
                   className="px-4 py-2 rounded-3xl"
