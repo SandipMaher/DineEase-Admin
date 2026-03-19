@@ -61,6 +61,8 @@ export default function History() {
 
   const [restaurantLogo, setRestaurantLogo] = useState("");
   const [restaurantAddress, setRestaurantAddress] = useState("");
+  const [restaurantUpiId, setRestaurantUpiId] = useState("");
+
 
   /* ==================== Fetch Tables ==================== */
 
@@ -104,6 +106,8 @@ export default function History() {
       setRestaurantName(data?.restroname || "Restaurant");
       setRestaurantLogo(data?.logo ? `${FILE_BASE_URL}${data.logo}` : "");
       setRestaurantAddress(data?.address || "");
+      setRestaurantUpiId(data?.upiId || "");
+
     };
     init();
   }, []);
@@ -415,6 +419,8 @@ export default function History() {
                                 restroname: restaurantName,
                                 restroLogo: restaurantLogo,
                                 restroAddress: restaurantAddress,
+                                restroUpiId: restaurantUpiId,
+
                                 tableNumber: o.tableNumber,
                                 customerName: o.customerName || "",
                                 customerPhone: o.customerPhone || "",
