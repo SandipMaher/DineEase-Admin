@@ -340,44 +340,51 @@ if (!validateCustomerName(customerName)) {
     init();
   }, []);
 
-  useEffect(() => {
-    let timer: any;
+useEffect(() => {
+  let timer: any;
 
-    const pollPending = async () => {
-      try {
-        const res: any = await API<any>("GET", URL_PATH.GetOrders);
-        const list: Order[] = res?.data ?? res ?? [];
+  const pollPending = async () => {
+    try {
+      const res: any = await API<any>("GET", URL_PATH.GetOrders);
+      const list: Order[] = res?.data ?? res ?? [];
 
-      // Calculate pending count from the new list
-      const newPendingCount = list.filter((o) => o.status === "pending").length;
+      const currentPendingCount = list.filter(
+        (o) => o.status === "pending"
+      ).length;
 
-      // Compare with previous count (if it exists)
-      if (lastPendingCountRef.current !== null) {
-        if (newPendingCount > lastPendingCountRef.current) {
-          toast.info("📥 New QR order received!", {
+      // ✅ Only skip toast on the very first load
+      if (lastPendingCountRef.current === null) {
+        lastPendingCountRef.current = currentPendingCount;
+      } else if (currentPendingCount > lastPendingCountRef.current) {
+        // ✅ New pending order(s) arrived — show toast
+        const newOrders = currentPendingCount - lastPendingCountRef.current;
+        toast.info(
+          `📥 ${newOrders} new QR order${newOrders > 1 ? "s" : ""} received!`,
+          {
             position: "top-center",
             autoClose: 2500,
-          });
-        }
+          }
+        );
+        lastPendingCountRef.current = currentPendingCount;
+      } else {
+        // ✅ Always keep ref in sync even when count drops (e.g. order approved)
+        lastPendingCountRef.current = currentPendingCount;
       }
 
-      // Update the ref with the new count
-      lastPendingCountRef.current = newPendingCount;
+      setOrders(list);
+    } catch (e) {
+      console.log("Polling failed:", e);
+    } finally {
+      timer = setTimeout(pollPending, 3000);
+    }
+  };
 
-        setOrders(list);
-      } catch (e) {
-        console.log("Polling failed:", e);
-      } finally {
-        timer = setTimeout(pollPending, 3000);
-      }
-    };
+  pollPending();
 
-    pollPending();
-
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
-  }, []);
+  return () => {
+    if (timer) clearTimeout(timer);
+  };
+}, []);
 
   // Keyboard shortcut: Ctrl/Cmd + K to focus search
 useEffect(() => {
