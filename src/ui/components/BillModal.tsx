@@ -84,8 +84,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
               max-width: 320px;
               margin: 0 auto;
             }
-              .bill-logo {
-  filter: grayscale(100%) contrast(150%);
+              filter: grayscale(100%) contrast(300%) brightness(0.3);
 }
             img { object-fit: contain; display: block; margin: 0 auto; }
             @media print { body { padding: 0; } }
