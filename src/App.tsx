@@ -41,6 +41,7 @@ import OrderManagement from "./screens/OrderManagement";
 import Analytics from "./screens/Dashboard";
 import History from "./screens/History";
 import MyAccount from "./screens/MyAccount";
+import LandingPage from "./screens/LandingPage";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -52,6 +53,9 @@ export default function App() {
           <ToastContainer position="top-center" autoClose={2500} />
 
       <Routes>
+                {/* Public Landing Page - Root Route */}
+        <Route path="/" element={<LandingPage />} />
+
         {/* Auth Pages */}
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/register" element={<AdminRegister />} />
