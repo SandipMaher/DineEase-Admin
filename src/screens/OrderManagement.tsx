@@ -384,7 +384,7 @@ useEffect(() => {
       } else if (currentPendingCount > (lastPendingCountRef.current ?? 0)) {
         const newOrders = currentPendingCount - (lastPendingCountRef.current ?? 0);
         toast.info(
-          `📥 ${newOrders} new QR order${newOrders > 1 ? "s" : ""} received!`,
+          `📥 ${newOrders} new Online order${newOrders > 1 ? "s" : ""} received!`,
           {
             position: "top-center",
             autoClose: 2500,

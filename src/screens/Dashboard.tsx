@@ -30,7 +30,7 @@ interface Order {
   customerName?: string;
   customerPhone?: string;
   status: "pending" | "active" | "completed" | "rejected" | "cancelled";
-  source: "counter" | "qr";
+  source: "pos" | "online";
   paymentMode?: "cash" | "upi" | "card" | "other";
   rejectReason?: string;
   createdAt: string;
@@ -271,9 +271,9 @@ export default function Dashboard() {
     earningsRevenueMap[p] = paid.reduce((s, o) => s + getOrderRevenue(o), 0);
     earningsCountMap[p]   = po.length;
  
-    const dineInPaid      = paid.filter((o) => o.source === "counter");
+    const dineInPaid      = paid.filter((o) => o.source === "pos");
     dineInRevenueMap[p]   = dineInPaid.reduce((s, o) => s + getOrderRevenue(o), 0);
-    dineInCountMap[p]     = po.filter((o) => o.source === "counter").length;
+    dineInCountMap[p]     = po.filter((o) => o.source === "pos").length;
   });
  
   // ── Chart data maps for all periods ──────────────────────────────────────
@@ -283,8 +283,8 @@ export default function Dashboard() {
  
   periods.forEach((p) => {
     const periodOrders = filterByPeriod(allOrders, p);
-    dineInDataMap[p]  = buildSalesData(periodOrders.filter((o) => o.source === "counter" && o.status === "completed"), p);
-    qrDataMap[p]      = buildSalesData(periodOrders.filter((o) => o.source === "qr"      && o.status === "completed"), p);
+    dineInDataMap[p]  = buildSalesData(periodOrders.filter((o) => o.source === "pos" && o.status === "completed"), p);
+    qrDataMap[p]      = buildSalesData(periodOrders.filter((o) => o.source === "online"      && o.status === "completed"), p);
     ordersChartMap[p] = buildOrdersData(periodOrders, p);
   });
  
@@ -517,7 +517,7 @@ todayDelta={dineInRevenueMap["today"] ?? 0}                  />
                 </div>
                 <div className="fa3">
                   <SalesBarChart
-                    title="QR Sales"
+                    title="Online Sales"
                     barColor="#FCD34D"
                     legendLabel="QR Scan"
                     dataMap={qrDataMap}

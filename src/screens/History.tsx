@@ -347,11 +347,11 @@ export default function History() {
                         className="px-3 py-1 rounded-full text-xs font-semibold capitalize"
                         style={{
                           backgroundColor:
-                            o.source === "qr" ? "#dbeafe" : "#f3f4f6",
-                          color: o.source === "qr" ? "#1e40af" : "#374151",
+                            o.source === "online" ? "#dbeafe" : "#f3f4f6",
+                          color: o.source === "online" ? "#1e40af" : "#374151",
                         }}
                       >
-                        {o.source || "counter"}
+                        {o.source || "pos"}
                       </span>
                     </td>
 
