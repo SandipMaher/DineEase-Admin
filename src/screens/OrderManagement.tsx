@@ -79,6 +79,8 @@ export default function OrderManagement() {
   const [paymentMode, setPaymentMode] = useState<"cash" | "upi" | "card">(
     "cash",
   );
+  const [customerMail, setCustomerMail] = useState("");
+const [mailError, setMailError] = useState("");
 
   const [processingPayment, setProcessingPayment] = useState(false);
 
@@ -121,6 +123,10 @@ const isToday = (dateString: string): boolean => {
     const phoneRegex = /^[6-9]\d{9}$/;
     return phoneRegex.test(phone.trim());
   };
+
+  const validateEmail = (email: string): boolean => {
+  return /^\S+@\S+\.\S+$/.test(email);
+};
 
   const [nameError, setNameError] = useState<string>("");
   const [phoneError, setPhoneError] = useState<string>("");
@@ -246,6 +252,7 @@ const isToday = (dateString: string): boolean => {
         {
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
+          customerMail: customerMail.trim(),
         },
       );
 
@@ -356,6 +363,12 @@ useEffect(() => {
   let isFirstSuccessfulPoll = true; // ✅ track first SUCCESS, not first attempt
 
   const pollPending = async () => {
+   // ✅ Skip polling when tab is inactive
+    if (document.hidden) {
+      timer = setTimeout(pollPending, 6000);
+      return;
+    }
+
     try {
       const res: any = await API<any>("GET", URL_PATH.GetOrders);
       const list: Order[] = res?.data ?? res ?? [];
@@ -460,15 +473,19 @@ useEffect(() => {
         if (statusFilter === "all") return true;
         return o.status === statusFilter;
       })
-      .sort((a, b) => {
-        const statusDiff = statusPriority[a.status] - statusPriority[b.status];
 
-        if (statusDiff !== 0) return statusDiff;
+.sort((a, b) => {
+  if (a.status !== b.status) {
+    return statusPriority[a.status] - statusPriority[b.status];
+  }
 
-        return (
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-      })
+  if (a.status === "active") {
+    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+  }
+
+  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+})
+
       .map((o) => {
         const tableNumber = tablesMap[o.tableId] || String(o.tableId).slice(-6);
 
@@ -1146,6 +1163,21 @@ useEffect(() => {
                     Must be 10 digits starting with 6,7,8, or 9
                   </p>
                 </div>
+                <div className="mb-6">
+  <label className="block text-sm font-semibold mb-2">
+    Email
+  </label>
+  <input
+    type="email"
+    value={customerMail}
+    onChange={(e) => {
+      setCustomerMail(e.target.value);
+      setMailError("");
+    }}
+    placeholder="Enter email"
+    className="w-full px-4 py-2 rounded-lg border"
+  />
+</div>
 
                 <div className="mb-6">
                   <div
