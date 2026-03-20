@@ -1,7 +1,7 @@
 import React from "react";
 import { FiX, FiPrinter } from "react-icons/fi";
 import { colors } from "../../common/Colors";
-import { Button } from "../components/Button"; 
+import { Button } from "../components/Button";
 
 export type BillData = {
   restroname: string;
@@ -32,6 +32,7 @@ type BillModalProps = {
 };
 
 export default function BillModal({ billData, onClose }: BillModalProps) {
+  const logoUrl = billData.restroLogo || "";
   const subtotal = billData.items.reduce(
     (sum, item) => sum + (item.price || 0) * item.qty,
     0,
@@ -74,6 +75,10 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
               text-transform: uppercase;
             }
             img { max-width: 80px; max-height: 80px; object-fit: contain; display: block; margin: 0 auto 6px; }
+
+            .bill-logo {
+  filter: grayscale(100%) contrast(130%);
+}
             @media print { body { padding: 0; } }
           </style>
         </head>
@@ -129,13 +134,19 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
             <div style={{ textAlign: "center", marginBottom: 8 }}>
               {billData.restroLogo ? (
                 <img
-                  src={billData.restroLogo}
+                  src={logoUrl || "/foodimage.jpg"}
                   alt="Restaurant Logo"
+                  className="bill-logo"
+                  onError={(e) => {
+                    e.currentTarget.src = "/foodimage.jpg";
+                  }}
                   style={{
                     width: 72,
                     height: 72,
                     objectFit: "contain",
+                    borderRadius: "50%",
                     margin: "0 auto 6px",
+                    border: "2px solid #eee",
                   }}
                 />
               ) : (
@@ -151,6 +162,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
                     color: "#555",
                     marginTop: 3,
                     lineHeight: 1.5,
+                    fontWeight: 900,
                   }}
                 >
                   {billData.restroAddress}
@@ -358,7 +370,11 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
             variant="secondary"
             onClick={onClose}
             className="flex-1 h-11 rounded-xl font-bold border text-sm"
-            style={{ backgroundColor: colors.white, color: colors.textPrimary, border: '1px solid ${colors.border}' }}
+            style={{
+              backgroundColor: colors.white,
+              color: colors.textPrimary,
+              border: "1px solid ${colors.border}",
+            }}
           >
             Close
           </Button>

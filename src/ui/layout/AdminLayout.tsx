@@ -111,7 +111,7 @@ const LogoAvatar = ({ size }: { size: "sm" | "md" | "lg" }) => {
         style={{ backgroundColor: colors.primary }}
       >
         {logoUrl ? (
-          <img src={logoUrl} alt="logo" className="h-full w-full object-cover" />
+          <img src={logoUrl} alt="logo" className="h-full w-full " />
         ) : (
           <span className={emojiClass}>🍽</span>
         )}
