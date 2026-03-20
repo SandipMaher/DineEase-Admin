@@ -219,7 +219,7 @@ export default function Dashboard() {
           name: c.item.name,
           price: c.item.price,
         })),
-        source: "counter",
+        source: "pos",
       });
 
       toast.success("Order placed ✅");
