@@ -351,7 +351,7 @@ const isToday = (dateString: string): boolean => {
       const res: any = await API("GET", URL_PATH.GetAdminProfile);
       const data = res?.admin || res?.data;
       setRestaurantName(data?.restroname || "Restaurant");
-      setRestaurantLogo(data?.logo ? `${FILE_BASE_URL}${data.logo}` : "");
+      setRestaurantLogo(data?.logo || "");
       setRestaurantAddress(data?.address || "");
       setRestaurantUpiId(data?.upiId || "");
     };

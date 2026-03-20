@@ -2,9 +2,8 @@ import React from "react";
 import { useEffect, useState } from "react";
 import { FiX, FiPrinter } from "react-icons/fi";
 import { colors } from "../../common/Colors";
-import { Button } from "../components/Button"; 
+import { Button } from "../components/Button";
 import QRCodeLib from "qrcode";
-
 
 export type BillData = {
   restroname: string;
@@ -27,7 +26,7 @@ export type BillData = {
   gstRate?: number;
   gstAmount?: number;
   totalAmount?: number;
-    restroUpiId?: string;  
+  restroUpiId?: string;
 };
 
 type BillModalProps = {
@@ -36,10 +35,8 @@ type BillModalProps = {
 };
 
 export default function BillModal({ billData, onClose }: BillModalProps) {
-
-   const [qrDataUrl, setQrDataUrl] = useState<string>("");
-
-
+  const logoUrl = billData.restroLogo || "";
+  const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
   const subtotal = billData.items.reduce(
     (sum, item) => sum + (item.price || 0) * item.qty,
@@ -48,7 +45,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
   const tax = billData.gstAmount ?? 0;
   const total = billData.totalAmount ?? subtotal + tax;
 
-    useEffect(() => {
+  useEffect(() => {
     if (!billData.restroUpiId) return;
     const upiUrl = `upi://pay?pa=${billData.restroUpiId}&pn=${encodeURIComponent(billData.restroname)}&am=${total.toFixed(2)}&cu=INR&tn=Bill%20Payment`;
     QRCodeLib.toDataURL(upiUrl, { width: 140, margin: 1 }).then(setQrDataUrl);
@@ -65,10 +62,9 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
       year: "numeric",
     });
 
- const handlePrint = async () => {
+  const handlePrint = async () => {
     const printContent = document.getElementById("bill-print-area");
     if (!printContent) return;
-
 
     const printWindow = window.open("", "_blank", "width=400,height=700");
     if (!printWindow) return;
@@ -88,6 +84,9 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
               max-width: 320px;
               margin: 0 auto;
             }
+              .bill-logo {
+  filter: grayscale(100%) contrast(150%);
+}
             img { object-fit: contain; display: block; margin: 0 auto; }
             @media print { body { padding: 0; } }
           </style>
@@ -138,18 +137,24 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
               fontFamily: "'Courier New', monospace",
               textTransform: "uppercase",
             }}
-           >
+          >
             {/* Restaurant Header */}
             <div style={{ textAlign: "center", marginBottom: 8 }}>
               {billData.restroLogo ? (
                 <img
-                  src={billData.restroLogo}
+                  src={logoUrl || "/foodimage.jpg"}
+                  className="bill-logo" // ✅ ADD THIS LINE
                   alt="Restaurant Logo"
+                  onError={(e) => {
+                    e.currentTarget.src = "/foodimage.jpg";
+                  }}
                   style={{
                     width: 72,
                     height: 72,
                     objectFit: "contain",
+                    borderRadius: "50%",
                     margin: "0 auto 6px",
+                    border: "2px solid #eee",
                   }}
                 />
               ) : (
@@ -165,6 +170,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
                     color: "#555",
                     marginTop: 3,
                     lineHeight: 1.5,
+                    fontWeight: 900,
                   }}
                 >
                   {billData.restroAddress}
@@ -179,7 +185,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
               {[
                 { label: "Bill No:", value: billNumber, bold: true },
                 {
-                  label: "Table:",
+                  label: "Table No:",
                   value: `Table ${billData.tableNumber}`,
                   bold: true,
                 },
@@ -194,7 +200,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
                   bold: true,
                 },
                 {
-                  label: "Phone:",
+                  label: "Phone No:",
                   value: billData.customerPhone || "—",
                   bold: true,
                 },
@@ -340,7 +346,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
                 fontWeight: "bold",
               }}
             >
-              <span>Payment Mode</span>
+              <span>Payment Mode:</span>
               <span style={{ fontWeight: "bold", textTransform: "uppercase" }}>
                 {billData.paymentMode}
               </span>
@@ -358,33 +364,45 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
                 fontWeight: "bold",
               }}
             >
-              <div>Thank you. visit again!</div>
+              <div>Thank you.visit again!</div>
             </div>
 
-              <div style={{ borderTop: "1px silid #111", margin: "8px 0" }} />
-
+            <div style={{ borderTop: "1px silid #111", margin: "8px 0" }} />
 
             {/* ── UPI QR CODE ── */}
-{billData.restroUpiId && (
-  <>
-    <div style={{ borderTop: "1px dashed #888", margin: "8px 0" }} />
-    <div style={{ textAlign: "center", margin: "10px 0" }}>
-      <div style={{ fontSize: 11, fontWeight: "bold", marginBottom: 6 }}>
-        Scan to Pay ₹{total.toFixed(2)}
-      </div>
-      {qrDataUrl && (
-        <img
-          src={qrDataUrl}
-          style={{ width: 140, height: 140, display: "block", margin: "0 auto" }}
-          alt="UPI QR"
-        />
-      )}
-      <div style={{ fontSize: 10, color: "#777", marginTop: 6 }}>
-        {billData.restroUpiId}
-      </div>
-    </div>
-  </>
-)}
+            {billData.restroUpiId && (
+              <>
+                <div
+                  style={{ borderTop: "1px dashed #888", margin: "8px 0" }}
+                />
+                <div style={{ textAlign: "center", margin: "10px 0" }}>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      marginBottom: 6,
+                    }}
+                  >
+                    Scan to Pay ₹{total.toFixed(2)}
+                  </div>
+                  {qrDataUrl && (
+                    <img
+                      src={qrDataUrl}
+                      style={{
+                        width: 140,
+                        height: 140,
+                        display: "block",
+                        margin: "0 auto",
+                      }}
+                      alt="UPI QR"
+                    />
+                  )}
+                  <div style={{ fontSize: 10, color: "#777", marginTop: 6 }}>
+                    {billData.restroUpiId}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -397,7 +415,11 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
             variant="secondary"
             onClick={onClose}
             className="flex-1 h-11 rounded-xl font-bold border text-sm"
-            style={{ backgroundColor: colors.white, color: colors.textPrimary, border: '1px solid ${colors.border}' }}
+            style={{
+              backgroundColor: colors.white,
+              color: colors.textPrimary,
+              border: "1px solid ${colors.border}",
+            }}
           >
             Close
           </Button>
