@@ -4,6 +4,9 @@ import { FiX, FiPrinter } from "react-icons/fi";
 import { colors } from "../../common/Colors";
 import { Button } from "../components/Button";
 import QRCodeLib from "qrcode";
+import html2pdf from "html2pdf.js";
+import API, { URL_PATH, FILE_BASE_URL } from "../../common/API";
+import { toast } from "react-toastify";
 
 export type BillData = {
   restroname: string;
@@ -14,6 +17,7 @@ export type BillData = {
   tableNumber: string;
   customerName: string;
   customerPhone: string;
+  customerMail?: string;
   paymentMode: string;
   items: {
     dishId: string;
@@ -44,6 +48,244 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
   );
   const tax = billData.gstAmount ?? 0;
   const total = billData.totalAmount ?? subtotal + tax;
+
+   const handleSendEmail = async () => {
+    try {
+      const billElement = document.getElementById("bill-print-area");
+      if (!billElement) return;
+
+      const billHTML = billElement.innerHTML;
+
+      const payload = {
+      email: billData.customerMail,
+      subject: `Your Bill - ${billData.orderNumber || billData.orderId}`,
+
+      // await fetch("http://localhost:5001/sendbill", {
+      //   method: "POST",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+        // body: JSON.stringify({
+        //   email: billData.customerMail,
+         billHtml: `
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+body {
+              font-family: 'Courier New', Courier, monospace;
+              font-size: 13px;
+              color: #111;
+              padding: 20px;
+              max-width: 300px;
+              margin: 0 auto;
+            }
+
+
+            
+
+  .container {
+    max-width: 300px;
+    margin: auto;
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .title {
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 2px;
+  }
+
+  .sub {
+    font-size: 12px;
+    color: #555;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+
+  th {
+    border-bottom: 2px solid #000;
+    font-size: 12px;
+    text-align: left;
+    padding: 6px 0;
+  }
+
+  td {
+    font-size: 12px;
+    padding: 6px 0;
+    border-bottom: 1px dotted #ccc;
+  }
+
+  .right {
+    text-align: right;
+  }
+
+  .bold {
+    font-weight: bold;
+  }
+
+  .total {
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  .divider {
+    border-top: 1px dashed #999;
+    margin: 10px 0;
+  }
+</style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="center">
+      <img src="${logoUrl}" width="70" style="border-radius:50%;" />
+      <div class="title">${billData.restroname}</div>
+      <div class="sub">${billData.restroAddress || ""}</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <table>
+      <tr><td><b>Bill No:</b></td><td class="right">${billNumber}</td></tr>
+      <tr><td><b>Table:</b></td><td class="right">${billData.tableNumber}</td></tr>
+      <tr><td><b>Date:</b></td><td class="right">${formatTime(billData.paidAt)}</td></tr>
+      <tr><td><b>Customer:</b></td><td class="right">${billData.customerName}</td></tr>
+      <tr><td><b>Phone:</b></td><td class="right">${billData.customerPhone}</td></tr>
+    </table>
+
+    <div class="divider"></div>
+
+    <table>
+      <tr>
+        <th>ITEM</th>
+        <th class="right">RATE</th>
+        <th class="right">QTY</th>
+        <th class="right">AMOUNT</th>
+      </tr>
+
+      ${billData.items.map(item => `
+        <tr>
+          <td>${item.name}</td>
+          <td class="right">₹${(item.price || 0).toFixed(0)}</td>
+          <td class="right">${item.qty}</td>
+          <td class="right">₹${((item.price || 0) * item.qty).toFixed(2)}</td>
+        </tr>
+      `).join("")}
+    </table>
+
+    <div class="divider"></div>
+
+    <table>
+      <tr>
+        <td class="bold">Subtotal</td>
+        <td class="right">₹${subtotal.toFixed(2)}</td>
+      </tr>
+      <tr>
+        <td class="bold">GST (5%)</td>
+        <td class="right">₹${tax.toFixed(2)}</td>
+      </tr>
+    </table>
+
+    <div class="divider"></div>
+
+    <table>
+      <tr>
+        <td class="total">TOTAL</td>
+        <td class="right total">₹${total.toFixed(2)}</td>
+      </tr>
+    </table>
+
+    <div class="divider"></div>
+
+    <div class="left bold">
+      Payment Mode: ${billData.paymentMode}
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="center">
+      Thank you! Visit again 
+    </div>
+
+  </div>
+</body>
+</html>
+`, };
+
+  await API ("POST", URL_PATH.SendBill, payload);
+  toast.success("Bill sent successfully ✅");
+  } catch (err: any) {
+    console.error(err);
+    toast.error(err?.message || "Failed to send ❌");
+  }
+  };
+
+//   const handleSendEmail = async () => {
+//   try {
+//     const element = document.getElementById("bill-print-area");
+//     if (!element) return;
+
+//     // 🔥 calculate dynamic height
+//     const pxHeight = element.scrollHeight;
+//     const mmHeight = pxHeight * 0.284583;
+
+//     const pdfBlob = await html2pdf()
+//       .set({
+//         margin: 0,
+//         filename: "bill.pdf",
+//         image: { type: "jpeg", quality: 1 },
+//         html2canvas: {
+//           scale: 2,
+//           useCORS: true,
+//         },
+//         jsPDF: {
+//           unit: "mm",
+//           format: [80, mmHeight], // ✅ AUTO HEIGHT
+//         },
+//       })
+//       .from(element)
+//       .output("blob");
+
+//     const reader = new FileReader();
+//     reader.readAsDataURL(pdfBlob);
+
+//     reader.onloadend = async () => {
+//       if (!reader.result || typeof reader.result !== "string") return;
+
+//       const base64PDF = reader.result.split(",")[1];
+
+//       await fetch("http://localhost:5001/sendbill", {
+//         method: "POST",
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify({
+//           email: billData.customerMail,
+//           pdf: base64PDF,
+//         }),
+//       });
+
+//       alert("PDF sent successfully ✅");
+//     };
+//   } catch (err) {
+//     console.error(err);
+//     alert("Failed ❌");
+//   }
+// };
 
   useEffect(() => {
     if (!billData.restroUpiId) return;
@@ -135,6 +377,8 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
             style={{
               fontFamily: "'Courier New', monospace",
               textTransform: "uppercase",
+              width: "300px", 
+              margin: "0 auto",
             }}
           >
             {/* Restaurant Header */}
@@ -412,7 +656,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
         >
           <Button
             variant="secondary"
-            onClick={onClose}
+            onClick={handleSendEmail}
             className="flex-1 h-11 rounded-xl font-bold border text-sm"
             style={{
               backgroundColor: colors.white,
@@ -420,7 +664,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
               border: "1px solid ${colors.border}",
             }}
           >
-            Close
+            Send Bill
           </Button>
           <button
             onClick={handlePrint}

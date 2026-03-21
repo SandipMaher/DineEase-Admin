@@ -20,6 +20,7 @@ import {
 import { MdPayment } from "react-icons/md";
 import { OrdersSkeleton } from "../ui/components/Skeleton";
 import BillModal from "../ui/components/BillModal";
+// import WhatsAppBill from "../ui/components/WhatsAppBill";
 import type { BillData } from "../ui/components/BillModal";
 import { Button } from "../ui/components/Button";
 
@@ -43,6 +44,7 @@ type Order = {
   createdAt: string;
   customerName?: string;
   customerPhone?: string;
+  customerMail?: string;
   paymentMode?: string;
   gstRate?: number;
   gstAmount?: number;
@@ -291,6 +293,7 @@ const isToday = (dateString: string): boolean => {
         tableNumber,
         customerName: customerName || checkoutOrder.customerName || "",
         customerPhone: customerPhone || checkoutOrder.customerPhone || "",
+        customerMail: customerMail || checkoutOrder.customerMail || "",
         paymentMode,
         items: checkoutOrder.items,
         createdAt: checkoutOrder.createdAt,
@@ -919,6 +922,7 @@ useEffect(() => {
                                     tableNumber: o.tableNumber,
                                     customerName: o.customerName || "",
                                     customerPhone: o.customerPhone || "",
+                                    customerMail: o.customerMail || customerMail || "",
                                     paymentMode: o.paymentMode || "—",
                                     items: o.items,
                                     createdAt: o.createdAt,
