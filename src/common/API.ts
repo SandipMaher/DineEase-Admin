@@ -82,6 +82,8 @@ DeleteOrder: (id: string) => `/orders/${id}`,
 ApproveOrder: (id: string) => `/orders/${id}/approve`,
 RejectOrder: (id: string) => `/orders/${id}/reject`,
 
+SendBill: "/sendbill",
+
 
 } as const;
 
