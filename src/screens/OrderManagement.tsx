@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState, useRef } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API, { URL_PATH, FILE_BASE_URL } from "../common/API";
 import { colors } from "../common/Colors";
@@ -20,9 +20,7 @@ import {
 import { MdPayment } from "react-icons/md";
 import { OrdersSkeleton } from "../ui/components/Skeleton";
 import BillModal from "../ui/components/BillModal";
-// import WhatsAppBill from "../ui/components/WhatsAppBill";
 import type { BillData } from "../ui/components/BillModal";
-import { Button } from "../ui/components/Button";
 
 type ApiTable = {
   _id: string;
@@ -39,19 +37,15 @@ type OrderItem = {
 type Order = {
   _id: string;
   tableId: string;
-  status: "active" | "pending" | "completed" | "cancelled" | "rejected";
+  status: "active" | "pending" | "paid" | "cancelled" | "rejected";
   items: OrderItem[];
   createdAt: string;
   customerName?: string;
   customerPhone?: string;
-  customerMail?: string;
   paymentMode?: string;
-  gstRate?: number;
-  gstAmount?: number;
-  totalAmount?: number;
 };
 
-type StatusFilter = "all" | "active" | "pending" | "completed" | "rejected";
+type StatusFilter = "all" | "active" | "pending" | "paid" | "rejected";
 
 /* ==================== Main Component ==================== */
 
@@ -81,26 +75,16 @@ export default function OrderManagement() {
   const [paymentMode, setPaymentMode] = useState<"cash" | "upi" | "card">(
     "cash",
   );
-  const [customerMail, setCustomerMail] = useState("");
-const [mailError, setMailError] = useState("");
 
   const [processingPayment, setProcessingPayment] = useState(false);
 
   // Bill modal state
   const [billData, setBillData] = useState<BillData | null>(null);
-  const [isBillModalOpen, setIsBillModalOpen] = useState(false);  
-
-  // Add this function to check if an order is from today
-const isToday = (dateString: string): boolean => {
-  const orderDate = new Date(dateString).toDateString();
-  const today = new Date().toDateString();
-  return orderDate === today;
-};
+  const [isBillModalOpen, setIsBillModalOpen] = useState(false);
 
   const activeCount = orders.filter((o) => o.status === "active").length;
   const pendingCount = orders.filter((o) => o.status === "pending").length;
-  const paidCount = orders.filter((o) => o.status === "completed" && isToday(o.createdAt)).length;
-  const rejectedCount = orders.filter((o) => o.status === "rejected"  && isToday(o.createdAt)).length;
+  const paidCount = orders.filter((o) => o.status === "paid").length;
 
   const [deleteOrderId, setDeleteOrderId] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -111,13 +95,10 @@ const isToday = (dateString: string): boolean => {
 
   const [restaurantLogo, setRestaurantLogo] = useState("");
   const [restaurantAddress, setRestaurantAddress] = useState("");
-  const [restaurantUpiId, setRestaurantUpiId] = useState("");
-
 
   // Validation functions
   const validateCustomerName = (name: string): boolean => {
-    const nameRegex = /^[A-Za-z\s]+$/; // only letters + spaces
-    return nameRegex.test(name.trim()) && name.trim().length >= 2;
+    return name.trim().length >= 2;
   };
 
   const validatePhoneNumber = (phone: string): boolean => {
@@ -126,18 +107,8 @@ const isToday = (dateString: string): boolean => {
     return phoneRegex.test(phone.trim());
   };
 
-  const validateEmail = (email: string): boolean => {
-  return /^\S+@\S+\.\S+$/.test(email);
-};
-
   const [nameError, setNameError] = useState<string>("");
   const [phoneError, setPhoneError] = useState<string>("");
-
-  // Refs for keyboard navigation
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const customerNameInputRef = useRef<HTMLInputElement>(null);
-  const customerPhoneInputRef = useRef<HTMLInputElement>(null);
-  const confirmPayButtonRef = useRef<HTMLButtonElement>(null);
 
   /* ==================== Fetch Tables Map ==================== */
 
@@ -230,10 +201,7 @@ const isToday = (dateString: string): boolean => {
       return;
     }
     if (!validateCustomerName(customerName)) {
-      setNameError(
-        "Name must contain only letters and be at least 2 characters",
-      );
-      toast.error("Invalid customer name ❌");
+      setNameError("Name must be at least 2 characters");
       return;
     }
 
@@ -254,7 +222,6 @@ const isToday = (dateString: string): boolean => {
         {
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
-          customerMail: customerMail.trim(),
         },
       );
 
@@ -293,14 +260,10 @@ const isToday = (dateString: string): boolean => {
         tableNumber,
         customerName: customerName || checkoutOrder.customerName || "",
         customerPhone: customerPhone || checkoutOrder.customerPhone || "",
-        customerMail: customerMail || checkoutOrder.customerMail || "",
         paymentMode,
         items: checkoutOrder.items,
         createdAt: checkoutOrder.createdAt,
         paidAt: new Date().toISOString(),
-        gstRate: checkoutOrder.gstRate,
-        gstAmount: checkoutOrder.gstAmount,
-        totalAmount: checkoutOrder.totalAmount,
       };
 
       // Close checkout modals
@@ -345,8 +308,6 @@ const isToday = (dateString: string): boolean => {
     setPaymentMode("cash");
   };
 
-  /* ==================== useEffects ==================== */
-
   useEffect(() => {
     const init = async () => {
       fetchTablesMap();
@@ -354,27 +315,19 @@ const isToday = (dateString: string): boolean => {
       const res: any = await API("GET", URL_PATH.GetAdminProfile);
       const data = res?.admin || res?.data;
       setRestaurantName(data?.restroname || "Restaurant");
-      setRestaurantLogo(data?.logo || "");
+      setRestaurantLogo(data?.logo ? `${FILE_BASE_URL}${data.logo}` : "");
       setRestaurantAddress(data?.address || "");
-      setRestaurantUpiId(data?.upiId || "");
     };
     init();
   }, []);
 
-useEffect(() => {
-  let timer: any;
-  let isFirstSuccessfulPoll = true; // ✅ track first SUCCESS, not first attempt
+  useEffect(() => {
+    let timer: any;
 
-  const pollPending = async () => {
-   // ✅ Skip polling when tab is inactive
-    if (document.hidden) {
-      timer = setTimeout(pollPending, 6000);
-      return;
-    }
-
-    try {
-      const res: any = await API<any>("GET", URL_PATH.GetOrders);
-      const list: Order[] = res?.data ?? res ?? [];
+    const pollPending = async () => {
+      try {
+        const res: any = await API<any>("GET", URL_PATH.GetOrders);
+        const list: Order[] = res?.data ?? res ?? [];
 
       const currentPendingCount = list.filter(
         (o) => o.status === "pending"
@@ -393,40 +346,22 @@ useEffect(() => {
             autoClose: 2500,
             toastId: "new-order-toast", // ✅ prevents duplicate toasts
           }
-        );
-        lastPendingCountRef.current = currentPendingCount;
-      } else {
-        // ✅ Always sync ref (handles approvals/rejections)
-        lastPendingCountRef.current = currentPendingCount;
-      }
-      console.log("Poll result — pending count:", currentPendingCount, "ref:", lastPendingCountRef.current);
+          lastPendingCountRef.current = pendingCount;
+        }
 
-      setOrders(list);
-    } catch (e) {
-      console.error("Polling failed:", e);
-      // ✅ Don't update ref on failure — retry next cycle
-    } finally {
-      timer = setTimeout(pollPending, 6000);
-    }
-  };
-
-  pollPending();
-
-  return () => {
-    if (timer) clearTimeout(timer);
-  };
-}, []);
-
-  // Keyboard shortcut: Ctrl/Cmd + K to focus search
-  useEffect(() => {
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
-        e.preventDefault();
-        searchInputRef.current?.focus();
+        setOrders(list);
+      } catch (e) {
+        console.log("Polling failed:", e);
+      } finally {
+        timer = setTimeout(pollPending, 3000);
       }
     };
-    window.addEventListener("keydown", handleGlobalKeyDown);
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+
+    pollPending();
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   /* ==================== Rows (Search + Filter) ==================== */
@@ -459,7 +394,7 @@ useEffect(() => {
     const statusPriority: Record<string, number> = {
       pending: 1,
       active: 2,
-      completed: 3,
+      paid: 3,
       rejected: 4,
       cancelled: 5,
     };
@@ -476,19 +411,15 @@ useEffect(() => {
         if (statusFilter === "all") return true;
         return o.status === statusFilter;
       })
+      .sort((a, b) => {
+        const statusDiff = statusPriority[a.status] - statusPriority[b.status];
 
-.sort((a, b) => {
-  if (a.status !== b.status) {
-    return statusPriority[a.status] - statusPriority[b.status];
-  }
+        if (statusDiff !== 0) return statusDiff;
 
-  if (a.status === "active") {
-    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-  }
-
-  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-})
-
+        return (
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      })
       .map((o) => {
         const tableNumber = tablesMap[o.tableId] || String(o.tableId).slice(-6);
 
@@ -509,13 +440,11 @@ useEffect(() => {
   }, [orders, tablesMap, search, statusFilter, selectedDate]);
 
   // Calculate order total
-  const calculateOrderTotal = (order: Order): number => {
-    if (order.totalAmount) return order.totalAmount;
-    const subtotal = order.items.reduce(
+  const calculateOrderTotal = (order: Order) => {
+    return order.items.reduce(
       (sum, item) => sum + (item.price || 0) * item.qty,
       0,
     );
-    return subtotal + Math.round(subtotal * 0.05);
   };
 
   if (loading) return <OrdersSkeleton />;
@@ -551,11 +480,35 @@ useEffect(() => {
               className="text-sm font-semibold mt-1"
               style={{ color: colors.textMuted }}
             >
-              Manage active / pending / completed orders.
+              Manage active / pending / paid orders.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <input
+                type="date"
+                value={selectedDate || ""}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="h-10 px-3 rounded-xl border text-sm"
+                style={{
+                  borderColor: colors.border,
+                  backgroundColor: colors.white,
+                  color: colors.textPrimary,
+                }}
+              />
+              <button
+                onClick={() => setSelectedDate(null)}
+                className="h-10 px-4 rounded-xl text-sm font-semibold border"
+                style={{
+                  borderColor: colors.border,
+                  backgroundColor: colors.white,
+                  color: colors.textPrimary,
+                }}
+              >
+                All Orders
+              </button>
+            </div>
 
             <div className="relative group">
               <button
@@ -585,7 +538,7 @@ useEffect(() => {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
           <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
             <p
               className="text-xs uppercase tracking-wide"
@@ -630,52 +583,21 @@ useEffect(() => {
               {paidCount}
             </p>
           </div>
-          <div className="p-5 rounded-xl bg-white border shadow-sm hover:shadow-md transition">
-            <p
-              className="text-xs uppercase tracking-wide"
-              style={{ color: colors.textLabel }}
-            >
-              Rejected Orders
-            </p>
-            <p
-              className="text-3xl font-bold mt-1"
-              style={{ color: colors.statusRejectedText }}
-            >
-              {rejectedCount}
-            </p>
-          </div>
         </div>
 
         {/* Filters row */}
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 max-w-sm">
-            <input
-              ref={searchInputRef}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  setSearch("");
-                }
-              }}
-              placeholder="Search Table (Ctrl+K)"
-              className="h-11 px-4 rounded-3xl border text-sm font-semibold w-full"
-              style={{
-                borderColor: colors.border,
-                backgroundColor: colors.white,
-                color: colors.textPrimary,
-              }}
-            />
-            {search && (
-              <button
-                onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2"
-                style={{ color: colors.textMuted }}
-              >
-                <FiX size={16} />
-              </button>
-            )}
-          </div>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search Table"
+            className="h-11 px-4 rounded-3xl border text-sm font-semibold w-full sm:w-64"
+            style={{
+              borderColor: colors.border,
+              backgroundColor: colors.white,
+              color: colors.textPrimary,
+            }}
+          />
 
           <select
             value={statusFilter}
@@ -690,20 +612,23 @@ useEffect(() => {
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="pending">Pending</option>
-            <option value="completed">completed</option>
+            <option value="paid">Paid</option>
             <option value="rejected">Rejected</option>
           </select>
 
-          <Button
-            variant="danger"
+          <button
             onClick={() => {
               setSearch("");
               setStatusFilter("all");
             }}
-            className="h-8 px-5 rounded-3xl"
+            className="h-8 px-5 rounded-3xl text-sm font-semibold"
+            style={{
+              backgroundColor: colors.danger,
+              color: colors.white,
+            }}
           >
             Clear All
-          </Button>
+          </button>
         </div>
 
         {/* Table */}
@@ -771,8 +696,8 @@ useEffect(() => {
                                 ? colors.statusActiveBg
                                 : o.status === "pending"
                                   ? colors.statusPendingBg
-                                  : o.status === "completed"
-                                    ? colors.statusCompletBg
+                                  : o.status === "paid"
+                                    ? colors.statusPaidBg
                                     : colors.statusRejectedBg,
 
                             color:
@@ -780,7 +705,7 @@ useEffect(() => {
                                 ? colors.statusActiveText
                                 : o.status === "pending"
                                   ? colors.statusPendingText
-                                  : o.status === "completed"
+                                  : o.status === "paid"
                                     ? colors.statusPaidText
                                     : colors.statusRejectedText,
                           }}
@@ -800,7 +725,7 @@ useEffect(() => {
                       <td className="p-4">
                         <div className="flex gap-2 justify-center flex-wrap ">
                           {/* View button */}
-                          {o.status !== "completed" && (
+                          {o.status !== "paid" && (
                             <div className="relative group">
                               <button
                                 onClick={() => setSelectedOrder(o)}
@@ -908,7 +833,7 @@ useEffect(() => {
                             </>
                           )}
 
-                          {o.status === "completed" && (
+                          {o.status === "paid" && (
                             <div className="relative group">
                               <button
                                 onClick={() => {
@@ -917,19 +842,13 @@ useEffect(() => {
                                     restroname: restaurantName,
                                     restroLogo: restaurantLogo,
                                     restroAddress: restaurantAddress,
-                                    restroUpiId: restaurantUpiId,
-
                                     tableNumber: o.tableNumber,
                                     customerName: o.customerName || "",
                                     customerPhone: o.customerPhone || "",
-                                    customerMail: o.customerMail || customerMail || "",
                                     paymentMode: o.paymentMode || "—",
                                     items: o.items,
                                     createdAt: o.createdAt,
                                     paidAt: o.createdAt,
-                                    gstRate: o.gstRate,
-                                    gstAmount: o.gstAmount,
-                                    totalAmount: o.totalAmount,
                                   };
                                   setBillData(bill);
                                   setIsBillModalOpen(true);
@@ -992,19 +911,7 @@ useEffect(() => {
 
         {/* View Order Items Modal */}
         {selectedOrder && (
-          <div
-            className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                setSelectedOrder(null);
-              }
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                setSelectedOrder(null);
-              }
-            }}
-          >
+          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
             <div
               className="w-full max-w-md mx-4 rounded-2xl p-5"
               style={{ backgroundColor: colors.white }}
@@ -1022,40 +929,23 @@ useEffect(() => {
                 ))}
               </div>
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setSelectedOrder(null);
+              <button
+                onClick={() => setSelectedOrder(null)}
+                className="mt-4 w-full h-10 rounded-xl font-bold"
+                style={{
+                  backgroundColor: colors.primary,
+                  color: colors.white,
                 }}
               >
-                <Button
-                  variant="primary"
-                  type="submit"
-                  className="mt-4 w-full h-10"
-                  autoFocus
-                >
-                  Close
-                </Button>
-              </form>
+                Close
+              </button>
             </div>
           </div>
         )}
 
         {/* Customer Details Modal - Step 1 */}
         {isCustomerModalOpen && checkoutOrder && (
-          <div
-            className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                closeAllModals();
-              }
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                closeAllModals();
-              }
-            }}
-          >
+          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
             <div
               className="w-full max-w-lg mx-4 rounded-2xl p-5 max-h-[90vh] overflow-y-auto"
               style={{ backgroundColor: colors.white }}
@@ -1065,196 +955,156 @@ useEffect(() => {
                 <button
                   onClick={closeAllModals}
                   className="p-1 rounded-full hover:bg-gray-100"
-                  type="button"
                 >
                   <FiX size={20} />
                 </button>
               </div>
 
-              {/* Important: Form with onSubmit */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  updateCustomerDetails(); // This will save to DB and open confirmation modal
-                }}
-              >
-                <div className="mb-4">
-                  <label
-                    className="block text-sm font-semibold mb-2"
-                    style={{ color: colors.textLabel }}
-                  >
-                    Customer Name <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <FiUser
-                      className="absolute left-3 top-1/2 -translate-y-1/2"
-                      style={{ color: colors.textMuted }}
-                    />
-                    <input
-                      ref={customerNameInputRef}
-                      type="text"
-                      value={customerName}
-                      onChange={(e) => {
-                        setCustomerName(e.target.value);
-                        setNameError("");
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          customerPhoneInputRef.current?.focus();
-                        }
-                      }}
-                      placeholder="Enter customer name"
-                      className={`w-full pl-10 pr-4 py-2 rounded-lg border ${nameError ? "border-red-500" : ""}`}
-                      style={{
-                        borderColor: nameError ? "#EF4444" : colors.border,
-                        backgroundColor: colors.white,
-                        color: colors.textPrimary,
-                      }}
-                      autoFocus
-                    />
-                  </div>
-                  {nameError && (
-                    <p className="text-xs mt-1 text-red-500">{nameError}</p>
-                  )}
+              <div className="mb-6">
+                <div
+                  className="text-sm font-semibold mb-2"
+                  style={{ color: colors.textLabel }}
+                >
+                  Table Information
                 </div>
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  {/* <div className="flex justify-between">
+            <span>Table Number:</span>
+            <span className="font-bold">Table {checkoutOrder.tableNumber}</span>
+          </div> */}
+                </div>
+              </div>
 
-                <div className="mb-6">
-                  <label
-                    className="block text-sm font-semibold mb-2"
-                    style={{ color: colors.textLabel }}
-                  >
-                    Phone Number <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <FiPhone
-                      className="absolute left-3 top-1/2 -translate-y-1/2"
-                      style={{ color: colors.textMuted }}
-                    />
-                    <input
-                      ref={customerPhoneInputRef}
-                      type="tel"
-                      value={customerPhone}
-                      onChange={(e) => {
-                        const value = e.target.value.replace(/\D/g, "");
-                        setCustomerPhone(value);
-                        setPhoneError("");
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          // Submit the form when Enter is pressed in phone field
-                          updateCustomerDetails();
-                        }
-                      }}
-                      maxLength={10}
-                      placeholder="Enter 10-digit mobile number"
-                      className={`w-full pl-10 pr-4 py-2 rounded-lg border ${phoneError ? "border-red-500" : ""}`}
-                      style={{
-                        borderColor: phoneError ? "#EF4444" : colors.border,
-                        backgroundColor: colors.white,
-                        color: colors.textPrimary,
-                      }}
-                    />
-                  </div>
-                  {phoneError && (
-                    <p className="text-xs mt-1 text-red-500">{phoneError}</p>
-                  )}
-                  <p
-                    className="text-xs mt-1"
+              <div className="mb-4">
+                <label
+                  className="block text-sm font-semibold mb-2"
+                  style={{ color: colors.textLabel }}
+                >
+                  Customer Name <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <FiUser
+                    className="absolute left-3 top-1/2 -translate-y-1/2"
                     style={{ color: colors.textMuted }}
-                  >
-                    Must be 10 digits starting with 6,7,8, or 9
-                  </p>
-                </div>
-                <div className="mb-6">
-  <label className="block text-sm font-semibold mb-2">
-    Email
-  </label>
-  <input
-    type="email"
-    value={customerMail}
-    onChange={(e) => {
-      setCustomerMail(e.target.value);
-      setMailError("");
-    }}
-    placeholder="Enter email"
-    className="w-full px-4 py-2 rounded-lg border"
-  />
-</div>
-
-                <div className="mb-6">
-                  <div
-                    className="text-sm font-semibold mb-3"
-                    style={{ color: colors.textLabel }}
-                  >
-                    Payment Mode <span className="text-red-500">*</span>
-                  </div>
-                  <div className="flex gap-4">
-                    {["cash", "upi", "card"].map((mode) => (
-                      <label
-                        key={mode}
-                        className="flex items-center gap-2 text-sm font-semibold cursor-pointer"
-                        style={{ color: colors.textPrimary }}
-                      >
-                        <input
-                          type="radio"
-                          name="paymentMode"
-                          value={mode}
-                          checked={paymentMode === mode}
-                          onChange={() =>
-                            setPaymentMode(mode as "cash" | "upi" | "card")
-                          }
-                          style={{ accentColor: colors.primary }}
-                        />
-                        {mode.toUpperCase()}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <Button
-                    variant="secondary"
-                    onClick={closeAllModals}
-                    type="button" // Important: this is type="button" so it doesn't submit
-                    className="flex-1 h-11"
+                  />
+                  <input
+                    type="text"
+                    value={customerName}
+                    onChange={(e) => {
+                      setCustomerName(e.target.value);
+                      setNameError("");
+                    }}
+                    placeholder="Enter customer name"
+                    className={`w-full pl-10 pr-4 py-2 rounded-lg border ${nameError ? "border-red-500" : ""}`}
                     style={{
+                      borderColor: nameError ? "#EF4444" : colors.border,
                       backgroundColor: colors.white,
                       color: colors.textPrimary,
-                      border: `1px solid ${colors.border}`,
                     }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    variant="primary"
-                    type="submit" // This now triggers the form's onSubmit
-                    className="flex-1 h-11"
-                  >
-                    Continue
-                  </Button>
+                  />
                 </div>
-              </form>
+                {nameError && (
+                  <p className="text-xs mt-1 text-red-500">{nameError}</p>
+                )}
+              </div>
+
+              <div className="mb-6">
+                <label
+                  className="block text-sm font-semibold mb-2"
+                  style={{ color: colors.textLabel }}
+                >
+                  Phone Number <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <FiPhone
+                    className="absolute left-3 top-1/2 -translate-y-1/2"
+                    style={{ color: colors.textMuted }}
+                  />
+                  <input
+                    type="tel"
+                    value={customerPhone}
+                    onChange={(e) => {
+                      // Allow only numbers
+                      const value = e.target.value.replace(/\D/g, "");
+                      setCustomerPhone(value);
+                      setPhoneError("");
+                    }}
+                    maxLength={10}
+                    placeholder="Enter 10-digit mobile number"
+                    className={`w-full pl-10 pr-4 py-2 rounded-lg border ${phoneError ? "border-red-500" : ""}`}
+                    style={{
+                      borderColor: phoneError ? "#EF4444" : colors.border,
+                      backgroundColor: colors.white,
+                      color: colors.textPrimary,
+                    }}
+                  />
+                </div>
+                {phoneError && (
+                  <p className="text-xs mt-1 text-red-500">{phoneError}</p>
+                )}
+                <p className="text-xs mt-1" style={{ color: colors.textMuted }}>
+                  Must be 10 digits starting with 6,7,8, or 9
+                </p>
+              </div>
+
+              <div className="mb-6">
+                <div
+                  className="text-sm font-semibold mb-3"
+                  style={{ color: colors.textLabel }}
+                >
+                  Payment Mode <span className="text-red-500">*</span>
+                </div>
+                <div className="flex gap-4">
+                  {["cash", "upi", "card"].map((mode) => (
+                    <label
+                      key={mode}
+                      className="flex items-center gap-2 text-sm font-semibold cursor-pointer"
+                      style={{ color: colors.textPrimary }}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMode"
+                        value={mode}
+                        checked={paymentMode === mode}
+                        onChange={() =>
+                          setPaymentMode(mode as "cash" | "upi" | "card")
+                        }
+                        style={{ accentColor: colors.primary }}
+                      />
+                      {mode.toUpperCase()}
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={closeAllModals}
+                  className="flex-1 h-11 rounded-xl font-bold border"
+                  style={{
+                    borderColor: colors.border,
+                    color: colors.textPrimary,
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={updateCustomerDetails}
+                  className="flex-1 h-11 rounded-xl font-bold text-white"
+                  style={{
+                    backgroundColor: colors.primary,
+                  }}
+                >
+                  Continue
+                </button>
+              </div>
             </div>
           </div>
         )}
 
         {/* Order Confirmation Modal - Step 2 */}
         {isConfirmModalOpen && checkoutOrder && (
-          <div
-            className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                closeAllModals();
-              }
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                closeAllModals();
-              }
-            }}
-          >
+          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
             <div
               className="w-full max-w-lg mx-4 rounded-2xl p-5 max-h-[90vh] overflow-y-autow-[500px] rounded-2xl p-6"
               style={{ backgroundColor: colors.white }}
@@ -1338,40 +1188,34 @@ useEffect(() => {
                 </div>
               </div>
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  processPayment();
-                }}
-              >
-                <div className="flex gap-3">
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setIsConfirmModalOpen(false);
-                      setIsCustomerModalOpen(true);
-                    }}
-                    disabled={processingPayment}
-                    className="flex-1 h-11"
-                    style={{
-                      backgroundColor: colors.white,
-                      color: colors.textPrimary,
-                      border: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    Back
-                  </Button>
-                  <Button
-                    variant="primary"
-                    onClick={processPayment}
-                    disabled={processingPayment}
-                    className="flex-1 h-11"
-                    style={{ backgroundColor: colors.success }}
-                  >
-                    {processingPayment ? "Processing..." : "Pay Now"}
-                  </Button>
-                </div>
-              </form>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setIsConfirmModalOpen(false);
+                    setIsCustomerModalOpen(true);
+                  }}
+                  className="flex-1 h-11 rounded-xl font-bold border"
+                  style={{
+                    borderColor: colors.border,
+                    color: colors.textPrimary,
+                  }}
+                  disabled={processingPayment}
+                >
+                  Back
+                </button>
+                <button
+                  onClick={processPayment}
+                  disabled={processingPayment}
+                  className="flex-1 h-11 rounded-xl font-bold text-white"
+                  style={{
+                    backgroundColor: processingPayment
+                      ? colors.textMuted
+                      : colors.success,
+                  }}
+                >
+                  {processingPayment ? "Processing..." : "Pay Now"}
+                </button>
+              </div>
             </div>
           </div>
         )}
