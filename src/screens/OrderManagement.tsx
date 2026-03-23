@@ -82,25 +82,29 @@ export default function OrderManagement() {
     "cash",
   );
   const [customerMail, setCustomerMail] = useState("");
-const [mailError, setMailError] = useState("");
+  const [mailError, setMailError] = useState("");
 
   const [processingPayment, setProcessingPayment] = useState(false);
 
   // Bill modal state
   const [billData, setBillData] = useState<BillData | null>(null);
-  const [isBillModalOpen, setIsBillModalOpen] = useState(false);  
+  const [isBillModalOpen, setIsBillModalOpen] = useState(false);
 
   // Add this function to check if an order is from today
-const isToday = (dateString: string): boolean => {
-  const orderDate = new Date(dateString).toDateString();
-  const today = new Date().toDateString();
-  return orderDate === today;
-};
+  const isToday = (dateString: string): boolean => {
+    const orderDate = new Date(dateString).toDateString();
+    const today = new Date().toDateString();
+    return orderDate === today;
+  };
 
   const activeCount = orders.filter((o) => o.status === "active").length;
   const pendingCount = orders.filter((o) => o.status === "pending").length;
-  const paidCount = orders.filter((o) => o.status === "completed" && isToday(o.createdAt)).length;
-  const rejectedCount = orders.filter((o) => o.status === "rejected"  && isToday(o.createdAt)).length;
+  const paidCount = orders.filter(
+    (o) => o.status === "completed" && isToday(o.createdAt),
+  ).length;
+  const rejectedCount = orders.filter(
+    (o) => o.status === "rejected" && isToday(o.createdAt),
+  ).length;
 
   const [deleteOrderId, setDeleteOrderId] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -112,7 +116,6 @@ const isToday = (dateString: string): boolean => {
   const [restaurantLogo, setRestaurantLogo] = useState("");
   const [restaurantAddress, setRestaurantAddress] = useState("");
   const [restaurantUpiId, setRestaurantUpiId] = useState("");
-
 
   // Validation functions
   const validateCustomerName = (name: string): boolean => {
@@ -127,8 +130,8 @@ const isToday = (dateString: string): boolean => {
   };
 
   const validateEmail = (email: string): boolean => {
-  return /^\S+@\S+\.\S+$/.test(email);
-};
+    return /^\S+@\S+\.\S+$/.test(email);
+  };
 
   const [nameError, setNameError] = useState<string>("");
   const [phoneError, setPhoneError] = useState<string>("");
@@ -289,6 +292,9 @@ const isToday = (dateString: string): boolean => {
         String(checkoutOrder.tableId).slice(-6);
       const bill: BillData = {
         restroname: restaurantName,
+        restroLogo: restaurantLogo, 
+        restroAddress: restaurantAddress, 
+        restroUpiId: restaurantUpiId,
         orderId: checkoutOrder._id,
         tableNumber,
         customerName: customerName || checkoutOrder.customerName || "",
@@ -361,61 +367,67 @@ const isToday = (dateString: string): boolean => {
     init();
   }, []);
 
-useEffect(() => {
-  let timer: any;
-  let isFirstSuccessfulPoll = true; // ✅ track first SUCCESS, not first attempt
+  useEffect(() => {
+    let timer: any;
+    let isFirstSuccessfulPoll = true; // ✅ track first SUCCESS, not first attempt
 
-  const pollPending = async () => {
-   // ✅ Skip polling when tab is inactive
-    if (document.hidden) {
-      timer = setTimeout(pollPending, 6000);
-      return;
-    }
-
-    try {
-      const res: any = await API<any>("GET", URL_PATH.GetOrders);
-      const list: Order[] = res?.data ?? res ?? [];
-
-      const currentPendingCount = list.filter(
-        (o) => o.status === "pending"
-      ).length;
-
-      if (isFirstSuccessfulPoll) {
-        // ✅ Only skip toast on first SUCCESSFUL poll
-        lastPendingCountRef.current = currentPendingCount;
-        isFirstSuccessfulPoll = false;
-      } else if (currentPendingCount > (lastPendingCountRef.current ?? 0)) {
-        const newOrders = currentPendingCount - (lastPendingCountRef.current ?? 0);
-        toast.info(
-          `📥 ${newOrders} new QR order${newOrders > 1 ? "s" : ""} received!`,
-          {
-            position: "top-center",
-            autoClose: 2500,
-            toastId: "new-order-toast", // ✅ prevents duplicate toasts
-          }
-        );
-        lastPendingCountRef.current = currentPendingCount;
-      } else {
-        // ✅ Always sync ref (handles approvals/rejections)
-        lastPendingCountRef.current = currentPendingCount;
+    const pollPending = async () => {
+      // ✅ Skip polling when tab is inactive
+      if (document.hidden) {
+        timer = setTimeout(pollPending, 6000);
+        return;
       }
-      console.log("Poll result — pending count:", currentPendingCount, "ref:", lastPendingCountRef.current);
 
-      setOrders(list);
-    } catch (e) {
-      console.error("Polling failed:", e);
-      // ✅ Don't update ref on failure — retry next cycle
-    } finally {
-      timer = setTimeout(pollPending, 6000);
-    }
-  };
+      try {
+        const res: any = await API<any>("GET", URL_PATH.GetOrders);
+        const list: Order[] = res?.data ?? res ?? [];
 
-  pollPending();
+        const currentPendingCount = list.filter(
+          (o) => o.status === "pending",
+        ).length;
 
-  return () => {
-    if (timer) clearTimeout(timer);
-  };
-}, []);
+        if (isFirstSuccessfulPoll) {
+          // ✅ Only skip toast on first SUCCESSFUL poll
+          lastPendingCountRef.current = currentPendingCount;
+          isFirstSuccessfulPoll = false;
+        } else if (currentPendingCount > (lastPendingCountRef.current ?? 0)) {
+          const newOrders =
+            currentPendingCount - (lastPendingCountRef.current ?? 0);
+          toast.info(
+            `📥 ${newOrders} new QR order${newOrders > 1 ? "s" : ""} received!`,
+            {
+              position: "top-center",
+              autoClose: 2500,
+              toastId: "new-order-toast", // ✅ prevents duplicate toasts
+            },
+          );
+          lastPendingCountRef.current = currentPendingCount;
+        } else {
+          // ✅ Always sync ref (handles approvals/rejections)
+          lastPendingCountRef.current = currentPendingCount;
+        }
+        console.log(
+          "Poll result — pending count:",
+          currentPendingCount,
+          "ref:",
+          lastPendingCountRef.current,
+        );
+
+        setOrders(list);
+      } catch (e) {
+        console.error("Polling failed:", e);
+        // ✅ Don't update ref on failure — retry next cycle
+      } finally {
+        timer = setTimeout(pollPending, 6000);
+      }
+    };
+
+    pollPending();
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   // Keyboard shortcut: Ctrl/Cmd + K to focus search
   useEffect(() => {
@@ -477,17 +489,21 @@ useEffect(() => {
         return o.status === statusFilter;
       })
 
-.sort((a, b) => {
-  if (a.status !== b.status) {
-    return statusPriority[a.status] - statusPriority[b.status];
-  }
+      .sort((a, b) => {
+        if (a.status !== b.status) {
+          return statusPriority[a.status] - statusPriority[b.status];
+        }
 
-  if (a.status === "active") {
-    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-  }
+        if (a.status === "active") {
+          return (
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+          );
+        }
 
-  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-})
+        return (
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      })
 
       .map((o) => {
         const tableNumber = tablesMap[o.tableId] || String(o.tableId).slice(-6);
@@ -556,7 +572,6 @@ useEffect(() => {
           </div>
 
           <div className="flex items-center gap-3">
-
             <div className="relative group">
               <button
                 onClick={fetchOrders}
@@ -922,7 +937,8 @@ useEffect(() => {
                                     tableNumber: o.tableNumber,
                                     customerName: o.customerName || "",
                                     customerPhone: o.customerPhone || "",
-                                    customerMail: o.customerMail || customerMail || "",
+                                    customerMail:
+                                      o.customerMail || customerMail || "",
                                     paymentMode: o.paymentMode || "—",
                                     items: o.items,
                                     createdAt: o.createdAt,
@@ -1168,20 +1184,20 @@ useEffect(() => {
                   </p>
                 </div>
                 <div className="mb-6">
-  <label className="block text-sm font-semibold mb-2">
-    Email
-  </label>
-  <input
-    type="email"
-    value={customerMail}
-    onChange={(e) => {
-      setCustomerMail(e.target.value);
-      setMailError("");
-    }}
-    placeholder="Enter email"
-    className="w-full px-4 py-2 rounded-lg border"
-  />
-</div>
+                  <label className="block text-sm font-semibold mb-2">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    value={customerMail}
+                    onChange={(e) => {
+                      setCustomerMail(e.target.value);
+                      setMailError("");
+                    }}
+                    placeholder="Enter email"
+                    className="w-full px-4 py-2 rounded-lg border"
+                  />
+                </div>
 
                 <div className="mb-6">
                   <div

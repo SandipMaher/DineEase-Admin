@@ -78,7 +78,7 @@ body {
               font-size: 13px;
               color: #111;
               padding: 20px;
-              max-width: 300px;
+              max-width: 280px;
               margin: 0 auto;
             }
 
@@ -619,7 +619,7 @@ body {
                   style={{ borderTop: "1px dashed #888", margin: "8px 0" }}
                 />
                 <div style={{ textAlign: "center", margin: "10px 0" }}>
-                  <div
+                  {/* <div
                     style={{
                       fontSize: 11,
                       fontWeight: "bold",
@@ -627,7 +627,7 @@ body {
                     }}
                   >
                     Scan to Pay ₹{total.toFixed(2)}
-                  </div>
+                  </div> */}
                   {qrDataUrl && (
                     <img
                       src={qrDataUrl}
