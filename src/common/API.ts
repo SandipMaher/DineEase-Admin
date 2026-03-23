@@ -4,13 +4,13 @@ import type { AxiosRequestConfig, AxiosResponse } from "axios";
 /* =========================================
    🌐 BASE URL
 ========================================= */
-// export const BASE_URL = "http://localhost:5000/api";
-//  export const FILE_BASE_URL = "http://localhost:5000";
+export const BASE_URL = "http://localhost:5000/api";
+ export const FILE_BASE_URL = "http://localhost:5000";
 // export const BASE_URL = "http://localhost:5001/api";
 // export const FILE_BASE_URL = "http://localhost:5001";
 
-export const BASE_URL = "https://restro-backend-olp1.onrender.com/api";
-export const FILE_BASE_URL = "https://restro-backend-olp1.onrender.com";
+// export const BASE_URL = "https://restro-backend-olp1.onrender.com/api";
+// export const FILE_BASE_URL = "https://restro-backend-olp1.onrender.com";
 
 /* =========================================
    🔥 AXIOS INSTANCE

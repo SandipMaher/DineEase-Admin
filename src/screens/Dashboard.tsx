@@ -30,7 +30,7 @@ interface Order {
   customerName?: string;
   customerPhone?: string;
   status: "pending" | "active" | "completed" | "rejected" | "cancelled";
-  source: "pos" | "online";
+  source: "POS" | "online";
   paymentMode?: "cash" | "upi" | "card" | "other";
   rejectReason?: string;
   createdAt: string;
@@ -271,9 +271,9 @@ export default function Dashboard() {
     earningsRevenueMap[p] = paid.reduce((s, o) => s + getOrderRevenue(o), 0);
     earningsCountMap[p]   = po.length;
  
-    const dineInPaid      = paid.filter((o) => o.source === "pos");
+    const dineInPaid      = paid.filter((o) => o.source === "POS");
     dineInRevenueMap[p]   = dineInPaid.reduce((s, o) => s + getOrderRevenue(o), 0);
-    dineInCountMap[p]     = po.filter((o) => o.source === "pos").length;
+    dineInCountMap[p]     = po.filter((o) => o.source === "POS").length;
   });
  
   // ── Chart data maps for all periods ──────────────────────────────────────
@@ -283,7 +283,7 @@ export default function Dashboard() {
  
   periods.forEach((p) => {
     const periodOrders = filterByPeriod(allOrders, p);
-    dineInDataMap[p]  = buildSalesData(periodOrders.filter((o) => o.source === "pos" && o.status === "completed"), p);
+    dineInDataMap[p]  = buildSalesData(periodOrders.filter((o) => o.source === "POS" && o.status === "completed"), p);
     qrDataMap[p]      = buildSalesData(periodOrders.filter((o) => o.source === "online"      && o.status === "completed"), p);
     ordersChartMap[p] = buildOrdersData(periodOrders, p);
   });

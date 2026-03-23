@@ -351,7 +351,7 @@ export default function History() {
                           color: o.source === "online" ? "#1e40af" : "#374151",
                         }}
                       >
-                        {o.source || "pos"}
+                        {o.source || "POS"}
                       </span>
                     </td>
 
