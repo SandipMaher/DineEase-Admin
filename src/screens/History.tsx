@@ -104,7 +104,7 @@ export default function History() {
       const res: any = await API("GET", URL_PATH.GetAdminProfile);
       const data = res?.admin || res?.data;
       setRestaurantName(data?.restroname || "Restaurant");
-      setRestaurantLogo(data?.logo ? `${FILE_BASE_URL}${data.logo}` : "");
+     setRestaurantLogo(data?.logo || "");
       setRestaurantAddress(data?.address || "");
       setRestaurantUpiId(data?.upiId || "");
 
@@ -424,6 +424,7 @@ export default function History() {
                                 tableNumber: o.tableNumber,
                                 customerName: o.customerName || "",
                                 customerPhone: o.customerPhone || "",
+                                customerMail: (o as any).customerMail || "",
                                 paymentMode: o.paymentMode || "—",
                                 items: o.items,
                                 createdAt: o.createdAt,
