@@ -4,7 +4,7 @@ import { FiX, FiPrinter } from "react-icons/fi";
 import { colors } from "../../common/Colors";
 import { Button } from "../components/Button";
 import QRCodeLib from "qrcode";
-import html2pdf from "html2pdf.js";
+// import html2pdf from "html2pdf.js";
 import API, { URL_PATH, FILE_BASE_URL } from "../../common/API";
 import { toast } from "react-toastify";
 
@@ -58,6 +58,7 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
 
       const payload = {
       email: billData.customerMail,
+      orderId: billData.orderId,
       subject: `Your Bill - ${billData.orderNumber || billData.orderId}`,
 
       // await fetch("http://localhost:5001/sendbill", {
@@ -219,6 +220,32 @@ body {
 
     <div class="center">
       Thank you! Visit again 
+
+      <div style="margin-top:15px; text-align:center;">
+  <p style="font-size:14px; font-weight:bold;">
+    ⭐ Enjoyed your meal?
+  </p>
+
+  <p style="font-size:12px; color:#555;">
+    Tap below to share your feedback
+  </p>
+
+  <a href="{{REVIEW_LINK}}" 
+     style="
+       display:inline-block;
+       margin-top:8px;
+       padding:10px 16px;
+       background:#28a745;
+       color:#fff;
+       text-decoration:none;
+       border-radius:6px;
+       font-size:13px;
+       font-weight:bold;
+     ">
+     Give Review
+  </a>
+</div>
+
     </div>
 
   </div>

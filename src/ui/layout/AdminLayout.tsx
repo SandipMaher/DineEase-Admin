@@ -11,7 +11,7 @@ import {
   FiCalendar,
   FiShoppingBag,
   FiMenu,
-  FiX,FiUser, FiHelpCircle, FiKey, FiCreditCard, FiChevronDown
+  FiX,FiUser, FiHelpCircle, FiKey, FiCreditCard, FiChevronDown, FiStar, 
 } from "react-icons/fi";
 import { MdTableRestaurant } from "react-icons/md";
 import API, { URL_PATH, FILE_BASE_URL  } from "../../common/API";
@@ -56,6 +56,11 @@ export default function AdminLayout() {
       label: "History",
       icon: <FiCalendar size={16} />,
       path: "/admin/history",
+    },
+        {
+      label: "Reviews",
+      icon: <FiStar size={16} />,
+      path: "/admin/reviews",
     },
   ];
 

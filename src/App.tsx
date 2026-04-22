@@ -40,6 +40,8 @@ import TableManagement from "./screens/TableManagement";
 import OrderManagement from "./screens/OrderManagement";
 import Analytics from "./screens/Dashboard";
 import History from "./screens/History";
+import Reviews from "./screens/Reviews";
+import CustomerReviewPage from "./screens/CustomerReviewPage";
 import MyAccount from "./screens/MyAccount";
 import LandingPage from "./screens/LandingPage";
 
@@ -72,6 +74,8 @@ export default function App() {
           <Route path="tables" element={<TableManagement />}/>
           <Route path="Orders" element={<OrderManagement/>}/>
           <Route path="history" element={<History />} />
+          <Route path="reviews" element={<Reviews />} />
+          <Route path="customerreview" element={<CustomerReviewPage />} />
           {/* If you add analytics later */}
           {/* <Route path="analytics" element={<Analytics />} /> */}
 
