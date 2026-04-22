@@ -43,7 +43,7 @@ export default function Reviews() {
   const fetchReviews = async () => {
     setLoading(true);
     try {
-      const res = await API<any>("GET", URL_PATH.GetReviews);
+      const res = await API<any>("GET", URL_PATH.Reviews);
       setReviews(res?.data ?? res ?? []);
     } catch (err: any) {
       toast.error(err?.response?.data?.message || "Failed to load reviews");

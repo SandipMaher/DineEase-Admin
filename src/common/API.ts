@@ -84,12 +84,15 @@ RejectOrder: (id: string) => `/orders/${id}/reject`,
 
 SendBill: "/sendbill",
 
-  /* ---------- Reviews ---------- */
-GetReviews:               "/reviews",
-DeleteReview:  (id: string) => `/reviews/${id}`,
-SubmitReview:             "/reviews/submit",
 
+/* ---------- REVIEWS ---------- */
+SubmitReview: "/reviews/submit",
 
+Reviews: "/reviews", // GET all reviews
+CreateReview: "/reviews", // POST create review
+GetReviewById: (id: string) => `/reviews/${id}`,
+UpdateReview: (id: string) => `/reviews/${id}`,
+DeleteReview: (id: string) => `/reviews/${id}`,
 
 
 } as const;

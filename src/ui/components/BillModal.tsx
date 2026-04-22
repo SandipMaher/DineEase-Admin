@@ -49,26 +49,33 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
   const tax = billData.gstAmount ?? 0;
   const total = billData.totalAmount ?? subtotal + tax;
 
-   const handleSendEmail = async () => {
+  const handleSendEmail = async () => {
     try {
       const billElement = document.getElementById("bill-print-area");
       if (!billElement) return;
 
       const billHTML = billElement.innerHTML;
 
-      const payload = {
-      email: billData.customerMail,
-      orderId: billData.orderId,
-      subject: `Your Bill - ${billData.orderNumber || billData.orderId}`,
+          // Generate bill number and other calculations
+    const billNumber = billData.orderNumber
+      ? `#${billData.orderNumber}`
+      : `#${billData.orderId.slice(-6).toUpperCase()}`;
 
-      // await fetch("http://localhost:5001/sendbill", {
-      //   method: "POST",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //   },
+      const reviewLink = `${import.meta.env.VITE_FRONTEND_URL}/review?orderId=${billData.orderId}`;
+
+      const payload = {
+        email: billData.customerMail,
+        orderId: billData.orderId,
+        subject: `Your Bill - ${billData.orderNumber || billData.orderId}`,
+
+        // await fetch("http://localhost:5001/sendbill", {
+        //   method: "POST",
+        //   headers: {
+        //     "Content-Type": "application/json",
+        //   },
         // body: JSON.stringify({
         //   email: billData.customerMail,
-         billHtml: `
+        billHtml: `
 <!DOCTYPE html>
 <html>
 <head>
@@ -178,14 +185,18 @@ body {
         <th class="right">AMOUNT</th>
       </tr>
 
-      ${billData.items.map(item => `
+      ${billData.items
+        .map(
+          (item) => `
         <tr>
           <td>${item.name}</td>
           <td class="right">₹${(item.price || 0).toFixed(0)}</td>
           <td class="right">${item.qty}</td>
           <td class="right">₹${((item.price || 0) * item.qty).toFixed(2)}</td>
         </tr>
-      `).join("")}
+      `,
+        )
+        .join("")}
     </table>
 
     <div class="divider"></div>
@@ -218,101 +229,91 @@ body {
 
     <div class="divider"></div>
 
-    <div class="center">
-      Thank you! Visit again 
+            <div class="center">
+              <div>Thank you! Visit again</div>
 
-      <div style="margin-top:15px; text-align:center;">
-  <p style="font-size:14px; font-weight:bold;">
-    ⭐ Enjoyed your meal?
-  </p>
-
-  <p style="font-size:12px; color:#555;">
-    Tap below to share your feedback
-  </p>
-
-  <a href="{{REVIEW_LINK}}" 
+              <div style="text-align:center; margin-top:15px;">
+  <a href="${reviewLink}" 
      style="
        display:inline-block;
-       margin-top:8px;
        padding:10px 16px;
-       background:#28a745;
-       color:#fff;
+       background:#16a34a;
+       color:white;
        text-decoration:none;
        border-radius:6px;
-       font-size:13px;
        font-weight:bold;
      ">
-     Give Review
+     ⭐ Give Review
   </a>
 </div>
 
-    </div>
+            </div>
+          </div>
+        </body>
+        </html>
+      `
+    };
 
-  </div>
-</body>
-</html>
-`, };
-
-  await API ("POST", URL_PATH.SendBill, payload);
-  toast.success("Bill sent successfully ✅");
-  } catch (err: any) {
-    console.error(err);
-    toast.error(err?.message || "Failed to send ❌");
-  }
+      await API("POST", URL_PATH.SendBill, payload);
+      toast.success("Bill sent successfully ✅");
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err?.message || "Failed to send ❌");
+    }
   };
 
-//   const handleSendEmail = async () => {
-//   try {
-//     const element = document.getElementById("bill-print-area");
-//     if (!element) return;
+  //   const handleSendEmail = async () => {
+  //   try {
+  //     const element = document.getElementById("bill-print-area");
+  //     if (!element) return;
 
-//     // 🔥 calculate dynamic height
-//     const pxHeight = element.scrollHeight;
-//     const mmHeight = pxHeight * 0.284583;
+  //     // 🔥 calculate dynamic height
+  //     const pxHeight = element.scrollHeight;
+  //     const mmHeight = pxHeight * 0.284583;
 
-//     const pdfBlob = await html2pdf()
-//       .set({
-//         margin: 0,
-//         filename: "bill.pdf",
-//         image: { type: "jpeg", quality: 1 },
-//         html2canvas: {
-//           scale: 2,
-//           useCORS: true,
-//         },
-//         jsPDF: {
-//           unit: "mm",
-//           format: [80, mmHeight], // ✅ AUTO HEIGHT
-//         },
-//       })
-//       .from(element)
-//       .output("blob");
+  //     const pdfBlob = await html2pdf()
+  //       .set({
+  //         margin: 0,
+  //         filename: "bill.pdf",
+  //         image: { type: "jpeg", quality: 1 },
+  //         html2canvas: {
+  //           scale: 2,
+  //           useCORS: true,
+  //         },
+  //         jsPDF: {
+  //           unit: "mm",
+  //           format: [80, mmHeight], // ✅ AUTO HEIGHT
+  //         },
+  //       })
+  //       .from(element)
+  //       .output("blob");
 
-//     const reader = new FileReader();
-//     reader.readAsDataURL(pdfBlob);
+  //     const reader = new FileReader();
+  //     reader.readAsDataURL(pdfBlob);
 
-//     reader.onloadend = async () => {
-//       if (!reader.result || typeof reader.result !== "string") return;
+  //     reader.onloadend = async () => {
+  //       if (!reader.result || typeof reader.result !== "string") return;
 
-//       const base64PDF = reader.result.split(",")[1];
+  //       const base64PDF = reader.result.split(",")[1];
 
-//       await fetch("http://localhost:5001/sendbill", {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify({
-//           email: billData.customerMail,
-//           pdf: base64PDF,
-//         }),
-//       });
+  //       await fetch("http://localhost:5001/sendbill", {
+  //         method: "POST",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //         body: JSON.stringify({
+  //           email: billData.customerMail,
+  //           pdf: base64PDF,
+  //         }),
+  //       });
 
-//       alert("PDF sent successfully ✅");
-//     };
-//   } catch (err) {
-//     console.error(err);
-//     alert("Failed ❌");
-//   }
-// };
+  //       alert("PDF sent successfully ✅");
+  //     };
+  //   } catch (err) {
+  //     console.error(err);
+  //     alert("Failed ❌");
+  //   }
+  // };
 
   useEffect(() => {
     if (!billData.restroUpiId) return;
@@ -404,7 +405,7 @@ body {
             style={{
               fontFamily: "'Courier New', monospace",
               textTransform: "uppercase",
-              width: "300px", 
+              width: "300px",
               margin: "0 auto",
             }}
           >
