@@ -12,6 +12,24 @@ import type {
   OrdersDataPoint,
 } from "../ui/components/OrdersOverview";
 import { Button } from "../ui/components/Button";
+import axios from "axios";
+const downloadExcel = async () => {
+  try {
+    const res = await axios.get(
+      "https://resto-admin-pzr1.onrender.com/api/export-report", // your backend
+      { responseType: "blob" },
+    );
+
+    const url = window.URL.createObjectURL(new Blob([res.data]));
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "DineEase_Report.xlsx");
+    document.body.appendChild(link);
+    link.click();
+  } catch (error) {
+    console.error("Download failed", error);
+  }
+};
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {
@@ -220,17 +238,15 @@ export default function Dashboard() {
         const params: Record<string, string> = {};
 
         if (range?.from && range?.to) {
+          const toDateOnly = (date: Date) => {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, "0");
+            const d = String(date.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+          };
 
-const toDateOnly = (date: Date) => {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-};
-
-params.from = toDateOnly(range.from);
-params.to = toDateOnly(range.to);
-
+          params.from = toDateOnly(range.from);
+          params.to = toDateOnly(range.to);
         } else {
           params.period = period;
         }
@@ -320,25 +336,25 @@ params.to = toDateOnly(range.to);
     },
   };
 
-const handleFilterChange = (
-  value: string,
-  customDateRange?: { from: Date; to: Date }
-) => {
-  setUiFilter(value);
+  const handleFilterChange = (
+    value: string,
+    customDateRange?: { from: Date; to: Date },
+  ) => {
+    setUiFilter(value);
 
-  if ((value === "Custom" || value === "Custom Range") && customDateRange) {
-    setCustomRange(customDateRange);
-    setSelectedPeriod("custom");
-    return;
-  }
+    if ((value === "Custom" || value === "Custom Range") && customDateRange) {
+      setCustomRange(customDateRange);
+      setSelectedPeriod("custom");
+      return;
+    }
 
-  setCustomRange(null);
+    setCustomRange(null);
 
-  if (value === "Today") setSelectedPeriod("today");
-  else if (value === "This Week") setSelectedPeriod("week");
-  else if (value === "This Month") setSelectedPeriod("month");
-  else if (value === "This Year") setSelectedPeriod("year");
-};
+    if (value === "Today") setSelectedPeriod("today");
+    else if (value === "This Week") setSelectedPeriod("week");
+    else if (value === "This Month") setSelectedPeriod("month");
+    else if (value === "This Year") setSelectedPeriod("year");
+  };
 
   //==========================UI====================================
   return (
@@ -406,6 +422,12 @@ const handleFilterChange = (
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button
+              onClick={downloadExcel}
+              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded ml-2"
+            >
+              Export Excel
+            </button>
             <Button
               variant="secondary"
               onClick={() => fetchOrders(selectedPeriod, customRange)}
@@ -519,7 +541,7 @@ const handleFilterChange = (
                     revenueMap={earningsRevenueMap}
                     orderCountMap={earningsCountMap}
                     orderLabel="Total Orders"
-todayDelta={earningsRevenueMap[currentPeriod] ?? 0}
+                    todayDelta={earningsRevenueMap[currentPeriod] ?? 0}
                     filter={uiFilter}
                     onFilterChange={handleFilterChange}
                   />
@@ -533,7 +555,7 @@ todayDelta={earningsRevenueMap[currentPeriod] ?? 0}
                     revenueMap={dineInRevenueMap}
                     orderCountMap={dineInCountMap}
                     orderLabel="Dine-In Orders"
-todayDelta={dineInRevenueMap[currentPeriod] ?? 0}
+                    todayDelta={dineInRevenueMap[currentPeriod] ?? 0}
                     filter={uiFilter}
                     onFilterChange={handleFilterChange}
                   />
