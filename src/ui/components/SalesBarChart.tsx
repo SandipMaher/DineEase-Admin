@@ -26,19 +26,26 @@ interface SalesBarChartProps {
   title: string;
   barColor: string;
   legendLabel: string;
-  dataMap: Record<string, SalesDataPoint[]>;  // { today: [...], week: [...], ... }
+  dataMap: Record<string, SalesDataPoint[]>;
+  filter: string;
+  onFilterChange: (val: string, customDateRange?: { from: Date; to: Date }) => void;
 }
 
 const filterKey = (l: string) =>
   l === "Today" ? "today"
   : l === "This Week" ? "week"
   : l === "This Month" ? "month"
-  : "year";
+  : l === "This Year" ? "year"
+  : "custom";
 
 export const SalesBarChart = ({
-  title, barColor, legendLabel, dataMap,
+  title,
+  barColor,
+  legendLabel,
+  dataMap,
+  filter,
+  onFilterChange,
 }: SalesBarChartProps) => {
-  const [filter, setFilter] = useState("Today");
   const fk   = filterKey(filter);
   const data = dataMap[fk] ?? [];
   const slice = data.slice(0, 14);
@@ -57,7 +64,7 @@ export const SalesBarChart = ({
           <div style={{ fontWeight: 700, fontSize: 16, color: colors.textPrimary }}>{title}</div>
           <div style={{ fontSize: 12, color: colors.textLabel, marginTop: 2 }}>{todayStr()}</div>
         </div>
-        <Dropdown value={filter} onChange={setFilter} />
+        <Dropdown value={filter} onChange={onFilterChange} />
       </div>
 
       {/* Total */}
