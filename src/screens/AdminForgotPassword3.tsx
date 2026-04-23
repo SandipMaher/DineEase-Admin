@@ -41,7 +41,7 @@ export default function SetNewPassword() {
 
     try {
       setLoading(true);
-      await API("post", URL_PATH.adminResetPassword, { email, password });
+      await API("POST", URL_PATH.adminResetPassword, { email, password });
 
       toast.success("Password updated successfully");
 
