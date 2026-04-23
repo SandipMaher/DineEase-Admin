@@ -61,7 +61,10 @@ export default function BillModal({ billData, onClose }: BillModalProps) {
       ? `#${billData.orderNumber}`
       : `#${billData.orderId.slice(-6).toUpperCase()}`;
 
-      const reviewLink = `${import.meta.env.VITE_FRONTEND_URL}/review?orderId=${billData.orderId}`;
+      const baseUrl =
+  import.meta.env.VITE_FRONTEND_URL || window.location.origin;
+
+const reviewLink = `${baseUrl}/review?orderId=${billData.orderId}`;
 
       const payload = {
         email: billData.customerMail,
