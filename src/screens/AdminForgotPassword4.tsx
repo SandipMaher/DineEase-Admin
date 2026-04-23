@@ -46,7 +46,7 @@ export default function ResetPasswordSuccess() {
         {/* Button (simple, consistent with your preference) */}
         <button
           onClick={() => navigate("/login", { replace: true })}
-          className="w-full h-10 bg-violet-600 text-white rounded-3xl font-semibold hover:bg-violet-700 transition"
+          className="w-full h-10 bg-green-600 text-white rounded-3xl font-semibold hover:bg-green-700 transition"
         >
           Log In
         </button>

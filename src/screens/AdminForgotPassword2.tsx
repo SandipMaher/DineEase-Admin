@@ -188,8 +188,8 @@ export default function VerifyResetCode() {
             className={`w-full h-10 rounded-3xl font-semibold transition
     ${
       loading
-        ? "bg-violet-300 cursor-not-allowed"
-        : "bg-violet-600 text-white hover:bg-violet-700"
+        ? "bg-green-300 cursor-not-allowed"
+        : "bg-green-600 text-white hover:bg-green-700"
     }`}
           >
             {loading ? "Verifying..." : "Verify Code"}
@@ -203,7 +203,7 @@ export default function VerifyResetCode() {
     ${
       resendLoading || cooldown > 0
         ? "text-gray-400 cursor-not-allowed"
-        : "text-violet-600 cursor-pointer hover:underline"
+        : "text-green-600 cursor-pointer hover:underline"
     }`}
             >
               {resendLoading

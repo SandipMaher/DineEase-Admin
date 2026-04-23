@@ -113,8 +113,8 @@ export default function SetNewPassword() {
             className={`w-full h-10 rounded-3xl font-semibold transition
     ${
       loading
-        ? "bg-violet-300 cursor-not-allowed"
-        : "bg-violet-600 text-white hover:bg-violet-700"
+        ? "bg-green-300 cursor-not-allowed"
+        : "bg-green-600 text-white hover:bg-green-700"
     }`}
           >
             {loading ? "Updating..." : "Update Password"}
