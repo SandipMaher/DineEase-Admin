@@ -41,38 +41,7 @@ interface Order {
 }
 
 // ── Date range helpers ────────────────────────────────────────────────────────
-const startOf = {
-  today: () => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-  },
-  week: () => {
-    const d = new Date();
-    d.setDate(d.getDate() - d.getDay());
-    d.setHours(0, 0, 0, 0);
-    return d;
-  },
-  month: () => {
-    const d = new Date();
-    d.setDate(1);
-    d.setHours(0, 0, 0, 0);
-    return d;
-  },
-  year: () => {
-    const d = new Date();
-    d.setMonth(0, 1);
-    d.setHours(0, 0, 0, 0);
-    return d;
-  },
-};
-
-type Period = keyof typeof startOf;
-
-const filterByPeriod = (orders: Order[], period: Period): Order[] => {
-  const from = startOf[period]();
-  return orders.filter((o) => new Date(o.createdAt) >= from);
-};
+type Period = "today" | "week" | "month" | "year" | "custom";
 
 // ── Revenue calculator ────────────────────────────────────────────────────────
 const getOrderRevenue = (order: Order): number => {
@@ -102,7 +71,7 @@ const buildSalesData = (orders: Order[], period: Period): SalesDataPoint[] => {
     });
     return Object.entries(b).map(([label, value]) => ({ label, value }));
   }
-  if (period === "month") {
+  if (period === "month" || period === "custom") {
     const b: Record<string, number> = {};
     orders.forEach((o) => {
       const d = `${new Date(o.createdAt).getDate()}`;
@@ -159,7 +128,7 @@ const buildOrdersData = (
     });
     return Object.entries(b).map(([label, orders]) => ({ label, orders }));
   }
-  if (period === "month") {
+  if (period === "month" || period === "custom") {
     const b: Record<string, number> = {};
     orders.forEach((o) => {
       const d = `${new Date(o.createdAt).getDate()}`;
@@ -231,85 +200,145 @@ export default function Dashboard() {
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedPeriod, setSelectedPeriod] = useState<Period>("today");
 
-  const fetchOrders = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await API<{ success: boolean; data: Order[] }>(
-        "GET",
-        URL_PATH.GetOrders,
-      );
-      setAllOrders(res.data ?? []);
-    } catch (err: any) {
-      setError(err?.response?.data?.message ?? "Failed to load dashboard data");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [selectedPeriod, setSelectedPeriod] = useState<Period>("today");
+  const [customRange, setCustomRange] = useState<{
+    from: Date;
+    to: Date;
+  } | null>(null);
+  const [uiFilter, setUiFilter] = useState("Today");
+
+  const fetchOrders = useCallback(
+    async (
+      period: Period = selectedPeriod,
+      range?: { from: Date; to: Date } | null,
+    ) => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const params: Record<string, string> = {};
+
+        if (range?.from && range?.to) {
+
+const toDateOnly = (date: Date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
+params.from = toDateOnly(range.from);
+params.to = toDateOnly(range.to);
+
+        } else {
+          params.period = period;
+        }
+
+        const res = await API<{ success: boolean; data: Order[] }>(
+          "GET",
+          URL_PATH.GetOrders,
+          undefined,
+          { params },
+        );
+
+        setAllOrders(res.data ?? []);
+      } catch (err: any) {
+        setError(
+          err?.response?.data?.message ?? "Failed to load dashboard data",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [selectedPeriod],
+  );
 
   useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+    if (customRange) {
+      fetchOrders(selectedPeriod, customRange);
+    } else {
+      fetchOrders(selectedPeriod);
+    }
+  }, [fetchOrders, selectedPeriod, customRange]);
 
- // ── All periods ───────────────────────────────────────────────────────────
-  const periods: Period[] = ["today", "week", "month", "year"];
- 
-  // ── Today's orders (for payment summary + orders overview) ───────────────
-  const todayOrders = filterByPeriod(allOrders, "today");
- 
-  // ── KPI card data maps (INSIDE component so allOrders is available) ───────
-  const earningsRevenueMap: Record<string, number> = {};
-  const earningsCountMap: Record<string, number>   = {};
-  const dineInRevenueMap: Record<string, number>   = {};
-  const dineInCountMap: Record<string, number>     = {};
- 
-  periods.forEach((p) => {
-    const po       = filterByPeriod(allOrders, p);
-    const paid     = po.filter((o) => o.status === "completed");
- 
-    earningsRevenueMap[p] = paid.reduce((s, o) => s + getOrderRevenue(o), 0);
-    earningsCountMap[p]   = po.length;
- 
-    const dineInPaid      = paid.filter((o) => o.source === "POS");
-    dineInRevenueMap[p]   = dineInPaid.reduce((s, o) => s + getOrderRevenue(o), 0);
-    dineInCountMap[p]     = po.filter((o) => o.source === "POS").length;
-  });
- 
-  // ── Chart data maps for all periods ──────────────────────────────────────
-  const dineInDataMap: Record<string, SalesDataPoint[]>   = {};
-  const qrDataMap: Record<string, SalesDataPoint[]>       = {};
-  const ordersChartMap: Record<string, OrdersDataPoint[]> = {};
- 
-  periods.forEach((p) => {
-    const periodOrders = filterByPeriod(allOrders, p);
-    dineInDataMap[p]  = buildSalesData(periodOrders.filter((o) => o.source === "POS" && o.status === "completed"), p);
-    qrDataMap[p]      = buildSalesData(periodOrders.filter((o) => o.source === "online"      && o.status === "completed"), p);
-    ordersChartMap[p] = buildOrdersData(periodOrders, p);
-  });
- 
-// ── Payment summary map (all periods) ────────────────────────────────────
-const paymentMethodsMap: Record<string, PaymentMethod[]> = {};
-periods.forEach((p) => {
-  const po = filterByPeriod(allOrders, p);
-  const methods = buildPaymentMethods(po);
-  paymentMethodsMap[p] = methods.length > 0
-    ? methods
-    : [{ label: "No payments", amount: 0, color: colors.textLabel }];
-});
+  // ── All periods ───────────────────────────────────────────────────────────
+  const currentPeriod = selectedPeriod;
 
-// ── Orders summary map (all periods) ─────────────────────────────────────
-const ordersSummaryMap: Record<string, OrdersSummary> = {};
-periods.forEach((p) => {
-  const po = filterByPeriod(allOrders, p);
-  ordersSummaryMap[p] = {
-    completed: po.filter((o) => o.status === "completed").length,
-    cancelled: po.filter((o) => o.status === "cancelled").length,
-    rejected:  po.filter((o) => o.status === "rejected").length,
-    due:       po.filter((o) => o.status === "active" || o.status === "pending").length,
+  const paidOrders = allOrders.filter((o) => o.status === "completed");
+  const dineInPaidOrders = paidOrders.filter((o) => o.source === "POS");
+  const onlinePaidOrders = paidOrders.filter((o) => o.source === "online");
+
+  const earningsRevenueMap: Record<string, number> = {
+    [currentPeriod]: paidOrders.reduce((s, o) => s + getOrderRevenue(o), 0),
   };
-});
+
+  const earningsCountMap: Record<string, number> = {
+    [currentPeriod]: allOrders.length,
+  };
+
+  const dineInRevenueMap: Record<string, number> = {
+    [currentPeriod]: dineInPaidOrders.reduce(
+      (s, o) => s + getOrderRevenue(o),
+      0,
+    ),
+  };
+
+  const dineInCountMap: Record<string, number> = {
+    [currentPeriod]: allOrders.filter((o) => o.source === "POS").length,
+  };
+
+  const dineInDataMap: Record<string, SalesDataPoint[]> = {
+    [currentPeriod]: buildSalesData(dineInPaidOrders, currentPeriod),
+  };
+
+  const qrDataMap: Record<string, SalesDataPoint[]> = {
+    [currentPeriod]: buildSalesData(onlinePaidOrders, currentPeriod),
+  };
+
+  const ordersChartMap: Record<string, OrdersDataPoint[]> = {
+    [currentPeriod]: buildOrdersData(allOrders, currentPeriod),
+  };
+
+  const paymentMethods = buildPaymentMethods(allOrders);
+
+  const paymentMethodsMap: Record<string, PaymentMethod[]> = {
+    [currentPeriod]:
+      paymentMethods.length > 0
+        ? paymentMethods
+        : [{ label: "No payments", amount: 0, color: colors.textLabel }],
+  };
+
+  const ordersSummaryMap: Record<string, OrdersSummary> = {
+    [currentPeriod]: {
+      completed: allOrders.filter((o) => o.status === "completed").length,
+      cancelled: allOrders.filter((o) => o.status === "cancelled").length,
+      rejected: allOrders.filter((o) => o.status === "rejected").length,
+      due: allOrders.filter(
+        (o) => o.status === "active" || o.status === "pending",
+      ).length,
+    },
+  };
+
+const handleFilterChange = (
+  value: string,
+  customDateRange?: { from: Date; to: Date }
+) => {
+  setUiFilter(value);
+
+  if ((value === "Custom" || value === "Custom Range") && customDateRange) {
+    setCustomRange(customDateRange);
+    setSelectedPeriod("custom");
+    return;
+  }
+
+  setCustomRange(null);
+
+  if (value === "Today") setSelectedPeriod("today");
+  else if (value === "This Week") setSelectedPeriod("week");
+  else if (value === "This Month") setSelectedPeriod("month");
+  else if (value === "This Year") setSelectedPeriod("year");
+};
 
   //==========================UI====================================
   return (
@@ -379,7 +408,7 @@ periods.forEach((p) => {
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <Button
               variant="secondary"
-              onClick={fetchOrders}
+              onClick={() => fetchOrders(selectedPeriod, customRange)}
               disabled={loading}
               className="text-xs px-3 py-1.5 rounded-lg"
             >
@@ -445,7 +474,7 @@ periods.forEach((p) => {
               <span>⚠️ {error}</span>
               <Button
                 variant="danger"
-                onClick={fetchOrders}
+                onClick={() => fetchOrders(selectedPeriod, customRange)}
                 className="text-xs px-3 py-1.5 rounded-lg"
               >
                 Retry
@@ -490,7 +519,9 @@ periods.forEach((p) => {
                     revenueMap={earningsRevenueMap}
                     orderCountMap={earningsCountMap}
                     orderLabel="Total Orders"
-todayDelta={earningsRevenueMap["today"] ?? 0}
+todayDelta={earningsRevenueMap[currentPeriod] ?? 0}
+                    filter={uiFilter}
+                    onFilterChange={handleFilterChange}
                   />
                 </div>
                 <div className="fa1">
@@ -502,7 +533,10 @@ todayDelta={earningsRevenueMap["today"] ?? 0}
                     revenueMap={dineInRevenueMap}
                     orderCountMap={dineInCountMap}
                     orderLabel="Dine-In Orders"
-todayDelta={dineInRevenueMap["today"] ?? 0}                  />
+todayDelta={dineInRevenueMap[currentPeriod] ?? 0}
+                    filter={uiFilter}
+                    onFilterChange={handleFilterChange}
+                  />
                 </div>
               </div>
 
@@ -514,6 +548,8 @@ todayDelta={dineInRevenueMap["today"] ?? 0}                  />
                     barColor="#F9A8A8"
                     legendLabel="Dine-In"
                     dataMap={dineInDataMap}
+                    filter={uiFilter}
+                    onFilterChange={handleFilterChange}
                   />
                 </div>
                 <div className="fa3">
@@ -522,6 +558,8 @@ todayDelta={dineInRevenueMap["today"] ?? 0}                  />
                     barColor="#FCD34D"
                     legendLabel="QR Scan"
                     dataMap={qrDataMap}
+                    filter={uiFilter}
+                    onFilterChange={handleFilterChange}
                   />
                 </div>
               </div>
@@ -529,13 +567,19 @@ todayDelta={dineInRevenueMap["today"] ?? 0}                  />
               {/* Row 3 — Payment Summary + Orders Overview */}
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5">
                 <div className="fa4">
-<PaymentSummary methodsMap={paymentMethodsMap} />
+                  <PaymentSummary
+                    methodsMap={paymentMethodsMap}
+                    filter={uiFilter}
+                    onFilterChange={handleFilterChange}
+                  />
                 </div>
                 <div className="fa5">
-<OrdersOverview
-  summaryMap={ordersSummaryMap}
-  chartDataMap={ordersChartMap}
-/>
+                  <OrdersOverview
+                    summaryMap={ordersSummaryMap}
+                    chartDataMap={ordersChartMap}
+                    filter={uiFilter}
+                    onFilterChange={handleFilterChange}
+                  />
                 </div>
               </div>
             </>

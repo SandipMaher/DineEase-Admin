@@ -21,12 +21,20 @@ export interface PaymentMethod {
 
 interface PaymentSummaryProps {
   methodsMap: Record<string, PaymentMethod[]>;
+  filter: string;
+  onFilterChange: (val: string, customDateRange?: { from: Date; to: Date }) => void;
 }
-
-export const PaymentSummary = ({ methodsMap  }: PaymentSummaryProps) => {
-  const [filter, setFilter] = useState("Today");
-  const fk      = filter === "Today" ? "today" : filter === "This Week" ? "week" : filter === "This Month" ? "month" : "year";
-  const methods = methodsMap[fk] ?? [];
+export const PaymentSummary = ({
+  methodsMap,
+  filter,
+  onFilterChange,
+}: PaymentSummaryProps) => {
+const fk =
+  filter === "Today" ? "today"
+  : filter === "This Week" ? "week"
+  : filter === "This Month" ? "month"
+  : filter === "This Year" ? "year"
+  : "custom";  const methods = methodsMap[fk] ?? [];
 
   return (
     <div style={{
@@ -43,7 +51,7 @@ export const PaymentSummary = ({ methodsMap  }: PaymentSummaryProps) => {
             <div style={{ color: colors.textLabel, fontSize: 12, marginTop: 1 }}>{todayStr()}</div>
           </div>
         </div>
-        <Dropdown value={filter} onChange={setFilter} />
+        <Dropdown value={filter} onChange={onFilterChange} />
       </div>
 
       {/* Methods list */}

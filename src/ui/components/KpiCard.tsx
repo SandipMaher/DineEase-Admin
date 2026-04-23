@@ -18,24 +18,34 @@ const filterKey = (l: string) =>
   l === "Today" ? "today"
   : l === "This Week" ? "week"
   : l === "This Month" ? "month"
-  : "year";
+  : l === "This Year" ? "year"
+  : "custom";
 
 interface KpiCardProps {
   icon: string;
   iconBg: string;
   accentColor: string;
   title: string;
-  revenueMap: Record<string, number>;    // { today, week, month, year }
-  orderCountMap: Record<string, number>; // { today, week, month, year }
+  revenueMap: Record<string, number>;
+  orderCountMap: Record<string, number>;
   orderLabel: string;
   todayDelta: number;
+  filter: string;
+  onFilterChange: (val: string, customDateRange?: { from: Date; to: Date }) => void;
 }
 
 export const KpiCard = ({
-  icon, iconBg, accentColor, title,
-  revenueMap, orderCountMap, orderLabel, todayDelta,
+  icon,
+  iconBg,
+  accentColor,
+  title,
+  revenueMap,
+  orderCountMap,
+  orderLabel,
+  todayDelta,
+  filter,
+  onFilterChange,
 }: KpiCardProps) => {
-  const [filter, setFilter] = useState("Today");
   const fk      = filterKey(filter);
   const revenue = revenueMap[fk]    ?? 0;
   const count   = orderCountMap[fk] ?? 0;
@@ -61,7 +71,7 @@ export const KpiCard = ({
             <div style={{ color: colors.textLabel, fontSize: 12, marginTop: 2 }}>{todayStr()}</div>
           </div>
         </div>
-        <Dropdown value={filter} onChange={setFilter} />
+        <Dropdown value={filter} onChange={onFilterChange} />
       </div>
 
       {/* Big value */}

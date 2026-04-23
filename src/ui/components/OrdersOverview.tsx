@@ -49,17 +49,24 @@ export interface OrdersSummary {
 interface OrdersOverviewProps {
   summaryMap: Record<string, OrdersSummary>;
   chartDataMap: Record<string, OrdersDataPoint[]>;
+  filter: string;
+  onFilterChange: (val: string, customDateRange?: { from: Date; to: Date }) => void;
 }
 
 const filterKey = (l: string) =>
   l === "Today" ? "today"
   : l === "This Week" ? "week"
   : l === "This Month" ? "month"
-  : "year";
+  : l === "This Year" ? "year"
+  : "custom";
 
-export const OrdersOverview = ({ summaryMap, chartDataMap }: OrdersOverviewProps) => {
-  const [filter, setFilter] = useState("Today");
-  const fk      = filterKey(filter);
+export const OrdersOverview = ({
+  summaryMap,
+  chartDataMap,
+  filter,
+  onFilterChange,
+}: OrdersOverviewProps) => {
+   const fk      = filterKey(filter);
   const data    = (chartDataMap[fk] ?? []).slice(0, 12);
   const summary = summaryMap[fk] ?? { completed: 0, cancelled: 0, rejected: 0, due: 0 };
 
@@ -78,7 +85,7 @@ export const OrdersOverview = ({ summaryMap, chartDataMap }: OrdersOverviewProps
             <div style={{ color: colors.textLabel, fontSize: 12, marginTop: 1 }}>{todayStr()}</div>
           </div>
         </div>
-        <Dropdown value={filter} onChange={setFilter} />
+        <Dropdown value={filter} onChange={onFilterChange} />
       </div>
 
       {/* Stat bubbles */}
