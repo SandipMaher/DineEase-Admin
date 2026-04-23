@@ -32,6 +32,11 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AdminLogin from "./screens/AdminLogin";
+import AdminForgotPassword from "./screens/AdminForgotPassword";
+import AdminForgotPassword2 from "./screens/AdminForgotPassword2";
+import AdminForgotPassword3 from "./screens/AdminForgotPassword3";
+import AdminForgotPassword4 from "./screens/AdminForgotPassword4";
+
 import Dashboard from "./screens/POS";
 import AdminLayout from "./ui/layout/AdminLayout";
 import AdminRegister from "./screens/AdminRegister";
@@ -60,6 +65,12 @@ export default function App() {
         {/* Auth Pages */}
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/register" element={<AdminRegister />} />
+        {/* <Route path="/email-verification" element={<EmailVerification />} /> */}
+
+        <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
+        <Route path="/verify-code" element={<AdminForgotPassword2 />} />
+        <Route path="/set-password" element={<AdminForgotPassword3 />} />
+        <Route path="/success-password" element={<AdminForgotPassword4 />} />
 
         {/* Admin Layout Routes (NOT PROTECTED) */}
         <Route path="/admin" element={<AdminLayout />}>

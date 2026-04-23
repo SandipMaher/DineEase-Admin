@@ -42,6 +42,12 @@ export const URL_PATH = {
   /* ---------- ADMIN AUTH ---------- */
   AdminRegister: "/admin/register",
   AdminLogin: "/admin/login",
+  
+
+   /* ---------- PASSWORD RESET ---------- */
+  adminForgotPassword: "/admin/forgot-password",
+  adminVerifyResetCode: "/admin/verify-otp",
+  adminResetPassword: "/admin/reset-password",
 
  /* ---------- TABLES ---------- */
 Tables: "/tables",
