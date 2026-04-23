@@ -12,6 +12,25 @@ import type {
   OrdersDataPoint,
 } from "../ui/components/OrdersOverview";
 import { Button } from "../ui/components/Button";
+import axios from "axios";
+
+const downloadExcel = async () => {
+  try {
+    const res = await axios.get(
+      "https://resto-admin-pzr1.onrender.com/api/export-report",
+      { responseType: "blob" },
+    );
+
+    const url = window.URL.createObjectURL(new Blob([res.data]));
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "DineEase_Report.xlsx");
+    document.body.appendChild(link);
+    link.click();
+  } catch (error) {
+    console.error("Download failed", error);
+  }
+};
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {
@@ -253,63 +272,78 @@ export default function Dashboard() {
     fetchOrders();
   }, [fetchOrders]);
 
- // ── All periods ───────────────────────────────────────────────────────────
+  // ── All periods ───────────────────────────────────────────────────────────
   const periods: Period[] = ["today", "week", "month", "year"];
- 
+
   // ── Today's orders (for payment summary + orders overview) ───────────────
   const todayOrders = filterByPeriod(allOrders, "today");
- 
+
   // ── KPI card data maps (INSIDE component so allOrders is available) ───────
   const earningsRevenueMap: Record<string, number> = {};
-  const earningsCountMap: Record<string, number>   = {};
-  const dineInRevenueMap: Record<string, number>   = {};
-  const dineInCountMap: Record<string, number>     = {};
- 
+  const earningsCountMap: Record<string, number> = {};
+  const dineInRevenueMap: Record<string, number> = {};
+  const dineInCountMap: Record<string, number> = {};
+
   periods.forEach((p) => {
-    const po       = filterByPeriod(allOrders, p);
-    const paid     = po.filter((o) => o.status === "completed");
- 
+    const po = filterByPeriod(allOrders, p);
+    const paid = po.filter((o) => o.status === "completed");
+
     earningsRevenueMap[p] = paid.reduce((s, o) => s + getOrderRevenue(o), 0);
-    earningsCountMap[p]   = po.length;
- 
-    const dineInPaid      = paid.filter((o) => o.source === "POS");
-    dineInRevenueMap[p]   = dineInPaid.reduce((s, o) => s + getOrderRevenue(o), 0);
-    dineInCountMap[p]     = po.filter((o) => o.source === "POS").length;
+    earningsCountMap[p] = po.length;
+
+    const dineInPaid = paid.filter((o) => o.source === "POS");
+    dineInRevenueMap[p] = dineInPaid.reduce(
+      (s, o) => s + getOrderRevenue(o),
+      0,
+    );
+    dineInCountMap[p] = po.filter((o) => o.source === "POS").length;
   });
- 
+
   // ── Chart data maps for all periods ──────────────────────────────────────
-  const dineInDataMap: Record<string, SalesDataPoint[]>   = {};
-  const qrDataMap: Record<string, SalesDataPoint[]>       = {};
+  const dineInDataMap: Record<string, SalesDataPoint[]> = {};
+  const qrDataMap: Record<string, SalesDataPoint[]> = {};
   const ordersChartMap: Record<string, OrdersDataPoint[]> = {};
- 
+
   periods.forEach((p) => {
     const periodOrders = filterByPeriod(allOrders, p);
-    dineInDataMap[p]  = buildSalesData(periodOrders.filter((o) => o.source === "POS" && o.status === "completed"), p);
-    qrDataMap[p]      = buildSalesData(periodOrders.filter((o) => o.source === "online"      && o.status === "completed"), p);
+    dineInDataMap[p] = buildSalesData(
+      periodOrders.filter(
+        (o) => o.source === "POS" && o.status === "completed",
+      ),
+      p,
+    );
+    qrDataMap[p] = buildSalesData(
+      periodOrders.filter(
+        (o) => o.source === "online" && o.status === "completed",
+      ),
+      p,
+    );
     ordersChartMap[p] = buildOrdersData(periodOrders, p);
   });
- 
-// ── Payment summary map (all periods) ────────────────────────────────────
-const paymentMethodsMap: Record<string, PaymentMethod[]> = {};
-periods.forEach((p) => {
-  const po = filterByPeriod(allOrders, p);
-  const methods = buildPaymentMethods(po);
-  paymentMethodsMap[p] = methods.length > 0
-    ? methods
-    : [{ label: "No payments", amount: 0, color: colors.textLabel }];
-});
 
-// ── Orders summary map (all periods) ─────────────────────────────────────
-const ordersSummaryMap: Record<string, OrdersSummary> = {};
-periods.forEach((p) => {
-  const po = filterByPeriod(allOrders, p);
-  ordersSummaryMap[p] = {
-    completed: po.filter((o) => o.status === "completed").length,
-    cancelled: po.filter((o) => o.status === "cancelled").length,
-    rejected:  po.filter((o) => o.status === "rejected").length,
-    due:       po.filter((o) => o.status === "active" || o.status === "pending").length,
-  };
-});
+  // ── Payment summary map (all periods) ────────────────────────────────────
+  const paymentMethodsMap: Record<string, PaymentMethod[]> = {};
+  periods.forEach((p) => {
+    const po = filterByPeriod(allOrders, p);
+    const methods = buildPaymentMethods(po);
+    paymentMethodsMap[p] =
+      methods.length > 0
+        ? methods
+        : [{ label: "No payments", amount: 0, color: colors.textLabel }];
+  });
+
+  // ── Orders summary map (all periods) ─────────────────────────────────────
+  const ordersSummaryMap: Record<string, OrdersSummary> = {};
+  periods.forEach((p) => {
+    const po = filterByPeriod(allOrders, p);
+    ordersSummaryMap[p] = {
+      completed: po.filter((o) => o.status === "completed").length,
+      cancelled: po.filter((o) => o.status === "cancelled").length,
+      rejected: po.filter((o) => o.status === "rejected").length,
+      due: po.filter((o) => o.status === "active" || o.status === "pending")
+        .length,
+    };
+  });
 
   //==========================UI====================================
   return (
@@ -377,6 +411,12 @@ periods.forEach((p) => {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button
+              onClick={downloadExcel}
+              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded ml-2"
+            >
+              Export Excel
+            </button>
             <Button
               variant="secondary"
               onClick={fetchOrders}
@@ -490,7 +530,7 @@ periods.forEach((p) => {
                     revenueMap={earningsRevenueMap}
                     orderCountMap={earningsCountMap}
                     orderLabel="Total Orders"
-todayDelta={earningsRevenueMap["today"] ?? 0}
+                    todayDelta={earningsRevenueMap["today"] ?? 0}
                   />
                 </div>
                 <div className="fa1">
@@ -502,7 +542,8 @@ todayDelta={earningsRevenueMap["today"] ?? 0}
                     revenueMap={dineInRevenueMap}
                     orderCountMap={dineInCountMap}
                     orderLabel="Dine-In Orders"
-todayDelta={dineInRevenueMap["today"] ?? 0}                  />
+                    todayDelta={dineInRevenueMap["today"] ?? 0}
+                  />
                 </div>
               </div>
 
@@ -529,13 +570,13 @@ todayDelta={dineInRevenueMap["today"] ?? 0}                  />
               {/* Row 3 — Payment Summary + Orders Overview */}
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5">
                 <div className="fa4">
-<PaymentSummary methodsMap={paymentMethodsMap} />
+                  <PaymentSummary methodsMap={paymentMethodsMap} />
                 </div>
                 <div className="fa5">
-<OrdersOverview
-  summaryMap={ordersSummaryMap}
-  chartDataMap={ordersChartMap}
-/>
+                  <OrdersOverview
+                    summaryMap={ordersSummaryMap}
+                    chartDataMap={ordersChartMap}
+                  />
                 </div>
               </div>
             </>
