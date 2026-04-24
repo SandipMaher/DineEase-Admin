@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import API, { URL_PATH } from "../common/API";
+import API, {API_FILE, URL_PATH } from "../common/API";
 import { colors } from "../common/Colors";
 import { KpiCard } from "../ui/components/KpiCard";
 import { SalesBarChart } from "../ui/components/SalesBarChart";
@@ -12,26 +12,29 @@ import type {
   OrdersDataPoint,
 } from "../ui/components/OrdersOverview";
 import { Button } from "../ui/components/Button";
-import axios from "axios";
 
 const downloadExcel = async () => {
   try {
-    const res = await axios.get(
-      "https://resto-admin-pzr1.onrender.com/api/export-report",
-      { responseType: "blob" },
-    );
+    const res = await API_FILE(URL_PATH.ExportReport);
 
-    const url = window.URL.createObjectURL(new Blob([res.data]));
+    const blob = new Blob([res.data], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+
+    const url = window.URL.createObjectURL(blob);
+
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", "DineEase_Report.xlsx");
+    link.download = "DineEase_Report.xlsx";
+
     document.body.appendChild(link);
     link.click();
+    link.remove();
+
   } catch (error) {
     console.error("Download failed", error);
   }
 };
-
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {
   dishId: string;

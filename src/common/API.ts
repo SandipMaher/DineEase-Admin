@@ -74,6 +74,9 @@ GetAdminProfile: "/admin/profile",
 UpdateAdminProfile: "/admin/profile",
 ChangePassword: "/admin/change-password",
 
+//========REPORT Export
+ExportReport: "/export-report",
+
 
   /* ---------- ORDERS ---------- */
   ActiveOrder: (tableId: string) => `/orders/active/${tableId}`, // GET active order for a table
@@ -123,6 +126,21 @@ export default async function API<T = any>(
     data,
     ...config,
   });
-
   return res.data;
+}
+
+export async function API_FILE(
+  path: string,
+  config: AxiosRequestConfig = {}
+): Promise<AxiosResponse<Blob>> {
+  return await apiClient({
+    method: "GET",
+    url: path,
+    responseType: "blob",
+    headers: {
+      Accept:
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    },
+    ...config,
+  });
 }
