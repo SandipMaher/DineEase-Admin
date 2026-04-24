@@ -375,63 +375,53 @@ export default function Dashboard() {
       `}</style>
 
       <div
+        className="min-h-screen w-full overflow-x-hidden"
         style={{
-          minHeight: "100vh",
           background: colors.background,
           paddingBottom: 52,
         }}
       >
         {/* ── Header ── */}
         <div
+          className="sticky top-0 z-20 px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
           style={{
             background: colors.white,
             borderBottom: `1px solid ${colors.border}`,
-            padding: "0 16px",
-            height: 62,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            position: "sticky",
-            top: 0,
-            zIndex: 20,
             boxShadow: "0 1px 4px rgba(0,0,0,0.05)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {/* Left */}
+          <div className="flex items-center gap-3">
             <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 10,
-                background: colors.primary,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 18,
-              }}
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0"
+              style={{ background: colors.primary }}
             >
               📊
             </div>
-            <div>
-              <div
-                style={{
-                  fontWeight: 700,
-                  fontSize: 16,
-                  color: colors.textPrimary,
-                }}
-              >
-                Dashboard
-              </div>
+
+            <div
+              className="font-bold text-base"
+              style={{ color: colors.textPrimary }}
+            >
+              Dashboard
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {/* Right */}
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
+            {/* Export */}
             <button
               onClick={downloadExcel}
-              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg"
+              className="w-full sm:w-auto px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold"
+              style={{
+                background: colors.primary,
+                color: "#fff",
+              }}
             >
               Export Excel
             </button>
+
+            {/* Refresh */}
             <Button
               variant="secondary"
               onClick={() => {
@@ -441,52 +431,42 @@ export default function Dashboard() {
                 fetchOrders("today", null);
               }}
               disabled={loading}
-              className="text-xs px-3 py-1.5 rounded-lg"
+              className="w-full sm:w-auto text-xs sm:text-sm px-3 py-2 rounded-lg"
             >
               {loading ? "⟳ Loading..." : "⟳ Refresh"}
             </Button>
 
+            {/* Date */}
             <span
+              className="w-full sm:w-auto text-center text-[11px] sm:text-xs px-3 py-2 rounded-full whitespace-nowrap"
               style={{
-                fontSize: 12,
                 color: colors.textMuted,
                 background: colors.cardSoft,
                 border: `1px solid ${colors.border}`,
-                padding: "4px 12px",
-                borderRadius: 20,
               }}
             >
               {todayStr()}
             </span>
+
+            {/* Live */}
             <span
+              className="w-full sm:w-auto flex items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold px-3 py-2 rounded-full whitespace-nowrap"
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
                 background: colors.statusCompletBg,
                 color: colors.statusPaidText,
-                fontSize: 12,
-                fontWeight: 600,
-                padding: "4px 12px",
-                borderRadius: 20,
               }}
             >
               <span
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: "50%",
-                  background: colors.success,
-                  display: "inline-block",
-                }}
+                className="w-2 h-2 rounded-full"
+                style={{ background: colors.success }}
               />
               Live
             </span>
           </div>
         </div>
 
-        <div style={{ padding: "20px 16px", maxWidth: 1400, margin: "0 auto" }}>
-          {/* ── Error banner ── */}
+<div className="px-3 sm:px-4 py-4 sm:py-5 max-w-[1400px] mx-auto">
+            {/* ── Error banner ── */}
           {error && (
             <div
               style={{
@@ -541,7 +521,7 @@ export default function Dashboard() {
             <>
               {/* Row 1 — KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
-                <div className="fa0">
+                <div className="fa0 relative z-30 overflow-visible">
                   <KpiCard
                     icon="📈"
                     iconBg={`${colors.primary}18`}
@@ -555,7 +535,7 @@ export default function Dashboard() {
                     onFilterChange={handleFilterChange}
                   />
                 </div>
-                <div className="fa1">
+                <div className="fa1 relative z-20 overflow-visible">
                   <KpiCard
                     icon="🍽️"
                     iconBg={`${colors.danger}15`}

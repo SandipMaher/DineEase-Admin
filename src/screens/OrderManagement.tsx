@@ -813,7 +813,7 @@ export default function OrderManagement() {
                       </td>
 
                       <td className="p-4">
-                        <div className="flex gap-2 justify-center flex-wrap ">
+                        <div className="flex gap-2 justify-center items-center ">
                           {/* View button */}
                           {o.status !== "completed" && (
                             <div className="relative group">

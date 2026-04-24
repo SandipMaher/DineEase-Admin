@@ -72,6 +72,9 @@ export const KpiCard = ({
         minWidth: 0,
         display: "flex",
         flexDirection: "column",
+          position: "relative",
+  overflow: "visible",
+  zIndex: 20,
       }}
     >
       {/* Header */}

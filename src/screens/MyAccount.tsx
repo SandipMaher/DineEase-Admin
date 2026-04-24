@@ -336,12 +336,6 @@ if (logoUrl) {
               <span className="flex-1 text-sm font-medium" style={{ color: colors.textMuted }}>
                 {profile.email}
               </span>
-              <span
-                className="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0"
-                style={{ backgroundColor: colors.border, color: colors.textMuted }}
-              >
-                Cannot change
-              </span>
             </div>
           </div>
         </Section>

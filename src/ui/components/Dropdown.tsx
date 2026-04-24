@@ -69,8 +69,15 @@ export const Dropdown = ({ value, onChange, minWidth = 110 }: DropdownProps) => 
   };
 
   return (
-    <div ref={ref} style={{ position: "relative", userSelect: "none", flexShrink: 0 }}>
-      <button
+<div
+  ref={ref}
+  style={{
+    position: "relative",
+    userSelect: "none",
+    flexShrink: 0,
+    zIndex: open || showCustomDatePicker ? 9999 : 1,
+  }}
+>      <button
         onClick={() => setOpen(!open)}
         style={{
           display: "flex", alignItems: "center", gap: 8,
@@ -96,7 +103,9 @@ export const Dropdown = ({ value, onChange, minWidth = 110 }: DropdownProps) => 
           position: "absolute", top: "calc(100% + 6px)", right: 0,
           background: colors.white, border: `1px solid ${colors.border}`,
           borderRadius: 10, boxShadow: "0 6px 20px rgba(0,0,0,0.09)",
-          zIndex: 50, minWidth: 145, overflow: "hidden",
+          zIndex: 9999,
+minWidth: 145,
+overflow: "visible",
         }}>
           {FILTER_OPTS.map((opt) => (
             <div
@@ -124,10 +133,14 @@ export const Dropdown = ({ value, onChange, minWidth = 110 }: DropdownProps) => 
 
       {showCustomDatePicker && (
         <div style={{
-          position: "absolute", top: "calc(100% + 6px)", right: 0,
+          position: "absolute", top: "calc(100% + 6px)", right: 0, 
           background: colors.white, border: `1px solid ${colors.border}`,
           borderRadius: 10, boxShadow: "0 6px 20px rgba(0,0,0,0.09)",
-          zIndex: 50, width: 280, padding: "16px",
+          zIndex: 9999,
+      width: "min(260px, calc(100vw - 32px))",
+      maxWidth: "calc(100vw - 32px)",
+      padding: "12px",
+      boxSizing: "border-box",
         }}>
           <div style={{ marginBottom: 12 }}>
             <label style={{ display: "block", fontSize: 12, fontWeight: 500, marginBottom: 6, color: colors.textSecondary }}>
