@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import API, { API_FILE, URL_PATH } from "../common/API";
+import API, { URL_PATH } from "../common/API";
 import { colors } from "../common/Colors";
 import { KpiCard } from "../ui/components/KpiCard";
 import { SalesBarChart } from "../ui/components/SalesBarChart";
@@ -11,29 +11,6 @@ import type {
   OrdersSummary,
   OrdersDataPoint,
 } from "../ui/components/OrdersOverview";
-import { Button } from "../ui/components/Button";
-
-const downloadExcel = async () => {
-  try {
-    const res = await API_FILE(URL_PATH.ExportReport);
-
-    const blob = new Blob([res.data], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
-
-    const url = window.URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "DineEase_Report.xlsx";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  } catch (error) {
-    console.error("Download failed", error);
-  }
-};
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {
@@ -51,26 +28,20 @@ interface Order {
   items: OrderItem[];
   customerName?: string;
   customerPhone?: string;
-  status: "pending" | "active" | "completed" | "rejected" | "cancelled";
-  source: "POS" | "online";
+  status: "pending" | "active" | "paid" | "rejected" | "cancelled";
+  source: "counter" | "qr";
   paymentMode?: "cash" | "upi" | "card" | "other";
   rejectReason?: string;
   createdAt: string;
   updatedAt: string;
-  gstRate?: number;
-  gstAmount?: number;
-  totalAmount?: number;
 }
 
 // ── Date range helpers ────────────────────────────────────────────────────────
 type Period = "today" | "week" | "month" | "year" | "custom";
 
 // ── Revenue calculator ────────────────────────────────────────────────────────
-const getOrderRevenue = (order: Order): number => {
-  if (order.totalAmount) return order.totalAmount;
-  const subtotal = order.items.reduce((sum, i) => sum + i.price * i.qty, 0);
-  return subtotal + Math.round(subtotal * 0.05);
-};
+const getOrderRevenue = (order: Order): number =>
+  order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
 
 // ── Build sales chart data ────────────────────────────────────────────────────
 const buildSalesData = (orders: Order[], period: Period): SalesDataPoint[] => {
@@ -186,7 +157,7 @@ const buildOrdersData = (
 const buildPaymentMethods = (orders: Order[]): PaymentMethod[] => {
   const totals = { upi: 0, cash: 0, card: 0, other: 0 };
   orders
-    .filter((o) => o.status === "completed")
+    .filter((o) => o.status === "paid")
     .forEach((o) => {
       const mode = (o.paymentMode ?? "cash") as keyof typeof totals;
       totals[mode in totals ? mode : "other"] += getOrderRevenue(o);
@@ -222,13 +193,6 @@ export default function Dashboard() {
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const [selectedPeriod, setSelectedPeriod] = useState<Period>("today");
-  const [customRange, setCustomRange] = useState<{
-    from: Date;
-    to: Date;
-  } | null>(null);
-  const [uiFilter, setUiFilter] = useState("Today");
 
   const fetchOrders = useCallback(
     async (
@@ -275,92 +239,61 @@ export default function Dashboard() {
   );
 
   useEffect(() => {
-    if (customRange) {
-      fetchOrders(selectedPeriod, customRange);
-    } else {
-      fetchOrders(selectedPeriod);
-    }
-  }, [fetchOrders, selectedPeriod, customRange]);
+    fetchOrders();
+    const interval = setInterval(fetchOrders, 60_000); // auto-refresh every 60s
+    return () => clearInterval(interval);
+  }, [fetchOrders]);
 
-  // ── All periods ───────────────────────────────────────────────────────────
-  const currentPeriod = selectedPeriod;
+  // ── Derived: today's KPI values ───────────────────────────────────────────
+  const todayOrders = filterByPeriod(allOrders, "today");
+  const todayRevenue = todayOrders
+    .filter((o) => o.status === "paid")
+    .reduce((s, o) => s + getOrderRevenue(o), 0);
+  const todayDineIn = todayOrders.filter((o) => o.source === "counter");
+  const todayDineInRev = todayDineIn
+    .filter((o) => o.status === "paid")
+    .reduce((s, o) => s + getOrderRevenue(o), 0);
 
-  const paidOrders = allOrders.filter((o) => o.status === "completed");
-  const dineInPaidOrders = paidOrders.filter((o) => o.source === "POS");
-  const onlinePaidOrders = paidOrders.filter((o) => o.source === "online");
+  // ── Derived: chart data maps for all periods ──────────────────────────────
+  const periods: Period[] = ["today", "week", "month", "year"];
 
-  const earningsRevenueMap: Record<string, number> = {
-    [currentPeriod]: paidOrders.reduce((s, o) => s + getOrderRevenue(o), 0),
+  const dineInDataMap: Record<string, SalesDataPoint[]> = {};
+  const qrDataMap: Record<string, SalesDataPoint[]> = {};
+  const ordersChartMap: Record<string, OrdersDataPoint[]> = {};
+
+  periods.forEach((p) => {
+    const periodOrders = filterByPeriod(allOrders, p);
+    dineInDataMap[p] = buildSalesData(
+      periodOrders.filter((o) => o.source === "counter" && o.status === "paid"),
+      p,
+    );
+    qrDataMap[p] = buildSalesData(
+      periodOrders.filter((o) => o.source === "qr" && o.status === "paid"),
+      p,
+    );
+    ordersChartMap[p] = buildOrdersData(periodOrders, p);
+  });
+
+  // ── Derived: payment summary & orders overview (today) ───────────────────
+  const paymentMethods = buildPaymentMethods(todayOrders);
+
+  const ordersSummary: OrdersSummary = {
+    completed: todayOrders.filter((o) => o.status === "paid").length,
+    cancelled: todayOrders.filter((o) => o.status === "cancelled").length,
+    rejected: todayOrders.filter((o) => o.status === "rejected").length,
+    due: todayOrders.filter(
+      (o) => o.status === "active" || o.status === "pending",
+    ).length,
   };
 
-  const earningsCountMap: Record<string, number> = {
-    [currentPeriod]: allOrders.length,
-  };
+  // ── Spark data (last 7 hourly points for KPI cards) ──────────────────────
+  const earningsSparkData = buildSalesData(todayOrders, "today")
+    .slice(-7)
+    .map((d) => ({ value: d.value }));
+  const dineInSparkData = buildSalesData(todayDineIn, "today")
+    .slice(-7)
+    .map((d) => ({ value: d.value }));
 
-  const dineInRevenueMap: Record<string, number> = {
-    [currentPeriod]: dineInPaidOrders.reduce(
-      (s, o) => s + getOrderRevenue(o),
-      0,
-    ),
-  };
-
-  const dineInCountMap: Record<string, number> = {
-    [currentPeriod]: allOrders.filter((o) => o.source === "POS").length,
-  };
-
-  const dineInDataMap: Record<string, SalesDataPoint[]> = {
-    [currentPeriod]: buildSalesData(dineInPaidOrders, currentPeriod),
-  };
-
-  const qrDataMap: Record<string, SalesDataPoint[]> = {
-    [currentPeriod]: buildSalesData(onlinePaidOrders, currentPeriod),
-  };
-
-  const ordersChartMap: Record<string, OrdersDataPoint[]> = {
-    [currentPeriod]: buildOrdersData(allOrders, currentPeriod),
-  };
-
-  const paymentMethods = buildPaymentMethods(allOrders);
-
-  const paymentMethodsMap: Record<string, PaymentMethod[]> = {
-    [currentPeriod]:
-      paymentMethods.length > 0
-        ? paymentMethods
-        : [{ label: "No payments", amount: 0, color: colors.textLabel }],
-  };
-
-  const ordersSummaryMap: Record<string, OrdersSummary> = {
-    [currentPeriod]: {
-      completed: allOrders.filter((o) => o.status === "completed").length,
-      cancelled: allOrders.filter((o) => o.status === "cancelled").length,
-      rejected: allOrders.filter((o) => o.status === "rejected").length,
-      due: allOrders.filter(
-        (o) => o.status === "active" || o.status === "pending",
-      ).length,
-    },
-  };
-
-  const handleFilterChange = (
-    value: string,
-    customDateRange?: { from: Date; to: Date },
-  ) => {
-    setUiFilter(value);
-
-    if ((value === "Custom" || value === "Custom Range") && customDateRange) {
-      setCustomRange(customDateRange);
-      setSelectedPeriod("custom");
-      return;
-    }
-
-    setCustomRange(null);
-
-    if (value === "Today") setSelectedPeriod("today");
-    else if (value === "This Week") setSelectedPeriod("week");
-    else if (value === "This Month") setSelectedPeriod("month");
-    else if (value === "This Year") setSelectedPeriod("year");
-  };
-
-  //==========================UI====================================
   return (
     <>
       <style>{`
@@ -398,12 +331,19 @@ export default function Dashboard() {
             >
               📊
             </div>
-
-            <div
-              className="font-bold text-base"
-              style={{ color: colors.textPrimary }}
-            >
-              Dashboard
+            <div>
+              <div
+                style={{
+                  fontWeight: 700,
+                  fontSize: 16,
+                  color: colors.textPrimary,
+                }}
+              >
+                Dashboard
+              </div>
+              <div style={{ fontSize: 11, color: colors.textMuted }}>
+                Hotel Aditya · Nashik
+              </div>
             </div>
           </div>
 
@@ -411,32 +351,22 @@ export default function Dashboard() {
           <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
             {/* Export */}
             <button
-              onClick={downloadExcel}
-              className="w-full sm:w-auto px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold"
-              style={{
-                background: colors.primary,
-                color: "#fff",
-              }}
-            >
-              Export Excel
-            </button>
-
-            {/* Refresh */}
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setUiFilter("Today");
-                setCustomRange(null);
-                setSelectedPeriod("today");
-                fetchOrders("today", null);
-              }}
+              onClick={fetchOrders}
               disabled={loading}
-              className="w-full sm:w-auto text-xs sm:text-sm px-3 py-2 rounded-lg"
+              style={{
+                background: colors.cardSoft,
+                border: `1px solid ${colors.border}`,
+                borderRadius: 8,
+                padding: "5px 12px",
+                cursor: loading ? "not-allowed" : "pointer",
+                fontSize: 12,
+                color: colors.textMuted,
+                fontFamily: "inherit",
+                opacity: loading ? 0.6 : 1,
+              }}
             >
               {loading ? "⟳ Loading..." : "⟳ Refresh"}
-            </Button>
-
-            {/* Date */}
+            </button>
             <span
               className="w-full sm:w-auto text-center text-[11px] sm:text-xs px-3 py-2 rounded-full whitespace-nowrap"
               style={{
@@ -445,14 +375,17 @@ export default function Dashboard() {
                 border: `1px solid ${colors.border}`,
               }}
             >
-              {todayStr()}
+               {todayStr()}
             </span>
 
             {/* Live */}
             <span
               className="w-full sm:w-auto flex items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold px-3 py-2 rounded-full whitespace-nowrap"
               style={{
-                background: colors.statusCompletBg,
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                background: colors.statusPaidBg,
                 color: colors.statusPaidText,
               }}
             >
@@ -483,19 +416,27 @@ export default function Dashboard() {
               }}
             >
               <span>⚠️ {error}</span>
-              <Button
-                variant="danger"
-                onClick={() => fetchOrders(selectedPeriod, customRange)}
-                className="text-xs px-3 py-1.5 rounded-lg"
+              <button
+                onClick={fetchOrders}
+                style={{
+                  background: colors.danger,
+                  color: colors.white,
+                  border: "none",
+                  borderRadius: 8,
+                  padding: "6px 14px",
+                  fontSize: 12,
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                }}
               >
                 Retry
-              </Button>
+              </button>
             </div>
           )}
 
           {/* ── Skeleton while loading ── */}
           {loading ? (
-            <div className="flex flex-col gap-6">
+            <div  className="flex flex-col gap-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div style={{ flex: 1 }}>
                   <Skeleton h={180} />
@@ -512,7 +453,9 @@ export default function Dashboard() {
                   <Skeleton h={320} />
                 </div>
               </div>
-              <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5">
+              <div
+className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5"
+              >
                 <Skeleton h={280} />
                 <Skeleton h={280} />
               </div>
@@ -527,12 +470,11 @@ export default function Dashboard() {
                     iconBg={`${colors.primary}18`}
                     accentColor={colors.primary}
                     title="Overall Earnings"
-                    revenueMap={earningsRevenueMap}
-                    orderCountMap={earningsCountMap}
+                    revenue={todayRevenue}
+                    orderCount={todayOrders.length}
                     orderLabel="Total Orders"
-                    todayDelta={earningsRevenueMap[currentPeriod] ?? 0}
-                    filter={uiFilter}
-                    onFilterChange={handleFilterChange}
+                    todayDelta={todayRevenue}
+                    sparkData={earningsSparkData}
                   />
                 </div>
                 <div className="fa1 relative z-20 overflow-visible">
@@ -541,36 +483,31 @@ export default function Dashboard() {
                     iconBg={`${colors.danger}15`}
                     accentColor={colors.danger}
                     title="Dine-In Orders"
-                    revenueMap={dineInRevenueMap}
-                    orderCountMap={dineInCountMap}
+                    revenue={todayDineInRev}
+                    orderCount={todayDineIn.length}
                     orderLabel="Dine-In Orders"
-                    todayDelta={dineInRevenueMap[currentPeriod] ?? 0}
-                    filter={uiFilter}
-                    onFilterChange={handleFilterChange}
+                    todayDelta={todayDineInRev}
+                    sparkData={dineInSparkData}
                   />
                 </div>
               </div>
 
               {/* Row 2 — Sales Bar Charts */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
-                <div className="fa2">
+                <div className="fa2" >
                   <SalesBarChart
                     title="Dine-In Sales"
                     barColor="#F9A8A8"
                     legendLabel="Dine-In"
                     dataMap={dineInDataMap}
-                    filter={uiFilter}
-                    onFilterChange={handleFilterChange}
                   />
                 </div>
-                <div className="fa3">
+                <div className="fa3" >
                   <SalesBarChart
-                    title="Online Sales"
+                    title="QR Sales"
                     barColor="#FCD34D"
                     legendLabel="QR Scan"
                     dataMap={qrDataMap}
-                    filter={uiFilter}
-                    onFilterChange={handleFilterChange}
                   />
                 </div>
               </div>
@@ -579,17 +516,23 @@ export default function Dashboard() {
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5">
                 <div className="fa4">
                   <PaymentSummary
-                    methodsMap={paymentMethodsMap}
-                    filter={uiFilter}
-                    onFilterChange={handleFilterChange}
+                    methods={
+                      paymentMethods.length > 0
+                        ? paymentMethods
+                        : [
+                            {
+                              label: "No payments today",
+                              amount: 0,
+                              color: colors.textLabel,
+                            },
+                          ]
+                    }
                   />
                 </div>
                 <div className="fa5">
                   <OrdersOverview
-                    summaryMap={ordersSummaryMap}
+                    summary={ordersSummary}
                     chartDataMap={ordersChartMap}
-                    filter={uiFilter}
-                    onFilterChange={handleFilterChange}
                   />
                 </div>
               </div>
