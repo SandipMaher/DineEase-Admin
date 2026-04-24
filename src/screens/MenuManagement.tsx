@@ -8,6 +8,7 @@ import { MenuSkeleton } from "../ui/components/Skeleton";
 import { Button } from "../ui/components/Button";
 import axios from "axios";
 import { supabase } from "../common/supabase";
+import { FiEdit2 } from "react-icons/fi";
 
 type Category = {
   _id: string;
@@ -926,43 +927,75 @@ const MenuManagement: React.FC = () => {
 
                     {/* ACTIONS */}
                     <td className="p-4">
-                      <div className="flex gap-3 justify-center">
-                        <button
-                          onClick={() => {
-                            const dishToEdit = dishes.find(
-                              (d) => d._id === dish._id,
-                            );
-                            if (!dishToEdit) return;
+  <div className="flex gap-3 justify-center">
+    {/* Edit Button with Tooltip */}
+    <div className="relative group">
+      <button
+        onClick={() => {
+          const dishToEdit = dishes.find(
+            (d) => d._id === dish._id,
+          );
+          if (!dishToEdit) return;
 
-                            setNewDish({
-                              name: dishToEdit.name,
-                              description: dishToEdit.description,
-                              price: dishToEdit.price,
-                              categoryId:
-                                typeof dishToEdit.categoryId === "object"
-                                  ? dishToEdit.categoryId._id
-                                  : dishToEdit.categoryId || "",
-                              image: null, // 🔥 important
-                              video: null, // 🔥 important
-                              isVeg: dishToEdit.isVeg,
-                            });
+          setNewDish({
+            name: dishToEdit.name,
+            description: dishToEdit.description,
+            price: dishToEdit.price,
+            categoryId:
+              typeof dishToEdit.categoryId === "object"
+                ? dishToEdit.categoryId._id
+                : dishToEdit.categoryId || "",
+            image: null, // 🔥 important
+            video: null, // 🔥 important
+            isVeg: dishToEdit.isVeg,
+          });
 
-                            setEditingDishId(dishToEdit._id);
-                            setIsModalOpen(true);
-                          }}
-                          className="text-blue-600"
-                        >
-                          Edit
-                        </button>
+          setEditingDishId(dishToEdit._id);
+          setIsModalOpen(true);
+        }}
+        className="h-8 w-8 flex items-center justify-center rounded-3xl"
+        style={{
+          backgroundColor: colors.primary,
+          color: colors.white,
+        }}
+      >
+        <FiEdit2 size={16} />
+      </button>
+      <span
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 text-xs px-2 py-1 rounded-3xl opacity-0 group-hover:opacity-100 transition whitespace-nowrap"
+        style={{
+          backgroundColor: colors.textLabel,
+          color: colors.white,
+        }}
+      >
+        Edit
+      </span>
+    </div>
 
-                        <button
-                          onClick={() => setDeleteDish(dish)}
-                          className="text-red-600"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
+    {/* Delete Button with Tooltip */}
+    <div className="relative group">
+      <button
+        onClick={() => setDeleteDish(dish)}
+        className="h-8 w-8 flex items-center justify-center rounded-3xl"
+        style={{
+          backgroundColor: colors.danger,
+          color: colors.white,
+        }}
+      >
+        <FiTrash2 size={16} />
+      </button>
+      <span
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 text-xs px-2 py-1 rounded-3xl opacity-0 group-hover:opacity-100 transition whitespace-nowrap"
+        style={{
+          backgroundColor: colors.textLabel,
+          color: colors.white,
+        }}
+      >
+        Delete
+      </span>
+    </div>
+  </div>
+</td>
                   </tr>
                 );
               })}
