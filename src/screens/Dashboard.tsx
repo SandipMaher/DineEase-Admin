@@ -13,9 +13,32 @@ import type {
 } from "../ui/components/OrdersOverview";
 import { Button } from "../ui/components/Button";
 
+// const downloadExcel = async () => {
+//   try {
+//     const res = await API_FILE(URL_PATH.ExportReport);
+
+//     const blob = new Blob([res.data], {
+//       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+//     });
+
+//     const url = window.URL.createObjectURL(blob);
+
+//     const link = document.createElement("a");
+//     link.href = url;
+//     link.download = "DineEase_Report.xlsx";
+
+//     document.body.appendChild(link);
+//     link.click();
+//     link.remove();
+//   } catch (error) {
+//     console.error("Download failed", error);
+//   }
+// };
 const downloadExcel = async () => {
   try {
-    const res = await API_FILE(URL_PATH.ExportReport);
+    const res = await API_FILE(URL_PATH.ExportReport, {
+      responseType: "blob", // ✅ IMPORTANT
+    });
 
     const blob = new Blob([res.data], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -25,15 +48,31 @@ const downloadExcel = async () => {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "DineEase_Report.xlsx";
+
+    // ✅ Extract filename from backend header
+    const contentDisposition = res.headers["content-disposition"];
+
+    let fileName = "report.xlsx"; // fallback
+
+    if (contentDisposition) {
+      const match = contentDisposition.match(/filename="(.+)"/);
+      if (match?.[1]) {
+        fileName = match[1];
+      }
+    }
+
+    link.download = fileName; // ✅ dynamic filename
 
     document.body.appendChild(link);
     link.click();
     link.remove();
+
   } catch (error) {
     console.error("Download failed", error);
   }
 };
+
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {
   dishId: string;
