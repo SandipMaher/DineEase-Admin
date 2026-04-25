@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import API, { URL_PATH } from "../common/API";
+import API, { API_FILE, URL_PATH } from "../common/API";
 import { colors } from "../common/Colors";
 import { KpiCard } from "../ui/components/KpiCard";
 import { SalesBarChart } from "../ui/components/SalesBarChart";
@@ -11,6 +11,67 @@ import type {
   OrdersSummary,
   OrdersDataPoint,
 } from "../ui/components/OrdersOverview";
+import { Button } from "../ui/components/Button";
+
+// const downloadExcel = async () => {
+//   try {
+//     const res = await API_FILE(URL_PATH.ExportReport);
+
+//     const blob = new Blob([res.data], {
+//       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+//     });
+
+//     const url = window.URL.createObjectURL(blob);
+
+//     const link = document.createElement("a");
+//     link.href = url;
+//     link.download = "DineEase_Report.xlsx";
+
+//     document.body.appendChild(link);
+//     link.click();
+//     link.remove();
+//   } catch (error) {
+//     console.error("Download failed", error);
+//   }
+// };
+const downloadExcel = async () => {
+  try {
+    const res = await API_FILE(URL_PATH.ExportReport, {
+      responseType: "blob", // ✅ IMPORTANT
+    });
+
+    const blob = new Blob([res.data], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+
+    // ✅ Extract filename from backend header
+    const contentDisposition = res.headers["content-disposition"];
+
+    let fileName = "report.xlsx"; // fallback
+
+    if (contentDisposition) {
+      const match = contentDisposition.match(/filename="(.+)"/);
+      if (match?.[1]) {
+        fileName = match[1];
+      }
+    }
+
+    link.download = fileName; // ✅ dynamic filename
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+  } catch (error) {
+    console.error("Download failed", error);
+  }
+};
+
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {
@@ -28,20 +89,57 @@ interface Order {
   items: OrderItem[];
   customerName?: string;
   customerPhone?: string;
-  status: "pending" | "active" | "paid" | "rejected" | "cancelled";
-  source: "counter" | "qr";
+  status: "pending" | "active" | "completed" | "rejected" | "cancelled";
+  source: "POS" | "online";
   paymentMode?: "cash" | "upi" | "card" | "other";
   rejectReason?: string;
   createdAt: string;
   updatedAt: string;
+  gstRate?: number;
+  gstAmount?: number;
+  totalAmount?: number;
 }
 
 // ── Date range helpers ────────────────────────────────────────────────────────
-type Period = "today" | "week" | "month" | "year" | "custom";
+const startOf = {
+  today: () => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  },
+  week: () => {
+    const d = new Date();
+    d.setDate(d.getDate() - d.getDay());
+    d.setHours(0, 0, 0, 0);
+    return d;
+  },
+  month: () => {
+    const d = new Date();
+    d.setDate(1);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  },
+  year: () => {
+    const d = new Date();
+    d.setMonth(0, 1);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  },
+};
+
+type Period = keyof typeof startOf;
+
+const filterByPeriod = (orders: Order[], period: Period): Order[] => {
+  const from = startOf[period]();
+  return orders.filter((o) => new Date(o.createdAt) >= from);
+};
 
 // ── Revenue calculator ────────────────────────────────────────────────────────
-const getOrderRevenue = (order: Order): number =>
-  order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+const getOrderRevenue = (order: Order): number => {
+  if (order.totalAmount) return order.totalAmount;
+  const subtotal = order.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  return subtotal + Math.round(subtotal * 0.05);
+};
 
 // ── Build sales chart data ────────────────────────────────────────────────────
 const buildSalesData = (orders: Order[], period: Period): SalesDataPoint[] => {
@@ -64,7 +162,7 @@ const buildSalesData = (orders: Order[], period: Period): SalesDataPoint[] => {
     });
     return Object.entries(b).map(([label, value]) => ({ label, value }));
   }
-  if (period === "month" || period === "custom") {
+  if (period === "month") {
     const b: Record<string, number> = {};
     orders.forEach((o) => {
       const d = `${new Date(o.createdAt).getDate()}`;
@@ -121,7 +219,7 @@ const buildOrdersData = (
     });
     return Object.entries(b).map(([label, orders]) => ({ label, orders }));
   }
-  if (period === "month" || period === "custom") {
+  if (period === "month") {
     const b: Record<string, number> = {};
     orders.forEach((o) => {
       const d = `${new Date(o.createdAt).getDate()}`;
@@ -157,7 +255,7 @@ const buildOrdersData = (
 const buildPaymentMethods = (orders: Order[]): PaymentMethod[] => {
   const totals = { upi: 0, cash: 0, card: 0, other: 0 };
   orders
-    .filter((o) => o.status === "paid")
+    .filter((o) => o.status === "completed")
     .forEach((o) => {
       const mode = (o.paymentMode ?? "cash") as keyof typeof totals;
       totals[mode in totals ? mode : "other"] += getOrderRevenue(o);
@@ -193,70 +291,57 @@ export default function Dashboard() {
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedPeriod, setSelectedPeriod] = useState<Period>("today");
+  const [filter, setFilter] = useState("Today");
 
-  const fetchOrders = useCallback(
-    async (
-      period: Period = selectedPeriod,
-      range?: { from: Date; to: Date } | null,
-    ) => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const params: Record<string, string> = {};
-
-        if (range?.from && range?.to) {
-          const toDateOnly = (date: Date) => {
-            const y = date.getFullYear();
-            const m = String(date.getMonth() + 1).padStart(2, "0");
-            const d = String(date.getDate()).padStart(2, "0");
-            return `${y}-${m}-${d}`;
-          };
-
-          params.from = toDateOnly(range.from);
-          params.to = toDateOnly(range.to);
-        } else {
-          params.period = period;
-        }
-
-        const res = await API<{ success: boolean; data: Order[] }>(
-          "GET",
-          URL_PATH.GetOrders,
-          undefined,
-          { params },
-        );
-
-        setAllOrders(res.data ?? []);
-      } catch (err: any) {
-        setError(
-          err?.response?.data?.message ?? "Failed to load dashboard data",
-        );
-      } finally {
-        setLoading(false);
-      }
-    },
-    [selectedPeriod],
-  );
+  const fetchOrders = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await API<{ success: boolean; data: Order[] }>(
+        "GET",
+        URL_PATH.GetOrders,
+      );
+      setAllOrders(res.data ?? []);
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? "Failed to load dashboard data");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     fetchOrders();
-    const interval = setInterval(fetchOrders, 60_000); // auto-refresh every 60s
-    return () => clearInterval(interval);
   }, [fetchOrders]);
 
-  // ── Derived: today's KPI values ───────────────────────────────────────────
-  const todayOrders = filterByPeriod(allOrders, "today");
-  const todayRevenue = todayOrders
-    .filter((o) => o.status === "paid")
-    .reduce((s, o) => s + getOrderRevenue(o), 0);
-  const todayDineIn = todayOrders.filter((o) => o.source === "counter");
-  const todayDineInRev = todayDineIn
-    .filter((o) => o.status === "paid")
-    .reduce((s, o) => s + getOrderRevenue(o), 0);
-
-  // ── Derived: chart data maps for all periods ──────────────────────────────
+  // ── All periods ───────────────────────────────────────────────────────────
   const periods: Period[] = ["today", "week", "month", "year"];
 
+  // ── Today's orders (for payment summary + orders overview) ───────────────
+  const todayOrders = filterByPeriod(allOrders, "today");
+
+  // ── KPI card data maps (INSIDE component so allOrders is available) ───────
+  const earningsRevenueMap: Record<string, number> = {};
+  const earningsCountMap: Record<string, number> = {};
+  const dineInRevenueMap: Record<string, number> = {};
+  const dineInCountMap: Record<string, number> = {};
+
+  periods.forEach((p) => {
+    const po = filterByPeriod(allOrders, p);
+    const paid = po.filter((o) => o.status === "completed");
+
+    earningsRevenueMap[p] = paid.reduce((s, o) => s + getOrderRevenue(o), 0);
+    earningsCountMap[p] = po.length;
+
+    const dineInPaid = paid.filter((o) => o.source === "POS");
+    dineInRevenueMap[p] = dineInPaid.reduce(
+      (s, o) => s + getOrderRevenue(o),
+      0,
+    );
+    dineInCountMap[p] = po.filter((o) => o.source === "POS").length;
+  });
+
+  // ── Chart data maps for all periods ──────────────────────────────────────
   const dineInDataMap: Record<string, SalesDataPoint[]> = {};
   const qrDataMap: Record<string, SalesDataPoint[]> = {};
   const ordersChartMap: Record<string, OrdersDataPoint[]> = {};
@@ -264,36 +349,45 @@ export default function Dashboard() {
   periods.forEach((p) => {
     const periodOrders = filterByPeriod(allOrders, p);
     dineInDataMap[p] = buildSalesData(
-      periodOrders.filter((o) => o.source === "counter" && o.status === "paid"),
+      periodOrders.filter(
+        (o) => o.source === "POS" && o.status === "completed",
+      ),
       p,
     );
     qrDataMap[p] = buildSalesData(
-      periodOrders.filter((o) => o.source === "qr" && o.status === "paid"),
+      periodOrders.filter(
+        (o) => o.source === "online" && o.status === "completed",
+      ),
       p,
     );
     ordersChartMap[p] = buildOrdersData(periodOrders, p);
   });
 
-  // ── Derived: payment summary & orders overview (today) ───────────────────
-  const paymentMethods = buildPaymentMethods(todayOrders);
+  // ── Payment summary map (all periods) ────────────────────────────────────
+  const paymentMethodsMap: Record<string, PaymentMethod[]> = {};
+  periods.forEach((p) => {
+    const po = filterByPeriod(allOrders, p);
+    const methods = buildPaymentMethods(po);
+    paymentMethodsMap[p] =
+      methods.length > 0
+        ? methods
+        : [{ label: "No payments", amount: 0, color: colors.textLabel }];
+  });
 
-  const ordersSummary: OrdersSummary = {
-    completed: todayOrders.filter((o) => o.status === "paid").length,
-    cancelled: todayOrders.filter((o) => o.status === "cancelled").length,
-    rejected: todayOrders.filter((o) => o.status === "rejected").length,
-    due: todayOrders.filter(
-      (o) => o.status === "active" || o.status === "pending",
-    ).length,
-  };
+  // ── Orders summary map (all periods) ─────────────────────────────────────
+  const ordersSummaryMap: Record<string, OrdersSummary> = {};
+  periods.forEach((p) => {
+    const po = filterByPeriod(allOrders, p);
+    ordersSummaryMap[p] = {
+      completed: po.filter((o) => o.status === "completed").length,
+      cancelled: po.filter((o) => o.status === "cancelled").length,
+      rejected: po.filter((o) => o.status === "rejected").length,
+      due: po.filter((o) => o.status === "active" || o.status === "pending")
+        .length,
+    };
+  });
 
-  // ── Spark data (last 7 hourly points for KPI cards) ──────────────────────
-  const earningsSparkData = buildSalesData(todayOrders, "today")
-    .slice(-7)
-    .map((d) => ({ value: d.value }));
-  const dineInSparkData = buildSalesData(todayDineIn, "today")
-    .slice(-7)
-    .map((d) => ({ value: d.value }));
-
+  //==========================UI====================================
   return (
     <>
       <style>{`
@@ -308,26 +402,40 @@ export default function Dashboard() {
       `}</style>
 
       <div
-        className="min-h-screen w-full overflow-x-hidden"
         style={{
+          minHeight: "100vh",
           background: colors.background,
           paddingBottom: 52,
         }}
       >
         {/* ── Header ── */}
         <div
-          className="sticky top-0 z-20 px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
           style={{
             background: colors.white,
             borderBottom: `1px solid ${colors.border}`,
+            padding: "0 16px",
+            height: 62,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            position: "sticky",
+            top: 0,
+            zIndex: 20,
             boxShadow: "0 1px 4px rgba(0,0,0,0.05)",
           }}
         >
-          {/* Left */}
-          <div className="flex items-center gap-3">
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0"
-              style={{ background: colors.primary }}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                background: colors.primary,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 18,
+              }}
             >
               📊
             </div>
@@ -341,65 +449,66 @@ export default function Dashboard() {
               >
                 Dashboard
               </div>
-              <div style={{ fontSize: 11, color: colors.textMuted }}>
-                Hotel Aditya · Nashik
-              </div>
             </div>
           </div>
 
-          {/* Right */}
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
-            {/* Export */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <button
+              onClick={downloadExcel}
+              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded ml-2"
+            >
+              Export Excel
+            </button>
+            <Button
+              variant="secondary"
               onClick={fetchOrders}
               disabled={loading}
-              style={{
-                background: colors.cardSoft,
-                border: `1px solid ${colors.border}`,
-                borderRadius: 8,
-                padding: "5px 12px",
-                cursor: loading ? "not-allowed" : "pointer",
-                fontSize: 12,
-                color: colors.textMuted,
-                fontFamily: "inherit",
-                opacity: loading ? 0.6 : 1,
-              }}
+              className="text-xs px-3 py-1.5 rounded-lg"
             >
               {loading ? "⟳ Loading..." : "⟳ Refresh"}
-            </button>
+            </Button>
+
             <span
-              className="w-full sm:w-auto text-center text-[11px] sm:text-xs px-3 py-2 rounded-full whitespace-nowrap"
               style={{
+                fontSize: 12,
                 color: colors.textMuted,
                 background: colors.cardSoft,
                 border: `1px solid ${colors.border}`,
+                padding: "4px 12px",
+                borderRadius: 20,
               }}
             >
-               {todayStr()}
+              {todayStr()}
             </span>
-
-            {/* Live */}
             <span
-              className="w-full sm:w-auto flex items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold px-3 py-2 rounded-full whitespace-nowrap"
               style={{
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                background: colors.statusPaidBg,
+                background: colors.statusCompletBg,
                 color: colors.statusPaidText,
+                fontSize: 12,
+                fontWeight: 600,
+                padding: "4px 12px",
+                borderRadius: 20,
               }}
             >
               <span
-                className="w-2 h-2 rounded-full"
-                style={{ background: colors.success }}
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: "50%",
+                  background: colors.success,
+                  display: "inline-block",
+                }}
               />
               Live
             </span>
           </div>
         </div>
 
-<div className="px-3 sm:px-4 py-4 sm:py-5 max-w-[1400px] mx-auto">
-            {/* ── Error banner ── */}
+        <div style={{ padding: "20px 16px", maxWidth: 1400, margin: "0 auto" }}>
+          {/* ── Error banner ── */}
           {error && (
             <div
               style={{
@@ -416,27 +525,19 @@ export default function Dashboard() {
               }}
             >
               <span>⚠️ {error}</span>
-              <button
+              <Button
+                variant="danger"
                 onClick={fetchOrders}
-                style={{
-                  background: colors.danger,
-                  color: colors.white,
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "6px 14px",
-                  fontSize: 12,
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                }}
+                className="text-xs px-3 py-1.5 rounded-lg"
               >
                 Retry
-              </button>
+              </Button>
             </div>
           )}
 
           {/* ── Skeleton while loading ── */}
           {loading ? (
-            <div  className="flex flex-col gap-6">
+            <div className="flex flex-col gap-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div style={{ flex: 1 }}>
                   <Skeleton h={180} />
@@ -453,9 +554,7 @@ export default function Dashboard() {
                   <Skeleton h={320} />
                 </div>
               </div>
-              <div
-className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5"
-              >
+              <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5">
                 <Skeleton h={280} />
                 <Skeleton h={280} />
               </div>
@@ -464,50 +563,56 @@ className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5"
             <>
               {/* Row 1 — KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
-                <div className="fa0 relative z-30 overflow-visible">
+                <div className="fa0">
                   <KpiCard
                     icon="📈"
                     iconBg={`${colors.primary}18`}
                     accentColor={colors.primary}
                     title="Overall Earnings"
-                    revenue={todayRevenue}
-                    orderCount={todayOrders.length}
+                    revenueMap={earningsRevenueMap}
+                    orderCountMap={earningsCountMap}
                     orderLabel="Total Orders"
-                    todayDelta={todayRevenue}
-                    sparkData={earningsSparkData}
+                    todayDelta={earningsRevenueMap["today"] ?? 0}
+                    filter={filter}
+                    onFilterChange={setFilter}
                   />
                 </div>
-                <div className="fa1 relative z-20 overflow-visible">
+                <div className="fa1">
                   <KpiCard
                     icon="🍽️"
                     iconBg={`${colors.danger}15`}
                     accentColor={colors.danger}
                     title="Dine-In Orders"
-                    revenue={todayDineInRev}
-                    orderCount={todayDineIn.length}
+                    revenueMap={dineInRevenueMap}
+                    orderCountMap={dineInCountMap}
                     orderLabel="Dine-In Orders"
-                    todayDelta={todayDineInRev}
-                    sparkData={dineInSparkData}
+                    todayDelta={dineInRevenueMap["today"] ?? 0}
+                    filter={filter}
+                    onFilterChange={setFilter}
                   />
                 </div>
               </div>
 
               {/* Row 2 — Sales Bar Charts */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
-                <div className="fa2" >
+                <div className="fa2">
                   <SalesBarChart
                     title="Dine-In Sales"
                     barColor="#F9A8A8"
                     legendLabel="Dine-In"
                     dataMap={dineInDataMap}
+                    filter={filter}
+                    onFilterChange={setFilter}
                   />
                 </div>
-                <div className="fa3" >
+                <div className="fa3">
                   <SalesBarChart
-                    title="QR Sales"
+                    title="Online Sales"
                     barColor="#FCD34D"
                     legendLabel="QR Scan"
                     dataMap={qrDataMap}
+                    filter={filter}
+                    onFilterChange={setFilter}
                   />
                 </div>
               </div>
@@ -516,23 +621,17 @@ className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5"
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5">
                 <div className="fa4">
                   <PaymentSummary
-                    methods={
-                      paymentMethods.length > 0
-                        ? paymentMethods
-                        : [
-                            {
-                              label: "No payments today",
-                              amount: 0,
-                              color: colors.textLabel,
-                            },
-                          ]
-                    }
+                    methodsMap={paymentMethodsMap}
+                    filter={filter}
+                    onFilterChange={setFilter}
                   />
                 </div>
                 <div className="fa5">
                   <OrdersOverview
-                    summary={ordersSummary}
+                    summaryMap={ordersSummaryMap}
                     chartDataMap={ordersChartMap}
+                    filter={filter}
+                    onFilterChange={setFilter}
                   />
                 </div>
               </div>
