@@ -12,10 +12,13 @@ import type {
   OrdersDataPoint,
 } from "../ui/components/OrdersOverview";
 import { Button } from "../ui/components/Button";
+import { toast } from "react-toastify";
 
 // const downloadExcel = async () => {
 //   try {
-//     const res = await API_FILE(URL_PATH.ExportReport);
+//     const res = await API_FILE(URL_PATH.ExportReport, {
+//       responseType: "blob",
+//     });
 
 //     const blob = new Blob([res.data], {
 //       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -25,7 +28,18 @@ import { Button } from "../ui/components/Button";
 
 //     const link = document.createElement("a");
 //     link.href = url;
-//     link.download = "DineEase_Report.xlsx";
+
+//     // Extract filename from backend header
+//     const contentDisposition = res.headers["content-disposition"];
+//     let fileName = "report.xlsx";
+//     if (contentDisposition) {
+//       const match = contentDisposition.match(/filename="(.+)"/);
+//       if (match?.[1]) {
+//         fileName = match[1];
+//       }
+//     }
+
+//     link.download = fileName;
 
 //     document.body.appendChild(link);
 //     link.click();
@@ -34,43 +48,6 @@ import { Button } from "../ui/components/Button";
 //     console.error("Download failed", error);
 //   }
 // };
-const downloadExcel = async () => {
-  try {
-    const res = await API_FILE(URL_PATH.ExportReport, {
-      responseType: "blob", // ✅ IMPORTANT
-    });
-
-    const blob = new Blob([res.data], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
-
-    const url = window.URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-
-    // ✅ Extract filename from backend header
-    const contentDisposition = res.headers["content-disposition"];
-
-    let fileName = "report.xlsx"; // fallback
-
-    if (contentDisposition) {
-      const match = contentDisposition.match(/filename="(.+)"/);
-      if (match?.[1]) {
-        fileName = match[1];
-      }
-    }
-
-    link.download = fileName; // ✅ dynamic filename
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-  } catch (error) {
-    console.error("Download failed", error);
-  }
-};
 
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -293,6 +270,53 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [selectedPeriod, setSelectedPeriod] = useState<Period>("today");
   const [filter, setFilter] = useState("Today");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [showDateModal, setShowDateModal] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+
+  const downloadExcel = async (startDate?: string, endDate?: string) => {
+  try {
+    setDownloading(true);
+    let url = URL_PATH.ExportReport;
+
+    // ✅ Add query params BEFORE API call
+    if (startDate || endDate) {
+      url += `?startDate=${startDate || ""}&endDate=${endDate || ""}`;
+    }
+
+    const res = await API_FILE(url, {
+      responseType: "blob",
+    });
+
+    const blob = new Blob([res.data], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+
+    const downloadUrl = window.URL.createObjectURL(blob); // ✅ renamed
+
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+
+    const contentDisposition = res.headers["content-disposition"];
+    let fileName = "report.xlsx";
+
+    if (contentDisposition) {
+      const match = contentDisposition.match(/filename="(.+)"/);
+      if (match?.[1]) fileName = match[1];
+    }
+
+    link.download = fileName;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } catch (error) {
+    console.error("Download failed", error);
+  } finally {
+    setDownloading(false);
+  }
+};
 
   const fetchOrders = useCallback(async () => {
     try {
@@ -454,8 +478,17 @@ export default function Dashboard() {
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <button
-              onClick={downloadExcel}
-              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded ml-2"
+              onClick={() => setShowDateModal(true)}
+               style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                background: colors.primaryDark,
+                color: colors.white,
+                fontSize: 14,
+                fontWeight: 600,
+              }}
+              className="text-white px-4 py-2 rounded rounded-xl"
             >
               Export Excel
             </button>
@@ -463,7 +496,7 @@ export default function Dashboard() {
               variant="secondary"
               onClick={fetchOrders}
               disabled={loading}
-              className="text-xs px-3 py-1.5 rounded-lg"
+              className="text-xs px-6 py-2 rounded rounded-xl"
             >
               {loading ? "⟳ Loading..." : "⟳ Refresh"}
             </Button>
@@ -506,7 +539,6 @@ export default function Dashboard() {
             </span>
           </div>
         </div>
-
         <div style={{ padding: "20px 16px", maxWidth: 1400, margin: "0 auto" }}>
           {/* ── Error banner ── */}
           {error && (
@@ -638,8 +670,88 @@ export default function Dashboard() {
             </>
           )}
         </div>
+        {showDateModal && (
+          <div
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100%",
+              height: "100%",
+              background: "rgba(0,0,0,0.4)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 1000,
+            }}
+          >
+            <div
+              style={{
+                background: "#fff",
+                padding: 20,
+                borderRadius: 10,
+                width: 300,
+              }}
+            >
+              <h3 style={{ marginBottom: 10 }}>Export Report</h3>
+
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                style={{ width: "100%", marginBottom: 10 }}
+              />
+
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                style={{ width: "100%", marginBottom: 15 }}
+              />
+
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <button
+                  onClick={() => setShowDateModal(false)}
+                   style={{
+                    padding: "6px 12px",
+                    background: colors.textSecondary,
+                    color: colors.white,
+                    borderRadius: 10,
+                  }}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  disabled={downloading}
+                  onClick={async () => {
+                    if (!startDate || !endDate) {
+                      toast("Please select both dates");
+                      return;
+                    }
+
+                    if (new Date(startDate) > new Date(endDate)) {
+                      toast("Start date cannot be after end date");
+                      return;
+                    }
+
+                    await downloadExcel(startDate, endDate);
+                    setShowDateModal(false);
+                  }}
+                  style={{
+                    padding: "6px 12px",
+                    background: colors.primaryDark,
+                    color: colors.white,
+                    borderRadius: 10,
+                  }}
+                >
+                  {downloading ? "Generating..." : "Generate"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}{" "}
       </div>
     </>
   );
-
 }
