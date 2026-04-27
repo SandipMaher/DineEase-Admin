@@ -37,8 +37,11 @@ export default function AdminLogin() {
         const store = remember ? localStorage : sessionStorage;
         store.setItem("admin_profile", JSON.stringify(data.admin));
       }
+    if (data?.admin?.typeofrole === "superadmin") {
+      nav("/super-admin/dashboard");
+    } else {
       nav("/admin/dashboard");
-    } catch (err: any) {
+    }    } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || "Login failed");
     } finally {
       setLoading(false);
@@ -162,7 +165,7 @@ export default function AdminLogin() {
                   text-xl sm:text-2xl"
                 style={{ color: colors.textPrimary }}
               >
-                Admin Login
+                DineEase Login 
               </h1>
               <p
                 className="mt-1 text-xs sm:text-sm"

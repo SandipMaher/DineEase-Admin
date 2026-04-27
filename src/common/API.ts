@@ -4,13 +4,13 @@ import type { AxiosRequestConfig, AxiosResponse } from "axios";
 /* =========================================
    🌐 BASE URL
 ========================================= */
-// export const BASE_URL = "http://localhost:5000/api";
-//  export const FILE_BASE_URL = "http://localhost:5000";
+export const BASE_URL = "http://localhost:5000/api";
+ export const FILE_BASE_URL = "http://localhost:5000";
 // export const BASE_URL = "http://localhost:5001/api";
 // export const FILE_BASE_URL = "http://localhost:5001";
 
-export const BASE_URL = "https://restro-backend-olp1.onrender.com/api";
-export const FILE_BASE_URL = "https://restro-backend-olp1.onrender.com";
+// export const BASE_URL = "https://restro-backend-olp1.onrender.com/api";
+// export const FILE_BASE_URL = "https://restro-backend-olp1.onrender.com";
 
 /* =========================================
    🔥 AXIOS INSTANCE
@@ -39,6 +39,14 @@ if (token) {
    🔗 ALL API PATHS
 ========================================= */
 export const URL_PATH = {
+
+/* ---------- SUPER ADMIN ---------- */
+SuperAdminDashboard: "/superadmin/dashboard",
+SuperAdminRestaurants: "/superadmin/restaurants",
+UpdateRestaurant: (id: string) => `/superadmin/restaurants/${id}`,
+DeleteRestaurant: (id: string) => `/superadmin/restaurants/${id}`,
+
+
   /* ---------- ADMIN AUTH ---------- */
   AdminRegister: "/admin/register",
   AdminLogin: "/admin/login",
