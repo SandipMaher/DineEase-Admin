@@ -494,8 +494,10 @@ export default function Dashboard() {
             </button>
             <Button
               variant="secondary"
-              onClick={fetchOrders}
-              disabled={loading}
+  onClick={() => {
+    setFilter("Today");
+    fetchOrders();
+  }}              disabled={loading}
               className="text-xs px-6 py-2 rounded rounded-xl"
             >
               {loading ? "⟳ Loading..." : "⟳ Refresh"}
@@ -539,7 +541,7 @@ export default function Dashboard() {
             </span>
           </div>
         </div>
-        <div style={{ padding: "20px 16px", maxWidth: 1400, margin: "0 auto" }}>
+        <div style={{ padding: "20px 16px", maxWidth: 1400, margin: "0 auto", overflow: "visible" }}>
           {/* ── Error banner ── */}
           {error && (
             <div
@@ -595,7 +597,7 @@ export default function Dashboard() {
             <>
               {/* Row 1 — KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
-                <div className="fa0">
+                <div className="fa0" style={{ overflow: "visible", position: "relative", zIndex: 10 }}>
                   <KpiCard
                     icon="📈"
                     iconBg={`${colors.primary}18`}
@@ -609,7 +611,7 @@ export default function Dashboard() {
                     onFilterChange={setFilter}
                   />
                 </div>
-                <div className="fa1">
+                <div className="fa1" style={{ overflow: "visible" , position: "relative", zIndex: 10}}>
                   <KpiCard
                     icon="🍽️"
                     iconBg={`${colors.danger}15`}
